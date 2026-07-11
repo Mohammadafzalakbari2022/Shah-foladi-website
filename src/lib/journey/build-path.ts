@@ -6,20 +6,52 @@ export type JourneyStopPoint = {
   sort_order: number;
 };
 
-/** Build a smooth curved SVG path through province stops */
-export function buildJourneyPath(stops: JourneyStopPoint[]): string {
+export type RoadWaypoint = {
+  x: number;
+  y: number;
+  sort_order: number;
+};
+
+/** Lay stops top-to-bottom along a winding road (road-map style, not geographic) */
+export function layoutRoadWaypoints(stops: JourneyStopPoint[]): RoadWaypoint[] {
   const sorted = [...stops].sort((a, b) => a.sort_order - b.sort_order);
-  if (sorted.length < 2) return "";
+  const count = sorted.length;
+  if (count === 0) return [];
 
-  const pts = sorted.map((s) => ({ x: Number(s.map_x), y: Number(s.map_y) }));
-  let d = `M ${pts[0].x} ${pts[0].y}`;
+  const topPad = 10;
+  const bottomPad = 10;
+  const verticalRange = 100 - topPad - bottomPad;
 
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i];
-    const b = pts[i + 1];
-    const cx = (a.x + b.x) / 2;
-    const cy = (a.y + b.y) / 2 - Math.abs(b.x - a.x) * 0.15;
-    d += ` Q ${cx} ${cy} ${b.x} ${b.y}`;
+  return sorted.map((stop, index) => {
+    const y = count === 1 ? 50 : topPad + (index / (count - 1)) * verticalRange;
+
+    // Gentle left/right weave so the road feels like a route map
+    let weaveX = 50;
+    if (count > 2) {
+      if (index === 0) weaveX = 50;
+      else if (index === count - 1) weaveX = 50;
+      else weaveX = index % 2 === 1 ? 62 : 38;
+    }
+
+    // map_x lets admin nudge a stop left/right on the road
+    const adminOffset = (Number(stop.map_x) - 50) * 0.35;
+    const x = Math.min(72, Math.max(28, weaveX + adminOffset));
+
+    return { x, y, sort_order: stop.sort_order };
+  });
+}
+
+/** Build a smooth winding road centerline through waypoints (top → bottom) */
+export function buildJourneyPath(waypoints: Array<{ x: number; y: number }>): string {
+  if (waypoints.length < 2) return "";
+
+  let d = `M ${waypoints[0].x} ${waypoints[0].y}`;
+
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    const a = waypoints[i];
+    const b = waypoints[i + 1];
+    const midY = (a.y + b.y) / 2;
+    d += ` C ${a.x} ${midY}, ${b.x} ${midY}, ${b.x} ${b.y}`;
   }
 
   return d;
@@ -34,7 +66,3 @@ export function activeStopIndex(progress: number, stopCount: number): number {
   const idx = Math.round(progress * (stopCount - 1));
   return Math.min(Math.max(idx, 0), stopCount - 1);
 }
-
-/** Simplified stylized Afghanistan silhouette for SVG overlay */
-export const AFGHANISTAN_MAP_PATH =
-  "M 62 18 L 78 22 L 88 35 L 85 52 L 72 68 L 55 78 L 38 72 L 22 58 L 18 42 L 25 28 L 42 20 L 55 16 Z";

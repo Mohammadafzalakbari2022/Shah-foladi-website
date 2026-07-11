@@ -6,10 +6,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import Image from "next/image";
 import {
-  AFGHANISTAN_MAP_PATH,
   activeStopIndex,
   buildJourneyPath,
   journeyScrollHeight,
+  layoutRoadWaypoints,
   SCROLL_VH_PER_LEG,
 } from "@/lib/journey/build-path";
 
@@ -34,9 +34,12 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
   const [activeIdx, setActiveIdx] = useState(0);
 
   const sorted = [...stops].sort((a, b) => a.sort_order - b.sort_order);
-  const pathD = buildJourneyPath(sorted);
+  const waypoints = layoutRoadWaypoints(sorted);
+  const pathD = buildJourneyPath(waypoints);
   const scrollVh = journeyScrollHeight(sorted.length, SCROLL_VH_PER_LEG);
   const active = sorted[activeIdx] ?? sorted[0];
+  const first = waypoints[0];
+  const last = waypoints[waypoints.length - 1];
 
   useEffect(() => {
     if (!wrapperRef.current || !pinRef.current || !pathRef.current || !carRef.current || sorted.length < 2) {
@@ -83,31 +86,30 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
   return (
     <section ref={wrapperRef} className="relative w-full" style={{ height: `${scrollVh + 100}vh` }}>
       <div ref={pinRef} className="relative h-screen w-full overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
-        {/* Background province image */}
         {active?.image_url && (
-          <div className="absolute inset-0 opacity-30 transition-opacity duration-700">
+          <div className="absolute inset-0 opacity-20 transition-opacity duration-700">
             <Image src={active.image_url} alt="" fill className="object-cover" sizes="100vw" priority />
-            <div className="absolute inset-0 bg-slate-950/70" />
+            <div className="absolute inset-0 bg-slate-950/80" />
           </div>
         )}
 
         <div className="relative z-10 flex h-full w-full flex-col lg:flex-row">
-          {/* Map panel — full width on mobile, left on desktop */}
-          <div className="flex flex-1 flex-col items-center justify-center px-4 py-8 lg:px-8">
-            <p className="mb-2 text-xs uppercase tracking-[0.35em] text-teal-300/80">Scroll to travel</p>
-            <h2 className="mb-6 text-center text-2xl font-semibold text-white sm:text-4xl">
+          <div className="flex flex-1 flex-col items-center justify-center px-4 py-6 lg:px-8">
+            <p className="mb-2 text-xs uppercase tracking-[0.35em] text-teal-300/80">Scroll the route</p>
+            <h2 className="mb-4 text-center text-2xl font-semibold text-white sm:text-4xl">
               Your journey across Afghanistan
             </h2>
 
-            <div className="relative aspect-[4/3] w-full max-w-2xl lg:max-w-none lg:flex-1">
-              <svg viewBox="0 0 100 100" className="h-full w-full drop-shadow-2xl" preserveAspectRatio="xMidYMid meet">
+            {/* Vertical road-map panel */}
+            <div className="relative mx-auto w-full max-w-md flex-1 lg:max-w-lg">
+              <svg viewBox="0 0 60 100" className="h-full w-full" preserveAspectRatio="xMidYMid meet">
                 <defs>
-                  <linearGradient id="mapGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#134e4a" stopOpacity="0.6" />
-                    <stop offset="100%" stopColor="#0f766e" stopOpacity="0.4" />
+                  <linearGradient id="roadGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#334155" />
+                    <stop offset="100%" stopColor="#1e293b" />
                   </linearGradient>
-                  <filter id="glow">
-                    <feGaussianBlur stdDeviation="0.8" result="blur" />
+                  <filter id="roadGlow">
+                    <feGaussianBlur stdDeviation="0.6" result="blur" />
                     <feMerge>
                       <feMergeNode in="blur" />
                       <feMergeNode in="SourceGraphic" />
@@ -115,58 +117,104 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                   </filter>
                 </defs>
 
-                <path d={AFGHANISTAN_MAP_PATH} fill="url(#mapGrad)" stroke="#2dd4bf" strokeWidth="0.4" opacity="0.9" />
+                {/* Map paper frame */}
+                <rect x="4" y="4" width="52" height="92" rx="3" fill="#0f172a" stroke="#334155" strokeWidth="0.5" opacity="0.9" />
 
+                {/* Road base (wide asphalt) */}
+                <path d={pathD} fill="none" stroke="url(#roadGrad)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" opacity="0.95" />
+
+                {/* Road edge lines */}
+                <path d={pathD} fill="none" stroke="#64748b" strokeWidth="7.4" strokeLinecap="round" strokeLinejoin="round" opacity="0.35" />
+
+                {/* Center dashed lane markings */}
+                <path
+                  d={pathD}
+                  fill="none"
+                  stroke="#fbbf24"
+                  strokeWidth="0.35"
+                  strokeLinecap="round"
+                  strokeDasharray="1.2 1.8"
+                  opacity="0.7"
+                />
+
+                {/* Animated travelled route */}
                 <path
                   ref={pathRef}
                   d={pathD}
                   fill="none"
                   stroke="#2dd4bf"
-                  strokeWidth="1.2"
+                  strokeWidth="1.4"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  filter="url(#glow)"
-                  opacity="0.9"
+                  filter="url(#roadGlow)"
+                  opacity="0.95"
                 />
 
-                {sorted.map((s, i) => (
-                  <g key={s.id}>
-                    <circle
-                      cx={s.map_x}
-                      cy={s.map_y}
-                      r={activeIdx === i ? 2.8 : 2}
-                      fill={activeIdx === i ? "#fbbf24" : "#0f766e"}
-                      stroke="#fff"
-                      strokeWidth="0.4"
-                      className="transition-all duration-300"
-                    />
-                    <text
-                      x={s.map_x}
-                      y={s.map_y - 3.5}
-                      textAnchor="middle"
-                      fontSize="3"
-                      fill="#e2e8f0"
-                      fontWeight={activeIdx === i ? "bold" : "normal"}
-                    >
-                      {s.province_name}
+                {/* START marker */}
+                {first && (
+                  <g>
+                    <circle cx={first.x} cy={first.y - 4} r="2.2" fill="#22c55e" stroke="#fff" strokeWidth="0.4" />
+                    <text x={first.x} y={first.y - 6.5} textAnchor="middle" fontSize="2.2" fill="#86efac" fontWeight="bold">
+                      START
                     </text>
                   </g>
-                ))}
+                )}
 
+                {/* FINISH marker */}
+                {last && (
+                  <g>
+                    <rect x={last.x - 2} y={last.y + 2.5} width="4" height="3" fill="#ef4444" stroke="#fff" strokeWidth="0.3" rx="0.3" />
+                    <line x1={last.x} y1={last.y + 2.5} x2={last.x} y2={last.y + 1} stroke="#ef4444" strokeWidth="0.5" />
+                    <text x={last.x} y={last.y + 7.5} textAnchor="middle" fontSize="2.2" fill="#fca5a5" fontWeight="bold">
+                      FINISH
+                    </text>
+                  </g>
+                )}
+
+                {/* Waypoint stops along the road */}
+                {sorted.map((s, i) => {
+                  const wp = waypoints[i];
+                  if (!wp) return null;
+                  const isActive = activeIdx === i;
+                  return (
+                    <g key={s.id}>
+                      <circle
+                        cx={wp.x}
+                        cy={wp.y}
+                        r={isActive ? 2.6 : 2}
+                        fill={isActive ? "#fbbf24" : "#0f766e"}
+                        stroke="#fff"
+                        strokeWidth="0.45"
+                      />
+                      <text
+                        x={wp.x + (wp.x >= 50 ? 4 : -4)}
+                        y={wp.y + 0.8}
+                        textAnchor={wp.x >= 50 ? "start" : "end"}
+                        fontSize="2.6"
+                        fill={isActive ? "#fef3c7" : "#cbd5e1"}
+                        fontWeight={isActive ? "bold" : "normal"}
+                      >
+                        {s.province_name}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Car travelling the road */}
                 <g ref={carRef}>
-                  <rect x="-2" y="-1.2" width="4" height="2.4" rx="0.6" fill="#fbbf24" stroke="#fff" strokeWidth="0.3" />
-                  <circle cx="-1" cy="1.2" r="0.5" fill="#1e293b" />
-                  <circle cx="1" cy="1.2" r="0.5" fill="#1e293b" />
+                  <rect x="-2.2" y="-1.4" width="4.4" height="2.8" rx="0.7" fill="#fbbf24" stroke="#fff" strokeWidth="0.35" />
+                  <rect x="-1.6" y="-0.8" width="3.2" height="1.2" rx="0.3" fill="#fef3c7" opacity="0.9" />
+                  <circle cx="-1.1" cy="1.5" r="0.55" fill="#1e293b" />
+                  <circle cx="1.1" cy="1.5" r="0.55" fill="#1e293b" />
                 </g>
               </svg>
             </div>
 
-            <p className="mt-4 text-center text-sm text-slate-400">
-              {sorted.length} provinces · ~{scrollVh}vh scroll journey
+            <p className="mt-3 text-center text-sm text-slate-400">
+              {sorted.length} stops · scroll to drive the route
             </p>
           </div>
 
-          {/* Active province card */}
           <div className="flex w-full items-end p-4 lg:w-96 lg:items-center lg:p-8">
             <div
               key={active.id}

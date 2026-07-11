@@ -3,24 +3,49 @@ import {
   activeStopIndex,
   buildJourneyPath,
   journeyScrollHeight,
+  layoutRoadWaypoints,
   SCROLL_VH_PER_LEG,
 } from "./build-path";
 import { slugify } from "../admin/notify";
 
-describe("buildJourneyPath", () => {
-  it("returns empty string for fewer than 2 stops", () => {
-    expect(buildJourneyPath([{ map_x: 50, map_y: 50, sort_order: 1 }])).toBe("");
+describe("layoutRoadWaypoints", () => {
+  it("places first stop near top and last near bottom", () => {
+    const pts = layoutRoadWaypoints([
+      { map_x: 50, map_y: 0, sort_order: 1 },
+      { map_x: 50, map_y: 0, sort_order: 2 },
+      { map_x: 50, map_y: 0, sort_order: 3 },
+      { map_x: 50, map_y: 0, sort_order: 4 },
+    ]);
+    expect(pts[0].y).toBeLessThan(pts[pts.length - 1].y);
+    expect(pts[0].y).toBeGreaterThanOrEqual(10);
+    expect(pts[pts.length - 1].y).toBeLessThanOrEqual(90);
   });
 
-  it("builds curved path through ordered stops", () => {
-    const path = buildJourneyPath([
-      { map_x: 70, map_y: 70, sort_order: 1 },
-      { map_x: 50, map_y: 40, sort_order: 2 },
-      { map_x: 30, map_y: 30, sort_order: 3 },
+  it("weaves stops left and right along the road", () => {
+    const pts = layoutRoadWaypoints([
+      { map_x: 50, map_y: 0, sort_order: 1 },
+      { map_x: 50, map_y: 0, sort_order: 2 },
+      { map_x: 50, map_y: 0, sort_order: 3 },
     ]);
-    expect(path).toMatch(/^M 70 70/);
-    expect(path).toContain("Q");
-    expect(path).toContain("30 30");
+    expect(pts[1].x).not.toBe(pts[0].x);
+  });
+});
+
+describe("buildJourneyPath", () => {
+  it("returns empty string for fewer than 2 stops", () => {
+    expect(buildJourneyPath([{ x: 50, y: 50 }])).toBe("");
+  });
+
+  it("builds curved road from top to bottom", () => {
+    const path = buildJourneyPath([
+      { x: 50, y: 10 },
+      { x: 62, y: 40 },
+      { x: 38, y: 70 },
+      { x: 50, y: 90 },
+    ]);
+    expect(path).toMatch(/^M 50 10/);
+    expect(path).toContain("C");
+    expect(path).toContain("50 90");
   });
 });
 

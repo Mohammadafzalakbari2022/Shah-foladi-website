@@ -63,8 +63,10 @@ export function JourneyAdminClient({
           <input name="title_en" placeholder="Display title EN" required className="rounded-lg border border-border px-3 py-2" />
           <input name="image_url" placeholder="Image URL" className="rounded-lg border border-border px-3 py-2" />
           <input name="sort_order" type="number" placeholder="Order" defaultValue={stops.length + 1} className="rounded-lg border border-border px-3 py-2" />
-          <input name="map_x" type="number" placeholder="Map X %" defaultValue={50} className="rounded-lg border border-border px-3 py-2" />
-          <input name="map_y" type="number" placeholder="Map Y %" defaultValue={50} className="rounded-lg border border-border px-3 py-2" />
+          <input name="map_x" type="number" placeholder="Road offset (left/right %)" defaultValue={50} min={28} max={72} className="rounded-lg border border-border px-3 py-2" />
+          <p className="text-xs text-muted-foreground sm:col-span-2">
+            Stops are laid out top-to-bottom by order. Offset nudges a stop left or right on the road.
+          </p>
           <button type="submit" className="rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground sm:col-span-2 sm:w-fit">
             Add stop
           </button>
@@ -76,7 +78,7 @@ export function JourneyAdminClient({
           <div key={s.id} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="font-medium">{s.sort_order}. {s.province_name} — {s.title_en}</p>
-              <p className="text-xs text-muted-foreground">Map position: {s.map_x}%, {s.map_y}%</p>
+              <p className="text-xs text-muted-foreground">Road offset: {s.map_x}%</p>
             </div>
             <button
               type="button"
