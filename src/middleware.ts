@@ -2,6 +2,7 @@ import createMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { routing } from "./i18n/routing";
+import { env } from "./lib/env";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -11,10 +12,7 @@ export async function middleware(request: NextRequest) {
   if (pathname.startsWith("/admin")) {
     let response = NextResponse.next({ request });
 
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
+    const supabase = createServerClient(env.supabaseUrl, env.supabaseAnonKey, {
         cookies: {
           getAll() {
             return request.cookies.getAll();

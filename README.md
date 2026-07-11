@@ -46,12 +46,18 @@ npm run dev
 
 ## Vercel deployment
 
-Set the same environment variables in Vercel, connect the GitHub repo, and deploy.
+Vercel automatically loads `.env.production` from the repo on deploy. These public Supabase variables are already committed:
 
-Required env vars:
-
-- `NEXT_PUBLIC_SUPABASE_URL=https://tvazkvptzmnfxnrnuscs.supabase.co`
+- `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+You can import the GitHub repo and deploy without manually adding env vars for the public site.
+
+For server-only admin features later, add `SUPABASE_SERVICE_ROLE_KEY` in the Vercel dashboard (never commit it).
+
+## Supabase MCP (Cursor)
+
+Project MCP config lives in `.cursor/mcp.json` (gitignored). It uses your personal access token and project ref `tvazkvptzmnfxnrnuscs`.
 
 ## Admin access
 

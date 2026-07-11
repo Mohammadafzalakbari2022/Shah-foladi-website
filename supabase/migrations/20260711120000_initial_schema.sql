@@ -175,8 +175,8 @@ insert into public.packages (slug, title_en, summary_en, description_en, price_f
 on conflict (slug) do nothing;
 
 insert into public.destinations (slug, title_en, summary_en, description_en, image_url) values
-  ('bamiyan', 'Bamiyan', 'Mountain serenity, Buddhist heritage, and breathtaking highland scenery.', 'Placeholder destination profile for Bamiyan province.'),
-  ('herat', 'Herat', 'Timurid architecture, vibrant bazaars, and centuries of artistic tradition.', 'Placeholder destination profile for Herat province.')
+  ('bamiyan', 'Bamiyan', 'Mountain serenity, Buddhist heritage, and breathtaking highland scenery.', 'Placeholder destination profile for Bamiyan province.', 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200'),
+  ('herat', 'Herat', 'Timurid architecture, vibrant bazaars, and centuries of artistic tradition.', 'Placeholder destination profile for Herat province.', 'https://images.unsplash.com/photo-1476517856864-ffcc7fbdc5f1?w=1200')
 on conflict (slug) do nothing;
 
 insert into public.hotels (slug, title_en, summary_en, location_en, image_url) values

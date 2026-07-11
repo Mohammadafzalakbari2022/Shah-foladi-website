@@ -33,9 +33,16 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
+!.env.production
+
+# cursor mcp secrets
+.cursor/mcp.json
 
 # vercel
 .vercel
+
+# supabase cli temp
+supabase/.temp/
 
 # typescript
 *.tsbuildinfo
