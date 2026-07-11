@@ -1,0 +1,83 @@
+{
+  "brand": "Shah Foladi",
+  "tagline": "Travel Agency & Tour Guide",
+  "nav": {
+    "home": "Home",
+    "packages": "Packages",
+    "destinations": "Destinations",
+    "hotels": "Hotels",
+    "guides": "Guides",
+    "itineraries": "Itineraries",
+    "blog": "Blog",
+    "gallery": "Gallery",
+    "about": "About",
+    "contact": "Contact",
+    "book": "Book"
+  },
+  "hero": {
+    "title": "Discover Afghanistan with confidence and style",
+    "subtitle": "Shah Foladi curates refined travel experiences, expert tour guidance, and seamless booking support for discerning explorers.",
+    "ctaPrimary": "Explore packages",
+    "ctaSecondary": "Request a booking"
+  },
+  "sections": {
+    "featuredPackages": "Featured packages",
+    "featuredPackagesDesc": "Handpicked journeys designed for comfort, culture, and clarity.",
+    "whyUs": "Why Shah Foladi",
+    "whyUsDesc": "Local expertise, elegant presentation, and attentive service from inquiry to departure.",
+    "ctaTitle": "Ready to plan your journey?",
+    "ctaDesc": "Submit a booking request and our team will confirm availability and next steps personally."
+  },
+  "features": {
+    "expertGuides": "Expert guides",
+    "expertGuidesDesc": "Professional tour leaders fluent in English, Dari, and Pashto.",
+    "curatedStays": "Curated stays",
+    "curatedStaysDesc": "Trusted hotels and lodges selected for comfort and location.",
+    "personalSupport": "Personal support",
+    "personalSupportDesc": "Every booking request is reviewed and confirmed by our team."
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "whatsapp": "WhatsApp",
+    "install": "Install app"
+  },
+  "common": {
+    "learnMore": "Learn more",
+    "from": "From",
+    "days": "days",
+    "submit": "Submit",
+    "loading": "Loading...",
+    "success": "Thank you. We will contact you shortly.",
+    "error": "Something went wrong. Please try again."
+  },
+  "booking": {
+    "title": "Booking request",
+    "subtitle": "Submit your travel details. This is a request only — confirmation follows personal review.",
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "travelDate": "Preferred travel date",
+    "travelers": "Number of travelers",
+    "reference": "Package or service reference",
+    "message": "Additional details"
+  },
+  "contact": {
+    "title": "Contact us",
+    "subtitle": "We respond promptly to every inquiry.",
+    "subject": "Subject",
+    "message": "Message"
+  },
+  "about": {
+    "title": "About Shah Foladi",
+    "body": "Shah Foladi is a travel agency and tour guide service dedicated to presenting Afghanistan with professionalism, warmth, and respect. We combine curated itineraries, trusted partners, and experienced guides to help visitors travel with confidence."
+  },
+  "pages": {
+    "packages": "Travel packages",
+    "destinations": "Destinations",
+    "hotels": "Hotels",
+    "guides": "Tour guides",
+    "itineraries": "Itineraries",
+    "blog": "Travel journal",
+    "gallery": "Gallery"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Shah Foladi Travel",
+  "short_name": "Shah Foladi",
+  "description": "Travel agency and tour guide services across Afghanistan.",
+  "start_url": "/en",
+  "display": "standalone",
+  "background_color": "#f7f4ef",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

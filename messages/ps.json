@@ -1,0 +1,83 @@
+{
+  "brand": "شاه فولادی",
+  "tagline": "د سفر ادارې او سفر لارښود",
+  "nav": {
+    "home": "کور",
+    "packages": "پackages",
+    "destinations": "موخې",
+    "hotels": "هوټلونه",
+    "guides": "لارښودان",
+    "itineraries": "سفر پلان",
+    "blog": "بلاګ",
+    "gallery": "ګالري",
+    "about": "زموږ په اړه",
+    "contact": "اړیکه",
+    "book": "رزرو"
+  },
+  "hero": {
+    "title": "افغانستان په باور او ښکلا ومومئ",
+    "subtitle": "شاه فولادی غوره سفرونه، مسلکي لارښودي او د رزرو ملاتړ وړاندې کوي.",
+    "ctaPrimary": "پackages وګورئ",
+    "ctaSecondary": "د رزرو غوښتنه"
+  },
+  "sections": {
+    "featuredPackages": "ځانګړي packages",
+    "featuredPackagesDesc": "د راحتیا، کلture او روښانه تجربې لپاره ټاکل شوي سفرونه.",
+    "whyUs": "ولې شاه فولادی",
+    "whyUsDesc": "محلي expertise، ښکلی presentation او attentive خدمت.",
+    "ctaTitle": "د سفر پلان لپاره چمتو یاست؟",
+    "ctaDesc": "د رزرو غوښتنه واستوئ ترڅو زموږ ټیم موجودي تایید کړي."
+  },
+  "features": {
+    "expertGuides": "مسلکي لارښودان",
+    "expertGuidesDesc": "د انګلیسي، دري او پښتو پوه لارښودان.",
+    "curatedStays": "غوره اقامت",
+    "curatedStaysDesc": "د باور وړ هوټلونه او lodges.",
+    "personalSupport": "شخصي ملاتړ",
+    "personalSupportDesc": "هر رزرو غوښتنه زموږ ټیم بیاکتنه کوي."
+  },
+  "footer": {
+    "rights": "ټول حقوق خوندي دي.",
+    "whatsapp": "WhatsApp",
+    "install": "اپ نصب"
+  },
+  "common": {
+    "learnMore": "نور زده کړئ",
+    "from": "له",
+    "days": "ورځې",
+    "submit": "لیږل",
+    "loading": "په بارولو کې...",
+    "success": "مننه. ژر به له تاسو سره اړیکه ونیسو.",
+    "error": "تېروتنه رامنځته شوه. بیا هڅه وکړئ."
+  },
+  "booking": {
+    "title": "د رزرو غوښتنه",
+    "subtitle": "د سفر جزئیات واستوئ. دا یوازې غوښتنه ده — تایید وروسته کیږي.",
+    "fullName": "بشپړ نوم",
+    "email": "برېښنالیک",
+    "phone": "تلیفون",
+    "travelDate": "غوره نیټه",
+    "travelers": "د مسافرو شمېر",
+    "reference": "Package یا خدمت",
+    "message": "نور جزئیات"
+  },
+  "contact": {
+    "title": "موږ سره اړیکه",
+    "subtitle": "موږ په چټکۍ سره ځواب ورکوو.",
+    "subject": "موضوع",
+    "message": "پیغام"
+  },
+  "about": {
+    "title": "د شاه فولادی په اړه",
+    "body": "شاه فولادی د سفر ادارې او لارښود خدماتو شرکت دی چې افغانستان په مسلکي ډول وړاندې کوي."
+  },
+  "pages": {
+    "packages": "سفر packages",
+    "destinations": "موخې",
+    "hotels": "هوټلونه",
+    "guides": "لارښودان",
+    "itineraries": "سفر پلانونه",
+    "blog": "سفر مجله",
+    "gallery": "ګالري"
+  }
+}

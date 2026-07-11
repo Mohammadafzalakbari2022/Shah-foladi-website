@@ -1,0 +1,123 @@
+import Image from "next/image";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
+import { ContentCard } from "@/components/content-card";
+import { localizedField, placeholderPackages } from "@/lib/content";
+import { createClient } from "@/lib/supabase/server";
+import type { Locale } from "@/i18n/config";
+import { Compass, MapPinned, ShieldCheck } from "lucide-react";
+
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ locale: Locale }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations();
+
+  let packages = placeholderPackages;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("packages")
+      .select("*")
+      .eq("is_published", true)
+      .limit(6);
+    if (data?.length) packages = data;
+  } catch {
+    // fallback placeholders
+  }
+
+  return (
+    <div>
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0">
+          <Image
+            src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600"
+            alt="Afghanistan landscape"
+            fill
+            priority
+            className="object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/20" />
+        </div>
+        <div className="relative mx-auto max-w-7xl px-4 py-28 text-white md:px-6 md:py-36">
+          <p className="mb-4 text-sm uppercase tracking-[0.35em] text-white/70">{t("tagline")}</p>
+          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">{t("hero.title")}</h1>
+          <p className="mt-6 max-w-2xl text-lg text-white/85">{t("hero.subtitle")}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/packages" className="rounded-full bg-white px-6 py-3 text-sm font-medium text-black">
+              {t("hero.ctaPrimary")}
+            </Link>
+            <Link href="/book" className="rounded-full border border-white/40 px-6 py-3 text-sm font-medium text-white">
+              {t("hero.ctaSecondary")}
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+        <div className="mb-10 max-w-2xl">
+          <h2 className="text-3xl font-semibold tracking-tight">{t("sections.featuredPackages")}</h2>
+          <p className="mt-3 text-muted-foreground">{t("sections.featuredPackagesDesc")}</p>
+        </div>
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {packages.map((item) => (
+            <ContentCard
+              key={item.slug}
+              href={`/packages/${item.slug}`}
+              title={localizedField(item, locale, "title")}
+              summary={localizedField(item, locale, "summary")}
+              imageUrl={item.image_url}
+              meta={`${t("common.from")} $${item.price_from} · ${item.duration_days} ${t("common.days")}`}
+              cta={t("common.learnMore")}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-muted/30 py-16">
+        <div className="mx-auto max-w-7xl px-4 md:px-6">
+          <div className="mb-10 max-w-2xl">
+            <h2 className="text-3xl font-semibold tracking-tight">{t("sections.whyUs")}</h2>
+            <p className="mt-3 text-muted-foreground">{t("sections.whyUsDesc")}</p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            <Feature icon={Compass} title={t("features.expertGuides")} body={t("features.expertGuidesDesc")} />
+            <Feature icon={MapPinned} title={t("features.curatedStays")} body={t("features.curatedStaysDesc")} />
+            <Feature icon={ShieldCheck} title={t("features.personalSupport")} body={t("features.personalSupportDesc")} />
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+        <div className="rounded-[2rem] bg-primary px-8 py-12 text-primary-foreground md:px-12">
+          <h2 className="text-3xl font-semibold tracking-tight">{t("sections.ctaTitle")}</h2>
+          <p className="mt-4 max-w-2xl text-primary-foreground/85">{t("sections.ctaDesc")}</p>
+          <Link href="/book" className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-medium text-black">
+            {t("nav.book")}
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Feature({
+  icon: Icon,
+  title,
+  body,
+}: {
+  icon: typeof Compass;
+  title: string;
+  body: string;
+}) {
+  return (
+    <div className="rounded-3xl border border-border bg-card p-6">
+      <Icon className="mb-4 h-6 w-6 text-primary" />
+      <h3 className="text-lg font-semibold">{title}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+    </div>
+  );
+}
