@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { createClient } from "@/lib/supabase/client";
+import { submitBookingRequest } from "@/app/admin/actions/bookings";
 
 type BookingFormProps = {
   reference?: string;
@@ -12,26 +12,34 @@ export function BookingForm({ reference = "" }: BookingFormProps) {
   const t = useTranslations("booking");
   const tc = useTranslations("common");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState("");
 
   async function onSubmit(formData: FormData) {
+    if (!formData.get("agreement")) {
+      setErrorMsg("You must accept the visa invitation agreement.");
+      setStatus("error");
+      return;
+    }
     setStatus("loading");
-    const supabase = createClient();
-    const { error } = await supabase.from("booking_requests").insert({
-      full_name: String(formData.get("full_name")),
-      email: String(formData.get("email")),
-      phone: String(formData.get("phone")),
-      travel_date: String(formData.get("travel_date") || null) || null,
-      travelers: Number(formData.get("travelers") || 1),
-      reference_type: "general",
-      reference_slug: String(formData.get("reference") || reference || null) || null,
-      message: String(formData.get("message") || null) || null,
-    });
-
-    setStatus(error ? "error" : "success");
+    const result = await submitBookingRequest(formData);
+    if (!result.ok) {
+      setErrorMsg(result.error);
+      setStatus("error");
+      return;
+    }
+    setStatus("success");
   }
 
   if (status === "success") {
-    return <p className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">{tc("success")}</p>;
+    return (
+      <div className="space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900">
+        <p className="font-medium">{tc("success")}</p>
+        <p className="text-sm">
+          Your request is automatically recorded as confirmed. For travel coordination, please contact us on WhatsApp,
+          Telegram, or email.
+        </p>
+      </div>
+    );
   }
 
   return (
@@ -48,7 +56,17 @@ export function BookingForm({ reference = "" }: BookingFormProps) {
         <span>{t("message")}</span>
         <textarea name="message" rows={5} className="rounded-xl border border-border bg-background px-3 py-2" />
       </label>
-      {status === "error" && <p className="text-sm text-red-600">{tc("error")}</p>}
+      <label className="flex items-start gap-3 text-sm">
+        <input type="checkbox" name="agreement" required className="mt-1" />
+        <span>
+          I accept the{" "}
+          <a href="/en/agreements" target="_blank" className="underline">
+            tourist visa invitation agreement
+          </a>{" "}
+          with Shah Foladi Travel Agency.
+        </span>
+      </label>
+      {status === "error" && <p className="text-sm text-red-600">{errorMsg || tc("error")}</p>}
       <button
         type="submit"
         disabled={status === "loading"}

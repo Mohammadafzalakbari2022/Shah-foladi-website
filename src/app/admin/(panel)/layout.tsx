@@ -1,0 +1,22 @@
+import { AdminHeader } from "@/components/admin/admin-header";
+import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { requireAdmin } from "@/lib/admin/auth";
+
+export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
+  const { supabase, user } = await requireAdmin();
+
+  const { count } = await supabase
+    .from("booking_requests")
+    .select("*", { count: "exact", head: true })
+    .eq("admin_seen", false);
+
+  return (
+    <div className="min-h-screen bg-muted/20 lg:flex">
+      <AdminSidebar unseenBookings={count ?? 0} />
+      <div className="min-w-0 flex-1">
+        <AdminHeader email={user.email ?? ""} />
+        <main className="p-4 sm:p-6">{children}</main>
+      </div>
+    </div>
+  );
+}

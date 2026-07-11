@@ -45,6 +45,16 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }
 
+    const { data: admin } = await supabase
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (!admin) {
+      return NextResponse.redirect(new URL("/admin/login?error=unauthorized", request.url));
+    }
+
     return response;
   }
 

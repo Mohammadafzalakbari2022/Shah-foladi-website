@@ -5,6 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { localeLabels, type Locale } from "@/i18n/config";
 import { ThemeToggle } from "./theme-toggle";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
 
@@ -20,7 +21,7 @@ const navItems = [
   "contact",
 ] as const;
 
-export function SiteHeader() {
+export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const pathname = usePathname();
@@ -29,9 +30,14 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-background/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 md:px-6">
-        <Link href="/" className="space-y-0.5">
-          <p className="text-lg font-semibold tracking-tight">{t("brand")}</p>
-          <p className="text-xs text-muted-foreground">{t("tagline")}</p>
+        <Link href="/" className="flex items-center gap-3">
+          {logoUrl && (
+            <Image src={logoUrl} alt="" width={36} height={36} className="rounded-md object-contain" />
+          )}
+          <div className="space-y-0.5">
+            <p className="text-lg font-semibold tracking-tight">{t("brand")}</p>
+            <p className="text-xs text-muted-foreground">{t("tagline")}</p>
+          </div>
         </Link>
 
         <nav className="hidden items-center gap-5 lg:flex">

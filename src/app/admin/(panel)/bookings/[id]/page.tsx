@@ -1,0 +1,46 @@
+import { notFound } from "next/navigation";
+import { requireAdmin } from "@/lib/admin/auth";
+import { markBookingSeen, updateBookingNotes } from "@/app/admin/actions/bookings";
+import { BookingNotesForm } from "@/components/admin/booking-notes-form";
+
+export default async function AdminBookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { supabase } = await requireAdmin();
+  const { data: booking } = await supabase.from("booking_requests").select("*").eq("id", id).maybeSingle();
+
+  if (!booking) notFound();
+  if (!booking.admin_seen) await markBookingSeen(id);
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold">{booking.full_name}</h1>
+        <p className="text-sm text-muted-foreground">Auto-confirmed booking request</p>
+      </div>
+      <dl className="grid gap-4 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2">
+        <Item label="Email" value={booking.email} />
+        <Item label="Phone" value={booking.phone} />
+        <Item label="Travel date" value={booking.travel_date ?? "—"} />
+        <Item label="Travelers" value={String(booking.travelers ?? 1)} />
+        <Item label="Reference" value={booking.reference_slug ?? "—"} />
+        <Item label="Status" value={booking.status} />
+      </dl>
+      {booking.message && (
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <p className="text-sm font-medium">Message</p>
+          <p className="mt-2 text-sm text-muted-foreground">{booking.message}</p>
+        </div>
+      )}
+      <BookingNotesForm bookingId={id} defaultNotes={booking.admin_notes ?? ""} action={updateBookingNotes} />
+    </div>
+  );
+}
+
+function Item({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="font-medium">{value}</dd>
+    </div>
+  );
+}

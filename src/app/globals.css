@@ -7,8 +7,10 @@
   --muted: #ece7de;
   --muted-foreground: #6b7280;
   --border: #ddd4c7;
-  --primary: #0f766e;
+  --primary: var(--primary-custom, #0f766e);
   --primary-foreground: #f8fafc;
+  --secondary-custom: #134e4a;
+  --accent-custom: #2dd4bf;
 }
 
 .dark {

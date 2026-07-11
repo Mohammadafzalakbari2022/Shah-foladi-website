@@ -1,0 +1,45 @@
+export function slugify(text: string) {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export async function notifyAdminNewBooking(payload: {
+  fullName: string;
+  email: string;
+  phone: string;
+  travelDate?: string | null;
+  notificationEmail?: string | null;
+  telegramBotToken?: string | null;
+  telegramChatId?: string | null;
+}) {
+  const message = `New Shah Foladi booking (auto-confirmed)\nName: ${payload.fullName}\nEmail: ${payload.email}\nPhone: ${payload.phone}\nTravel: ${payload.travelDate ?? "TBD"}`;
+
+  if (payload.telegramBotToken && payload.telegramChatId) {
+    await fetch(`https://api.telegram.org/bot${payload.telegramBotToken}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: payload.telegramChatId, text: message }),
+    }).catch(() => undefined);
+  }
+
+  const resendKey = process.env.RESEND_API_KEY;
+  if (resendKey && payload.notificationEmail) {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: "Shah Foladi <onboarding@resend.dev>",
+        to: [payload.notificationEmail],
+        subject: "New booking request — Shah Foladi",
+        text: message,
+      }),
+    }).catch(() => undefined);
+  }
+}

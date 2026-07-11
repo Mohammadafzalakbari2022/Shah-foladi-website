@@ -5,7 +5,9 @@ import { ContentCard } from "@/components/content-card";
 import { localizedField, placeholderPackages } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/i18n/config";
+import type { LucideIcon } from "lucide-react";
 import { Compass, MapPinned, ShieldCheck } from "lucide-react";
+import { ScrollJourneyMap } from "@/components/journey/scroll-journey-map";
 
 export default async function HomePage({
   params,
@@ -17,14 +19,36 @@ export default async function HomePage({
   const t = await getTranslations();
 
   let packages = placeholderPackages;
+  let journeyStops: Array<{
+    id: string;
+    province_name: string;
+    title_en: string;
+    description_en: string | null;
+    image_url: string | null;
+    map_x: number;
+    map_y: number;
+    sort_order: number;
+  }> = [];
+
   try {
     const supabase = await createClient();
-    const { data } = await supabase
-      .from("packages")
-      .select("*")
-      .eq("is_published", true)
-      .limit(6);
+    const { data } = await supabase.from("packages").select("*").eq("is_published", true).limit(6);
     if (data?.length) packages = data;
+
+    const { data: route } = await supabase
+      .from("journey_routes")
+      .select("id")
+      .eq("is_active", true)
+      .eq("is_published", true)
+      .maybeSingle();
+    if (route) {
+      const { data: stops } = await supabase
+        .from("journey_stops")
+        .select("*")
+        .eq("route_id", route.id)
+        .order("sort_order");
+      if (stops?.length) journeyStops = stops;
+    }
   } catch {
     // fallback placeholders
   }
@@ -56,6 +80,8 @@ export default async function HomePage({
           </div>
         </div>
       </section>
+
+      {journeyStops.length >= 2 && <ScrollJourneyMap stops={journeyStops} />}
 
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
         <div className="mb-10 max-w-2xl">
@@ -109,7 +135,7 @@ function Feature({
   title,
   body,
 }: {
-  icon: typeof Compass;
+  icon: LucideIcon;
   title: string;
   body: string;
 }) {
