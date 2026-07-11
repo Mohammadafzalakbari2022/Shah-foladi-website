@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import {
@@ -17,9 +16,10 @@ import {
   visitedStopIndices,
   waypointToPercent,
 } from "@/lib/journey/build-path";
+import { pathTangentAngle, pointOnPath, shortestRotation } from "@/lib/journey/path-follow";
 import { provinceSlug } from "@/lib/journey/province-geo";
 
-gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+gsap.registerPlugin(ScrollTrigger);
 
 type Stop = {
   id: string;
@@ -32,19 +32,51 @@ type Stop = {
   sort_order: number;
 };
 
-function ModernBus({ busRef }: { busRef: RefObject<SVGGElement | null> }) {
+/** Isometric mini-van — drawn facing east (+X); rotation applied along path tangent */
+function IsometricVan({ busRef }: { busRef: RefObject<SVGGElement | null> }) {
   return (
     <g ref={busRef} style={{ willChange: "transform" }}>
-      <ellipse cx="0" cy="2.4" rx="3.6" ry="0.9" fill="#000" opacity="0.25" />
-      <rect x="-3.4" y="-2.2" width="6.8" height="4" rx="1" fill="#0ea5e9" stroke="#fff" strokeWidth="0.3" />
-      <rect x="-3" y="-1.8" width="6" height="1.5" rx="0.4" fill="#e0f2fe" opacity="0.95" />
-      <rect x="-3" y="-0.1" width="6" height="1" rx="0.2" fill="#7dd3fc" opacity="0.85" />
-      <rect x="-3.4" y="0.9" width="6.8" height="0.45" fill="#fbbf24" />
-      <circle cx="-2" cy="2.1" r="0.75" fill="#0f172a" stroke="#cbd5e1" strokeWidth="0.25" />
-      <circle cx="-2" cy="2.1" r="0.35" fill="#64748b" />
-      <circle cx="2" cy="2.1" r="0.75" fill="#0f172a" stroke="#cbd5e1" strokeWidth="0.25" />
-      <circle cx="2" cy="2.1" r="0.35" fill="#64748b" />
-      <rect x="2.2" y="-0.5" width="0.5" height="0.6" rx="0.1" fill="#fef08a" />
+      <defs>
+        <linearGradient id="vanRoof" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#38bdf8" />
+          <stop offset="100%" stopColor="#0284c7" />
+        </linearGradient>
+        <linearGradient id="vanSide" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#0ea5e9" />
+          <stop offset="100%" stopColor="#0369a1" />
+        </linearGradient>
+        <linearGradient id="vanFront" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#7dd3fc" />
+          <stop offset="100%" stopColor="#0ea5e9" />
+        </linearGradient>
+      </defs>
+
+      <ellipse cx="0" cy="2.8" rx="4.2" ry="1" fill="#000" opacity="0.22" />
+
+      {/* underside / chassis */}
+      <path d="M-3.8 1.6 L3.6 1.6 L4.4 2.4 L-3 2.4 Z" fill="#1e3a5f" />
+
+      {/* right face */}
+      <path d="M-3.6 -0.2 L2.8 -0.2 L3.6 1.6 L-2.8 1.6 Z" fill="url(#vanSide)" stroke="#bae6fd" strokeWidth="0.15" />
+
+      {/* roof (top face) */}
+      <path d="M-3.6 -0.2 L-2.2 -1.6 L3.2 -1.6 L2.8 -0.2 Z" fill="url(#vanRoof)" stroke="#e0f2fe" strokeWidth="0.15" />
+
+      {/* windshield + front */}
+      <path d="M2.8 -0.2 L3.8 -0.8 L3.8 0.8 L3.6 1.6 L2.8 -0.2 Z" fill="url(#vanFront)" stroke="#f0f9ff" strokeWidth="0.15" />
+      <path d="M3.0 -0.1 L3.55 -0.55 L3.55 0.45 L3.2 1.1 Z" fill="#e0f2fe" opacity="0.85" />
+
+      {/* stripe */}
+      <path d="M-3.2 0.5 L2.6 0.5 L2.7 1.1 L-3.1 1.1 Z" fill="#fbbf24" opacity="0.9" />
+
+      {/* wheels — 3D ellipses */}
+      <ellipse cx="-2.1" cy="2.2" rx="0.85" ry="0.55" fill="#0f172a" stroke="#94a3b8" strokeWidth="0.2" />
+      <ellipse cx="-2.1" cy="2.2" rx="0.4" ry="0.25" fill="#475569" />
+      <ellipse cx="1.8" cy="2.2" rx="0.85" ry="0.55" fill="#0f172a" stroke="#94a3b8" strokeWidth="0.2" />
+      <ellipse cx="1.8" cy="2.2" rx="0.4" ry="0.25" fill="#475569" />
+
+      {/* headlight */}
+      <circle cx="3.75" cy="0.35" r="0.28" fill="#fef9c3" opacity="0.95" />
     </g>
   );
 }
@@ -110,9 +142,15 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const path = pathRef.current;
+    const bus = busRef.current;
     const len = path.getTotalLength();
     gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
-    gsap.set(busRef.current, { x: 0, y: 0, rotation: 0, transformOrigin: "50% 50%" });
+
+    const startPt = pointOnPath(path, 0);
+    const startRot = pathTangentAngle(path, 0);
+    gsap.set(bus, { x: startPt.x, y: startPt.y, rotation: startRot, transformOrigin: "0px 0px", svgOrigin: "0 0" });
+
+    const motion = { progress: 0, rotation: startRot };
 
     const tl = gsap.timeline({
       scrollTrigger: {
@@ -138,18 +176,22 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
 
     tl.to(path, { strokeDashoffset: 0, ease: "none", duration: 1 }, 0);
     tl.to(
-      busRef.current,
+      motion,
       {
-        motionPath: {
-          path,
-          align: path,
-          alignOrigin: [0.5, 0.5],
-          autoRotate: true,
-          start: 0,
-          end: 1,
-        },
+        progress: 1,
         ease: "none",
         duration: 1,
+        onUpdate: () => {
+          const pt = pointOnPath(path, motion.progress);
+          const targetRot = pathTangentAngle(path, motion.progress);
+          motion.rotation = shortestRotation(motion.rotation, targetRot);
+          gsap.set(bus, {
+            x: pt.x,
+            y: pt.y,
+            rotation: motion.rotation,
+            transformOrigin: "0px 0px",
+          });
+        },
       },
       0,
     );
@@ -208,13 +250,6 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                   <stop offset="0%" stopColor="#475569" stopOpacity="0.95" />
                   <stop offset="100%" stopColor="#1e293b" stopOpacity="0.95" />
                 </linearGradient>
-                <filter id="roadGlow">
-                  <feGaussianBlur stdDeviation="0.6" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
               </defs>
 
               <rect
@@ -236,10 +271,10 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                 d={pathD}
                 fill="none"
                 stroke="#2dd4bf"
-                strokeWidth="1.4"
+                strokeWidth="0.45"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                filter="url(#roadGlow)"
+                opacity="0.9"
               />
 
               {first && (
@@ -283,7 +318,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                 );
               })}
 
-              <ModernBus busRef={busRef} />
+              <IsometricVan busRef={busRef} />
             </svg>
 
             {activeIdx >= 0 &&
