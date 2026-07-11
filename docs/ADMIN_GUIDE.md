@@ -14,6 +14,7 @@ Requests are **auto-confirmed** on submit. Use this inbox to review new requests
 1. Save route as **Published** and **Active**
 2. Add province stops in order — they appear top-to-bottom on the road map
 3. Use road offset to nudge a stop slightly left or right
+4. Add an image URL per stop — it appears when the car reaches that province
 3. More stops = longer homepage scroll (~100vh per leg)
 4. Add image URL and description for each stop
 

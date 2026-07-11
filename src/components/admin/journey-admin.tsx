@@ -61,7 +61,7 @@ export function JourneyAdminClient({
           <h2 className="font-medium sm:col-span-2">Add province stop</h2>
           <input name="province_name" placeholder="Province (e.g. Kabul)" required className="rounded-lg border border-border px-3 py-2" />
           <input name="title_en" placeholder="Display title EN" required className="rounded-lg border border-border px-3 py-2" />
-          <input name="image_url" placeholder="Image URL" className="rounded-lg border border-border px-3 py-2" />
+          <input name="image_url" placeholder="Province image URL (shown when car arrives)" className="rounded-lg border border-border px-3 py-2 sm:col-span-2" />
           <input name="sort_order" type="number" placeholder="Order" defaultValue={stops.length + 1} className="rounded-lg border border-border px-3 py-2" />
           <input name="map_x" type="number" placeholder="Road offset (left/right %)" defaultValue={50} min={28} max={72} className="rounded-lg border border-border px-3 py-2" />
           <p className="text-xs text-muted-foreground sm:col-span-2">

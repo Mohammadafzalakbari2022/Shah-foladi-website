@@ -86,12 +86,24 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
   return (
     <section ref={wrapperRef} className="relative w-full" style={{ height: `${scrollVh + 100}vh` }}>
       <div ref={pinRef} className="relative h-screen w-full overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
-        {active?.image_url && (
-          <div className="absolute inset-0 opacity-20 transition-opacity duration-700">
-            <Image src={active.image_url} alt="" fill className="object-cover" sizes="100vw" priority />
-            <div className="absolute inset-0 bg-slate-950/80" />
-          </div>
-        )}
+        {/* Crossfade province backgrounds as the car reaches each stop */}
+        <div className="absolute inset-0">
+          {sorted.map((stop, i) =>
+            stop.image_url ? (
+              <div
+                key={stop.id}
+                className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+                  activeIdx === i ? "opacity-100" : "opacity-0"
+                }`}
+                aria-hidden={activeIdx !== i}
+              >
+                <Image src={stop.image_url} alt="" fill className="object-cover" sizes="100vw" priority={i === 0} />
+              </div>
+            ) : null,
+          )}
+          <div className="absolute inset-0 bg-slate-950/65" />
+          <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/50 to-slate-950/80" />
+        </div>
 
         <div className="relative z-10 flex h-full w-full flex-col lg:flex-row">
           <div className="flex flex-1 flex-col items-center justify-center px-4 py-6 lg:px-8">
@@ -100,7 +112,6 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
               Your journey across Afghanistan
             </h2>
 
-            {/* Vertical road-map panel */}
             <div className="relative mx-auto w-full max-w-md flex-1 lg:max-w-lg">
               <svg viewBox="0 0 60 100" className="h-full w-full" preserveAspectRatio="xMidYMid meet">
                 <defs>
@@ -117,16 +128,10 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                   </filter>
                 </defs>
 
-                {/* Map paper frame */}
                 <rect x="4" y="4" width="52" height="92" rx="3" fill="#0f172a" stroke="#334155" strokeWidth="0.5" opacity="0.9" />
 
-                {/* Road base (wide asphalt) */}
                 <path d={pathD} fill="none" stroke="url(#roadGrad)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" opacity="0.95" />
-
-                {/* Road edge lines */}
                 <path d={pathD} fill="none" stroke="#64748b" strokeWidth="7.4" strokeLinecap="round" strokeLinejoin="round" opacity="0.35" />
-
-                {/* Center dashed lane markings */}
                 <path
                   d={pathD}
                   fill="none"
@@ -136,8 +141,6 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                   strokeDasharray="1.2 1.8"
                   opacity="0.7"
                 />
-
-                {/* Animated travelled route */}
                 <path
                   ref={pathRef}
                   d={pathD}
@@ -150,7 +153,6 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                   opacity="0.95"
                 />
 
-                {/* START marker */}
                 {first && (
                   <g>
                     <circle cx={first.x} cy={first.y - 4} r="2.2" fill="#22c55e" stroke="#fff" strokeWidth="0.4" />
@@ -160,7 +162,6 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                   </g>
                 )}
 
-                {/* FINISH marker */}
                 {last && (
                   <g>
                     <rect x={last.x - 2} y={last.y + 2.5} width="4" height="3" fill="#ef4444" stroke="#fff" strokeWidth="0.3" rx="0.3" />
@@ -171,13 +172,18 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                   </g>
                 )}
 
-                {/* Waypoint stops along the road */}
                 {sorted.map((s, i) => {
                   const wp = waypoints[i];
                   if (!wp) return null;
                   const isActive = activeIdx === i;
                   return (
                     <g key={s.id}>
+                      {isActive && (
+                        <circle cx={wp.x} cy={wp.y} r="4.2" fill="none" stroke="#fbbf24" strokeWidth="0.5" opacity="0.8">
+                          <animate attributeName="r" values="3.5;5;3.5" dur="2s" repeatCount="indefinite" />
+                          <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2s" repeatCount="indefinite" />
+                        </circle>
+                      )}
                       <circle
                         cx={wp.x}
                         cy={wp.y}
@@ -200,7 +206,6 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                   );
                 })}
 
-                {/* Car travelling the road */}
                 <g ref={carRef}>
                   <rect x="-2.2" y="-1.4" width="4.4" height="2.8" rx="0.7" fill="#fbbf24" stroke="#fff" strokeWidth="0.35" />
                   <rect x="-1.6" y="-0.8" width="3.2" height="1.2" rx="0.3" fill="#fef3c7" opacity="0.9" />
@@ -215,24 +220,47 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
             </p>
           </div>
 
-          <div className="flex w-full items-end p-4 lg:w-96 lg:items-center lg:p-8">
-            <div
-              key={active.id}
-              className="w-full rounded-3xl border border-white/10 bg-white/10 p-6 backdrop-blur-md transition-all duration-500"
-            >
-              <p className="text-xs uppercase tracking-widest text-teal-300">
-                Stop {activeIdx + 1} of {sorted.length}
-              </p>
-              <p className="mt-1 text-sm text-slate-300">{active.province_name}</p>
-              <h3 className="mt-2 text-xl font-semibold text-white sm:text-2xl">{active.title_en}</h3>
-              {active.description_en && (
-                <p className="mt-3 text-sm leading-relaxed text-slate-300">{active.description_en}</p>
-              )}
-              {active.image_url && (
-                <div className="relative mt-4 aspect-video overflow-hidden rounded-2xl lg:hidden">
-                  <Image src={active.image_url} alt={active.title_en} fill className="object-cover" sizes="100vw" />
+          {/* Province showcase — image updates when the car reaches each stop */}
+          <div className="flex w-full items-end p-4 lg:w-[26rem] lg:items-center lg:p-8 xl:w-[28rem]">
+            <div className="w-full overflow-hidden rounded-3xl border border-white/15 bg-black/40 shadow-2xl backdrop-blur-md">
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-800">
+                {sorted.map((stop, i) =>
+                  stop.image_url ? (
+                    <div
+                      key={stop.id}
+                      className={`absolute inset-0 transition-all duration-700 ease-out ${
+                        activeIdx === i ? "scale-100 opacity-100" : "scale-105 opacity-0"
+                      }`}
+                    >
+                      <Image
+                        src={stop.image_url}
+                        alt={stop.title_en}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 1024px) 100vw, 28rem"
+                      />
+                    </div>
+                  ) : null,
+                )}
+                {!active.image_url && (
+                  <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-teal-900 to-slate-900">
+                    <span className="text-4xl font-semibold text-white/30">{active.province_name.charAt(0)}</span>
+                  </div>
+                )}
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 pt-12">
+                  <p className="text-xs uppercase tracking-widest text-teal-300">
+                    Stop {activeIdx + 1} of {sorted.length}
+                  </p>
+                  <p className="text-sm text-white/80">{active.province_name}</p>
                 </div>
-              )}
+              </div>
+
+              <div className="p-6">
+                <h3 className="text-xl font-semibold text-white sm:text-2xl">{active.title_en}</h3>
+                {active.description_en && (
+                  <p className="mt-3 text-sm leading-relaxed text-slate-300">{active.description_en}</p>
+                )}
+              </div>
             </div>
           </div>
         </div>
