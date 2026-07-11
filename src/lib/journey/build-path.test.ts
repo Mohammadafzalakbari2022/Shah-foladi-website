@@ -121,12 +121,14 @@ describe("journeyScrollHeight", () => {
 });
 
 describe("activeStopIndex", () => {
-  it("returns first stop at progress 0", () => {
-    expect(activeStopIndex(0, 4)).toBe(0);
+  it("returns -1 at journey start before any stop", () => {
+    expect(activeStopIndex(0, 4)).toBe(-1);
+    expect(activeStopIndex(0.02, 4)).toBe(-1);
   });
 
-  it("returns last stop at progress 1", () => {
-    expect(activeStopIndex(1, 4)).toBe(3);
+  it("reveals stops as scroll progresses", () => {
+    expect(activeStopIndex(0.1, 4)).toBe(0);
+    expect(activeStopIndex(0.9, 4)).toBe(3);
   });
 });
 

@@ -109,7 +109,24 @@ export function journeyScrollHeight(stopCount: number, vhPerLeg = SCROLL_VH_PER_
 }
 
 export function activeStopIndex(progress: number, stopCount: number): number {
-  if (stopCount <= 1) return 0;
-  const idx = Math.round(progress * (stopCount - 1));
-  return Math.min(Math.max(idx, 0), stopCount - 1);
+  if (stopCount <= 1) return progress > 0.05 ? 0 : -1;
+  if (progress < 0.04) return -1;
+  const idx = Math.min(Math.floor(progress * stopCount + 0.001), stopCount - 1);
+  return Math.max(idx, 0);
+}
+
+/** Stops the car has already passed (for keeping visited markers visible) */
+export function visitedStopIndices(activeIdx: number): number[] {
+  if (activeIdx < 0) return [];
+  return Array.from({ length: activeIdx }, (_, i) => i);
+}
+
+export function waypointToPercent(
+  wp: { x: number; y: number },
+  orientation: RoadOrientation,
+): { left: string; top: string } {
+  if (orientation === "horizontal") {
+    return { left: `${wp.x}%`, top: `${(wp.y / 60) * 100}%` };
+  }
+  return { left: `${(wp.x / 60) * 100}%`, top: `${wp.y}%` };
 }
