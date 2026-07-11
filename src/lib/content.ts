@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/config";
 
 type LocalizedRecord = {
-  title_en: string;
+  title_en?: string;
   title_dari?: string | null;
   title_pashto?: string | null;
   summary_en?: string | null;
@@ -34,12 +34,12 @@ export function localizedField<T extends LocalizedRecord>(
   const psKey = `${field}_pashto` as keyof T;
 
   if (locale === "dari") {
-    return (item[dariKey] as string | null | undefined) || (item[enKey] as string);
+    return (item[dariKey] as string | null | undefined) || (item[enKey] as string | undefined) || "";
   }
   if (locale === "ps") {
-    return (item[psKey] as string | null | undefined) || (item[enKey] as string);
+    return (item[psKey] as string | null | undefined) || (item[enKey] as string | undefined) || "";
   }
-  return item[enKey] as string;
+  return (item[enKey] as string | undefined) || "";
 }
 
 export const placeholderPackages = [

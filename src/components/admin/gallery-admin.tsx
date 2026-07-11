@@ -17,10 +17,15 @@ export function GalleryAdminClient({
           await upsertGalleryImage(fd);
           router.refresh();
         }}
+        encType="multipart/form-data"
         className="grid gap-3 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2"
       >
         <input name="title_en" placeholder="Title" className="rounded-lg border border-border px-3 py-2" />
-        <input name="image_url" placeholder="Image URL" required className="rounded-lg border border-border px-3 py-2" />
+        <input name="image_url" placeholder="Image URL (or upload below)" className="rounded-lg border border-border px-3 py-2" />
+        <label className="grid gap-1 text-sm sm:col-span-2">
+          <span>Upload image</span>
+          <input name="image_file" type="file" accept="image/*" className="text-sm" />
+        </label>
         <input name="sort_order" type="number" placeholder="Sort order" defaultValue={0} className="rounded-lg border border-border px-3 py-2" />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="is_published" defaultChecked /> Published

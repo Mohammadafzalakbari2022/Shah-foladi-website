@@ -6,6 +6,14 @@ import { requireAdmin } from "@/lib/admin/auth";
 export async function updateSiteSettings(formData: FormData) {
   const { supabase } = await requireAdmin();
 
+  let logoUrl = String(formData.get("logo_url") ?? "") || null;
+  const logoFile = formData.get("logo_file");
+  if (logoFile instanceof File && logoFile.size > 0) {
+    const { uploadAdminFile } = await import("@/lib/admin/upload");
+    const uploaded = await uploadAdminFile(logoFile, "brand");
+    if (uploaded.ok) logoUrl = uploaded.url;
+  }
+
   const payload = {
     whatsapp: String(formData.get("whatsapp") ?? ""),
     phone: String(formData.get("phone") ?? ""),
@@ -15,7 +23,7 @@ export async function updateSiteSettings(formData: FormData) {
     primary_color: String(formData.get("primary_color") ?? "#0f766e"),
     secondary_color: String(formData.get("secondary_color") ?? "#134e4a"),
     accent_color: String(formData.get("accent_color") ?? "#2dd4bf"),
-    logo_url: String(formData.get("logo_url") ?? "") || null,
+    logo_url: logoUrl,
     social_tiktok: String(formData.get("social_tiktok") ?? "") || null,
     social_instagram: String(formData.get("social_instagram") ?? "") || null,
     social_facebook: String(formData.get("social_facebook") ?? "") || null,

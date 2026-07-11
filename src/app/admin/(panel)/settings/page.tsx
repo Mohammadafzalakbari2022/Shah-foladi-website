@@ -9,7 +9,7 @@ export default async function AdminSettingsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-2xl font-semibold">Site settings</h1>
-      <form action={updateSiteSettings} className="grid gap-4 rounded-2xl border border-border bg-card p-6">
+      <form action={updateSiteSettings} encType="multipart/form-data" className="grid gap-4 rounded-2xl border border-border bg-card p-6">
         <h2 className="font-medium">Contact</h2>
         <Input label="WhatsApp" name="whatsapp" defaultValue={s.whatsapp ?? ""} />
         <Input label="Phone" name="phone" defaultValue={s.phone ?? ""} />
@@ -20,6 +20,10 @@ export default async function AdminSettingsPage() {
 
         <h2 className="pt-4 font-medium">Branding</h2>
         <Input label="Logo URL" name="logo_url" defaultValue={s.logo_url ?? ""} />
+        <label className="grid gap-1 text-sm">
+          <span>Upload logo</span>
+          <input name="logo_file" type="file" accept="image/*" className="text-sm" />
+        </label>
         <Input label="Primary color" name="primary_color" type="color" defaultValue={s.primary_color ?? "#0f766e"} />
         <Input label="Secondary color" name="secondary_color" type="color" defaultValue={s.secondary_color ?? "#134e4a"} />
         <Input label="Accent color" name="accent_color" type="color" defaultValue={s.accent_color ?? "#2dd4bf"} />

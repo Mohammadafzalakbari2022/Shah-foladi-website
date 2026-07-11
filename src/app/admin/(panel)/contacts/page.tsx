@@ -1,4 +1,5 @@
 import { requireAdmin } from "@/lib/admin/auth";
+import { AdminPageHeader } from "@/components/admin/admin-ui";
 
 export default async function AdminContactsPage() {
   const { supabase } = await requireAdmin();
@@ -6,15 +7,26 @@ export default async function AdminContactsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Contact messages</h1>
+      <AdminPageHeader
+        title="Contact messages"
+        description="Inquiries submitted from the public contact form."
+      />
       <div className="space-y-3">
         {(data ?? []).map((c) => (
-          <div key={c.id} className="rounded-xl border border-border bg-card p-4">
-            <p className="font-medium">{c.full_name}</p>
+          <div key={c.id} className="rounded-xl border border-border bg-card p-5 shadow-sm">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+              <p className="font-medium text-foreground">{c.full_name}</p>
+              <p className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleString()}</p>
+            </div>
             <p className="text-sm text-muted-foreground">{c.email} · {c.subject}</p>
-            <p className="mt-2 text-sm">{c.message}</p>
+            <p className="mt-3 text-sm leading-relaxed">{c.message}</p>
           </div>
         ))}
+        {!data?.length && (
+          <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+            No contact messages yet.
+          </p>
+        )}
       </div>
     </div>
   );

@@ -76,15 +76,28 @@ export async function deleteContent(table: ContentTable, id: string) {
 
 export async function upsertGalleryImage(formData: FormData, id?: string) {
   const { supabase } = await requireAdmin();
+
+  let imageUrl = String(formData.get("image_url") ?? "");
+  const file = formData.get("image_file");
+  if (file instanceof File && file.size > 0) {
+    const { uploadAdminFile } = await import("@/lib/admin/upload");
+    const uploaded = await uploadAdminFile(file, "gallery");
+    if (!uploaded.ok) return { ok: false as const, error: uploaded.error };
+    imageUrl = uploaded.url;
+  }
+
+  if (!imageUrl) return { ok: false as const, error: "Image URL or file required" };
+
   const payload = {
     title_en: String(formData.get("title_en") ?? "") || null,
-    image_url: String(formData.get("image_url")),
+    image_url: imageUrl,
     sort_order: Number(formData.get("sort_order") ?? 0),
     is_published: formData.get("is_published") === "on",
   };
   if (id) await supabase.from("gallery_images").update(payload).eq("id", id);
   else await supabase.from("gallery_images").insert(payload);
   revalidatePath("/admin/gallery");
+  return { ok: true as const };
 }
 
 export async function deleteGalleryImage(id: string) {
