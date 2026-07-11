@@ -1,4 +1,4 @@
-export const SCROLL_VH_PER_LEG = 100;
+export const SCROLL_VH_PER_LEG = 140;
 
 export type JourneyStopPoint = {
   map_x: number;
@@ -14,53 +14,46 @@ export type RoadWaypoint = {
 
 export type RoadOrientation = "vertical" | "horizontal";
 
-/** Mobile: stops laid top → bottom */
+/** Curve bend amount per segment — varies for natural road feel */
+export function segmentBend(index: number): number {
+  const bends = [0, 10, 6, 14, 8, 12, 5, 16, 7, 11];
+  const sign = index % 2 === 0 ? 1 : -1;
+  return sign * bends[index % bends.length];
+}
+
+/** Mobile: stops top → bottom, road centered on x=50 */
 export function layoutRoadWaypointsVertical(stops: JourneyStopPoint[]): RoadWaypoint[] {
   const sorted = [...stops].sort((a, b) => a.sort_order - b.sort_order);
   const count = sorted.length;
   if (count === 0) return [];
 
-  const topPad = 10;
-  const bottomPad = 10;
-  const verticalRange = 100 - topPad - bottomPad;
+  const pad = 8;
+  const range = 100 - pad * 2;
 
   return sorted.map((stop, index) => {
-    const y = count === 1 ? 50 : topPad + (index / (count - 1)) * verticalRange;
-
-    let weaveX = 50;
-    if (count > 2) {
-      if (index === 0 || index === count - 1) weaveX = 50;
-      else weaveX = index % 2 === 1 ? 62 : 38;
-    }
-
-    const adminOffset = (Number(stop.map_x) - 50) * 0.35;
-    const x = Math.min(72, Math.max(28, weaveX + adminOffset));
+    const y = count === 1 ? 50 : pad + (index / (count - 1)) * range;
+    const bend = index === 0 || index === count - 1 ? 0 : segmentBend(index);
+    const adminOffset = (Number(stop.map_x) - 50) * 0.15;
+    const x = Math.min(62, Math.max(38, 50 + bend + adminOffset));
 
     return { x, y, sort_order: stop.sort_order };
   });
 }
 
-/** Desktop: stops laid left → right */
+/** Desktop: stops left → right, road centered on y=50 */
 export function layoutRoadWaypointsHorizontal(stops: JourneyStopPoint[]): RoadWaypoint[] {
   const sorted = [...stops].sort((a, b) => a.sort_order - b.sort_order);
   const count = sorted.length;
   if (count === 0) return [];
 
-  const leftPad = 10;
-  const rightPad = 10;
-  const horizontalRange = 100 - leftPad - rightPad;
+  const pad = 8;
+  const range = 100 - pad * 2;
 
   return sorted.map((stop, index) => {
-    const x = count === 1 ? 50 : leftPad + (index / (count - 1)) * horizontalRange;
-
-    let weaveY = 50;
-    if (count > 2) {
-      if (index === 0 || index === count - 1) weaveY = 50;
-      else weaveY = index % 2 === 1 ? 62 : 38;
-    }
-
-    const adminOffset = (Number(stop.map_y) - 50) * 0.35;
-    const y = Math.min(72, Math.max(28, weaveY + adminOffset));
+    const x = count === 1 ? 50 : pad + (index / (count - 1)) * range;
+    const bend = index === 0 || index === count - 1 ? 0 : segmentBend(index);
+    const adminOffset = (Number(stop.map_y) - 50) * 0.15;
+    const y = Math.min(62, Math.max(38, 50 + bend + adminOffset));
 
     return { x, y, sort_order: stop.sort_order };
   });
@@ -75,7 +68,7 @@ export function layoutRoadWaypoints(
     : layoutRoadWaypointsVertical(stops);
 }
 
-/** Build a smooth winding road centerline through waypoints */
+/** Build winding road with variable curvature per segment */
 export function buildJourneyPath(
   waypoints: Array<{ x: number; y: number }>,
   orientation: RoadOrientation = "vertical",
@@ -87,46 +80,47 @@ export function buildJourneyPath(
   for (let i = 0; i < waypoints.length - 1; i++) {
     const a = waypoints[i];
     const b = waypoints[i + 1];
+    const bend = segmentBend(i) * 0.6;
 
     if (orientation === "horizontal") {
       const midX = (a.x + b.x) / 2;
-      d += ` C ${midX} ${a.y}, ${midX} ${b.y}, ${b.x} ${b.y}`;
+      d += ` C ${midX} ${a.y + bend}, ${midX} ${b.y + bend}, ${b.x} ${b.y}`;
     } else {
       const midY = (a.y + b.y) / 2;
-      d += ` C ${a.x} ${midY}, ${b.x} ${midY}, ${b.x} ${b.y}`;
+      d += ` C ${a.x + bend} ${midY}, ${b.x + bend} ${midY}, ${b.x} ${b.y}`;
     }
   }
 
   return d;
 }
 
-export function roadViewBox(orientation: RoadOrientation): string {
-  return orientation === "horizontal" ? "0 0 100 60" : "0 0 60 100";
+export function roadViewBox(): string {
+  return "0 0 100 100";
 }
 
+/** Total scroll distance scales with admin-ordered stop count */
 export function journeyScrollHeight(stopCount: number, vhPerLeg = SCROLL_VH_PER_LEG): number {
   return Math.max(stopCount - 1, 1) * vhPerLeg;
 }
 
+/** Section wrapper height — matches scroll exactly (no dead space after animation) */
+export function journeySectionHeight(stopCount: number, vhPerLeg = SCROLL_VH_PER_LEG): number {
+  return journeyScrollHeight(stopCount, vhPerLeg);
+}
+
+/** Map scroll progress to active stop using equal zones per destination */
 export function activeStopIndex(progress: number, stopCount: number): number {
-  if (stopCount <= 1) return progress > 0.05 ? 0 : -1;
-  if (progress < 0.04) return -1;
-  const idx = Math.min(Math.floor(progress * stopCount + 0.001), stopCount - 1);
+  if (stopCount <= 1) return progress > 0.06 ? 0 : -1;
+  if (progress < 0.03) return -1;
+  const idx = Math.min(Math.floor(progress * stopCount), stopCount - 1);
   return Math.max(idx, 0);
 }
 
-/** Stops the car has already passed (for keeping visited markers visible) */
 export function visitedStopIndices(activeIdx: number): number[] {
   if (activeIdx < 0) return [];
   return Array.from({ length: activeIdx }, (_, i) => i);
 }
 
-export function waypointToPercent(
-  wp: { x: number; y: number },
-  orientation: RoadOrientation,
-): { left: string; top: string } {
-  if (orientation === "horizontal") {
-    return { left: `${wp.x}%`, top: `${(wp.y / 60) * 100}%` };
-  }
-  return { left: `${(wp.x / 60) * 100}%`, top: `${wp.y}%` };
+export function waypointToPercent(wp: { x: number; y: number }): { left: string; top: string } {
+  return { left: `${wp.x}%`, top: `${wp.y}%` };
 }

@@ -2,8 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { saveJourneyRoute, saveJourneyStop, deleteJourneyStop } from "@/app/admin/actions/content";
-
-const SCROLL_VH_PER_LEG = 100;
+import { SCROLL_VH_PER_LEG } from "@/lib/journey/build-path";
 
 export function JourneyAdminClient({
   route,
@@ -42,7 +41,7 @@ export function JourneyAdminClient({
           <input type="checkbox" name="is_active" defaultChecked={route?.is_active ?? false} /> Active route
         </label>
         <p className="text-sm text-muted-foreground">
-          {stops.length} provinces · estimated scroll ~{scrollEstimate}vh ({SCROLL_VH_PER_LEG}vh per leg)
+          {stops.length} provinces · ~{scrollEstimate}vh scroll ({SCROLL_VH_PER_LEG}vh per leg, sorted by order)
         </p>
         <button type="submit" className="w-fit rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground">
           Save route
