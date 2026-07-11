@@ -1,4 +1,4 @@
-export const SCROLL_VH_PER_LEG = 140;
+export const SCROLL_VH_PER_LEG = 165;
 
 export type JourneyStopPoint = {
   map_x: number;
@@ -14,27 +14,17 @@ export type RoadWaypoint = {
 
 export type RoadOrientation = "vertical" | "horizontal";
 
-/** Dramatic alternating offsets — wide left/right (or up/down on desktop) */
-const SWING_POSITIONS = [50, 80, 20, 74, 26, 78, 22, 72, 28, 50];
-
-/** Per-segment curve pull — varied strength for uneven, smooth S-curves */
-const SEGMENT_PULLS = [0, 26, -20, 32, -14, 28, -24, 34, -16, 30];
-
-export function swingPosition(index: number, count: number): number {
-  if (index === 0 || index === count - 1) return 50;
-  return SWING_POSITIONS[index % SWING_POSITIONS.length];
+/** Gentle sine-wave offset — smooth left/right drift without flipping at each stop */
+export function smoothLateralOffset(index: number, count: number, adminNudge: number): number {
+  if (count <= 1) return 50;
+  const t = index / Math.max(count - 1, 1);
+  const amplitude = 13;
+  const wave = Math.sin(t * Math.PI * 1.15);
+  const edgeFade = index === 0 || index === count - 1 ? 0.35 : 1;
+  return 50 + wave * amplitude * edgeFade + adminNudge;
 }
 
-export function segmentPull(index: number): number {
-  return SEGMENT_PULLS[index % SEGMENT_PULLS.length];
-}
-
-/** @deprecated use segmentPull */
-export function segmentBend(index: number): number {
-  return segmentPull(index);
-}
-
-/** Mobile: stops top → bottom, road swings wide left/right */
+/** Mobile: stops top → bottom with smooth horizontal drift */
 export function layoutRoadWaypointsVertical(stops: JourneyStopPoint[]): RoadWaypoint[] {
   const sorted = [...stops].sort((a, b) => a.sort_order - b.sort_order);
   const count = sorted.length;
@@ -45,14 +35,14 @@ export function layoutRoadWaypointsVertical(stops: JourneyStopPoint[]): RoadWayp
 
   return sorted.map((stop, index) => {
     const y = count === 1 ? 50 : pad + (index / (count - 1)) * range;
-    const adminOffset = (Number(stop.map_x) - 50) * 0.12;
-    const x = Math.min(86, Math.max(14, swingPosition(index, count) + adminOffset));
+    const adminOffset = (Number(stop.map_x) - 50) * 0.1;
+    const x = Math.min(68, Math.max(32, smoothLateralOffset(index, count, adminOffset)));
 
     return { x, y, sort_order: stop.sort_order };
   });
 }
 
-/** Desktop: stops left → right, road swings wide up/down */
+/** Desktop: stops left → right with smooth vertical drift */
 export function layoutRoadWaypointsHorizontal(stops: JourneyStopPoint[]): RoadWaypoint[] {
   const sorted = [...stops].sort((a, b) => a.sort_order - b.sort_order);
   const count = sorted.length;
@@ -63,8 +53,8 @@ export function layoutRoadWaypointsHorizontal(stops: JourneyStopPoint[]): RoadWa
 
   return sorted.map((stop, index) => {
     const x = count === 1 ? 50 : pad + (index / (count - 1)) * range;
-    const adminOffset = (Number(stop.map_y) - 50) * 0.12;
-    const y = Math.min(86, Math.max(14, swingPosition(index, count) + adminOffset));
+    const adminOffset = (Number(stop.map_y) - 50) * 0.1;
+    const y = Math.min(68, Math.max(32, smoothLateralOffset(index, count, adminOffset)));
 
     return { x, y, sort_order: stop.sort_order };
   });
@@ -79,27 +69,33 @@ export function layoutRoadWaypoints(
     : layoutRoadWaypointsVertical(stops);
 }
 
-/** Smooth dramatic S-curves — control points stretched for longer bends */
-export function buildJourneyPath(
-  waypoints: Array<{ x: number; y: number }>,
-  orientation: RoadOrientation = "vertical",
-): string {
+/**
+ * Catmull-Rom spline → cubic Bézier.
+ * Tangents stay continuous at every waypoint so the road never "flips" at a stop.
+ */
+export function buildJourneyPath(waypoints: Array<{ x: number; y: number }>): string {
   if (waypoints.length < 2) return "";
+  if (waypoints.length === 2) {
+    const [a, b] = waypoints;
+    const midX = (a.x + b.x) / 2;
+    const midY = (a.y + b.y) / 2;
+    return `M ${a.x} ${a.y} Q ${midX} ${midY} ${b.x} ${b.y}`;
+  }
 
   let d = `M ${waypoints[0].x} ${waypoints[0].y}`;
 
   for (let i = 0; i < waypoints.length - 1; i++) {
-    const a = waypoints[i];
-    const b = waypoints[i + 1];
-    const pull = segmentPull(i);
+    const p0 = waypoints[Math.max(0, i - 1)];
+    const p1 = waypoints[i];
+    const p2 = waypoints[i + 1];
+    const p3 = waypoints[Math.min(waypoints.length - 1, i + 2)];
 
-    if (orientation === "horizontal") {
-      const dx = b.x - a.x;
-      d += ` C ${a.x + dx * 0.38} ${a.y + pull}, ${b.x - dx * 0.38} ${b.y - pull * 0.65}, ${b.x} ${b.y}`;
-    } else {
-      const dy = b.y - a.y;
-      d += ` C ${a.x + pull} ${a.y + dy * 0.38}, ${b.x - pull * 0.65} ${b.y - dy * 0.38}, ${b.x} ${b.y}`;
-    }
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+    d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
   }
 
   return d;

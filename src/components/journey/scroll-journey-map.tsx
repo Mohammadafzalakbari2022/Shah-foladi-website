@@ -93,7 +93,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
   const sorted = [...stops].sort((a, b) => a.sort_order - b.sort_order);
   const stopsKey = sorted.map((s) => s.id).join(",");
   const waypoints = layoutRoadWaypoints(sorted, orientation);
-  const pathD = buildJourneyPath(waypoints, orientation);
+  const pathD = buildJourneyPath(waypoints);
   const scrollVh = journeyScrollHeight(sorted.length, SCROLL_VH_PER_LEG);
   const active = activeIdx >= 0 ? sorted[activeIdx] : null;
   const visited = visitedStopIndices(activeIdx);
@@ -128,7 +128,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
         trigger: wrapperRef.current,
         start: "top top",
         end: `+=${scrollVh}vh`,
-        scrub: true,
+        scrub: 1.2,
         pin: pinRef.current,
         pinSpacing: true,
         anticipatePin: 1,
