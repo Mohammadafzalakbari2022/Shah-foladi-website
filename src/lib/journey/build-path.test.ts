@@ -4,13 +4,15 @@ import {
   buildJourneyPath,
   journeyScrollHeight,
   layoutRoadWaypoints,
+  layoutRoadWaypointsHorizontal,
+  layoutRoadWaypointsVertical,
   SCROLL_VH_PER_LEG,
 } from "./build-path";
 import { slugify } from "../admin/notify";
 
-describe("layoutRoadWaypoints", () => {
+describe("layoutRoadWaypointsVertical", () => {
   it("places first stop near top and last near bottom", () => {
-    const pts = layoutRoadWaypoints([
+    const pts = layoutRoadWaypointsVertical([
       { map_x: 50, map_y: 0, sort_order: 1 },
       { map_x: 50, map_y: 0, sort_order: 2 },
       { map_x: 50, map_y: 0, sort_order: 3 },
@@ -22,7 +24,7 @@ describe("layoutRoadWaypoints", () => {
   });
 
   it("weaves stops left and right along the road", () => {
-    const pts = layoutRoadWaypoints([
+    const pts = layoutRoadWaypointsVertical([
       { map_x: 50, map_y: 0, sort_order: 1 },
       { map_x: 50, map_y: 0, sort_order: 2 },
       { map_x: 50, map_y: 0, sort_order: 3 },
@@ -31,21 +33,83 @@ describe("layoutRoadWaypoints", () => {
   });
 });
 
+describe("layoutRoadWaypointsHorizontal", () => {
+  it("places first stop near left and last near right", () => {
+    const pts = layoutRoadWaypointsHorizontal([
+      { map_x: 50, map_y: 50, sort_order: 1 },
+      { map_x: 50, map_y: 50, sort_order: 2 },
+      { map_x: 50, map_y: 50, sort_order: 3 },
+      { map_x: 50, map_y: 50, sort_order: 4 },
+    ]);
+    expect(pts[0].x).toBeLessThan(pts[pts.length - 1].x);
+    expect(pts[0].x).toBeGreaterThanOrEqual(10);
+    expect(pts[pts.length - 1].x).toBeLessThanOrEqual(90);
+  });
+
+  it("weaves stops up and down along the road", () => {
+    const pts = layoutRoadWaypointsHorizontal([
+      { map_x: 50, map_y: 50, sort_order: 1 },
+      { map_x: 50, map_y: 50, sort_order: 2 },
+      { map_x: 50, map_y: 50, sort_order: 3 },
+    ]);
+    expect(pts[1].y).not.toBe(pts[0].y);
+  });
+});
+
+describe("layoutRoadWaypoints", () => {
+  it("uses vertical layout by default", () => {
+    const pts = layoutRoadWaypoints([
+      { map_x: 50, map_y: 0, sort_order: 1 },
+      { map_x: 50, map_y: 0, sort_order: 2 },
+    ]);
+    expect(pts[0].y).toBeLessThan(pts[1].y);
+  });
+
+  it("uses horizontal layout when requested", () => {
+    const pts = layoutRoadWaypoints(
+      [
+        { map_x: 50, map_y: 50, sort_order: 1 },
+        { map_x: 50, map_y: 50, sort_order: 2 },
+      ],
+      "horizontal",
+    );
+    expect(pts[0].x).toBeLessThan(pts[1].x);
+  });
+});
+
 describe("buildJourneyPath", () => {
   it("returns empty string for fewer than 2 stops", () => {
     expect(buildJourneyPath([{ x: 50, y: 50 }])).toBe("");
   });
 
-  it("builds curved road from top to bottom", () => {
-    const path = buildJourneyPath([
-      { x: 50, y: 10 },
-      { x: 62, y: 40 },
-      { x: 38, y: 70 },
-      { x: 50, y: 90 },
-    ]);
+  it("builds curved vertical road", () => {
+    const path = buildJourneyPath(
+      [
+        { x: 50, y: 10 },
+        { x: 62, y: 40 },
+        { x: 38, y: 70 },
+        { x: 50, y: 90 },
+      ],
+      "vertical",
+    );
     expect(path).toMatch(/^M 50 10/);
     expect(path).toContain("C");
     expect(path).toContain("50 90");
+  });
+
+  it("builds curved horizontal road", () => {
+    const path = buildJourneyPath(
+      [
+        { x: 10, y: 50 },
+        { x: 40, y: 62 },
+        { x: 70, y: 38 },
+        { x: 90, y: 50 },
+      ],
+      "horizontal",
+    );
+    expect(path).toMatch(/^M 10 50/);
+    expect(path).toContain("C");
+    expect(path).toContain("90 50");
   });
 });
 
