@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shortestRotation } from "./path-follow";
+import { rotationFromMovement, shortestRotation } from "./path-follow";
 
 describe("shortestRotation", () => {
   it("avoids 180° flip when target is near opposite side", () => {
@@ -14,5 +14,15 @@ describe("shortestRotation", () => {
 
   it("returns target when already aligned", () => {
     expect(shortestRotation(45, 45)).toBe(45);
+  });
+});
+
+describe("rotationFromMovement", () => {
+  it("keeps previous rotation when movement is negligible", () => {
+    expect(rotationFromMovement(30, 0, 0)).toBe(30);
+  });
+
+  it("follows eastward movement without flipping", () => {
+    expect(rotationFromMovement(170, 1, 0)).toBe(0);
   });
 });
