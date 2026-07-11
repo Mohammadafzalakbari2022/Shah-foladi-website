@@ -72,7 +72,7 @@ export const placeholderDestinations = [
     slug: "herat",
     title_en: "Herat",
     summary_en: "Timurid architecture, vibrant bazaars, and centuries of artistic tradition.",
-    image_url: "https://images.unsplash.com/photo-1476517856864-ffcc7fbdc5f1?w=1200",
+    image_url: "https://images.unsplash.com/photo-1548013146-72479768bada?w=1200",
   },
 ];
 
@@ -99,7 +99,7 @@ export const placeholderGuides = [
 export const placeholderGallery = [
   { image_url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200", title_en: "Highland sunrise" },
   { image_url: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=1200", title_en: "Historic courtyard" },
-  { image_url: "https://images.unsplash.com/photo-1476517856864-ffcc7fbdc5f1?w=1200", title_en: "Desert road journey" },
+  { image_url: "https://images.unsplash.com/photo-1548013146-72479768bada?w=1200", title_en: "Desert road journey" },
 ];
 
 export const placeholderBlog = [
