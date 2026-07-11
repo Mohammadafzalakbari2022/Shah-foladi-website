@@ -1,6 +1,16 @@
+import {
+  computeViewBounds,
+  lookupProvince,
+  pointToPercent,
+  provinceMapPosition,
+  toViewBox,
+  type ViewBounds,
+} from "./province-geo";
+
 export const SCROLL_VH_PER_LEG = 165;
 
 export type JourneyStopPoint = {
+  province_name: string;
   map_x: number;
   map_y: number;
   sort_order: number;
@@ -10,69 +20,44 @@ export type RoadWaypoint = {
   x: number;
   y: number;
   sort_order: number;
+  province_name: string;
 };
 
 export type RoadOrientation = "vertical" | "horizontal";
 
-/** Gentle sine-wave offset — smooth left/right drift without flipping at each stop */
-export function smoothLateralOffset(index: number, count: number, adminNudge: number): number {
-  if (count <= 1) return 50;
-  if (index === 0 || index === count - 1) return 50 + adminNudge * 0.5;
-  const t = index / Math.max(count - 1, 1);
-  const amplitude = 13;
-  const wave = Math.sin(t * Math.PI * 1.15);
-  return 50 + wave * amplitude + adminNudge;
-}
-
-/** Mobile: stops top → bottom with smooth horizontal drift */
-export function layoutRoadWaypointsVertical(stops: JourneyStopPoint[]): RoadWaypoint[] {
+/** Place stops on an approximate Afghanistan map (admin sort_order = travel sequence) */
+export function layoutGeographicWaypoints(stops: JourneyStopPoint[]): {
+  waypoints: RoadWaypoint[];
+  bounds: ViewBounds;
+} {
   const sorted = [...stops].sort((a, b) => a.sort_order - b.sort_order);
-  const count = sorted.length;
-  if (count === 0) return [];
 
-  const pad = 6;
-  const range = 100 - pad * 2;
+  const waypoints = sorted.map((stop) => {
+    const geo = provinceMapPosition(stop.province_name);
+    const nudgeX = (Number(stop.map_x) - 50) * 0.06;
+    const nudgeY = (Number(stop.map_y) - 50) * 0.06;
 
-  return sorted.map((stop, index) => {
-    const y = count === 1 ? 50 : pad + (index / (count - 1)) * range;
-    const adminOffset = (Number(stop.map_x) - 50) * 0.1;
-    const x = Math.min(68, Math.max(32, smoothLateralOffset(index, count, adminOffset)));
-
-    return { x, y, sort_order: stop.sort_order };
+    return {
+      x: geo.x + nudgeX,
+      y: geo.y + nudgeY,
+      sort_order: stop.sort_order,
+      province_name: stop.province_name,
+    };
   });
+
+  const bounds = computeViewBounds(waypoints, 14);
+  return { waypoints, bounds };
 }
 
-/** Desktop: stops left → right with smooth vertical drift */
-export function layoutRoadWaypointsHorizontal(stops: JourneyStopPoint[]): RoadWaypoint[] {
-  const sorted = [...stops].sort((a, b) => a.sort_order - b.sort_order);
-  const count = sorted.length;
-  if (count === 0) return [];
-
-  const pad = 6;
-  const range = 100 - pad * 2;
-
-  return sorted.map((stop, index) => {
-    const x = count === 1 ? 50 : pad + (index / (count - 1)) * range;
-    const adminOffset = (Number(stop.map_y) - 50) * 0.1;
-    const y = Math.min(68, Math.max(32, smoothLateralOffset(index, count, adminOffset)));
-
-    return { x, y, sort_order: stop.sort_order };
-  });
-}
-
+/** @deprecated orientation ignored — geographic layout used on all screens */
 export function layoutRoadWaypoints(
   stops: JourneyStopPoint[],
-  orientation: RoadOrientation = "vertical",
+  _orientation: RoadOrientation = "vertical",
 ): RoadWaypoint[] {
-  return orientation === "horizontal"
-    ? layoutRoadWaypointsHorizontal(stops)
-    : layoutRoadWaypointsVertical(stops);
+  return layoutGeographicWaypoints(stops).waypoints;
 }
 
-/**
- * Catmull-Rom spline → cubic Bézier.
- * Tangents stay continuous at every waypoint so the road never "flips" at a stop.
- */
+/** Catmull-Rom → cubic Bézier for smooth geographic route (no flips at stops) */
 export function buildJourneyPath(waypoints: Array<{ x: number; y: number }>): string {
   if (waypoints.length < 2) return "";
   if (waypoints.length === 2) {
@@ -101,17 +86,64 @@ export function buildJourneyPath(waypoints: Array<{ x: number; y: number }>): st
   return d;
 }
 
-export function roadViewBox(): string {
-  return "0 0 100 100";
+export function roadViewBox(bounds: ViewBounds): string {
+  return toViewBox(bounds);
 }
 
-export function journeyScrollHeight(stopCount: number, vhPerLeg = SCROLL_VH_PER_LEG): number {
-  return Math.max(stopCount - 1, 1) * vhPerLeg;
+export function legDistances(waypoints: Array<{ x: number; y: number }>): number[] {
+  const legs: number[] = [];
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    const a = waypoints[i];
+    const b = waypoints[i + 1];
+    legs.push(Math.hypot(b.x - a.x, b.y - a.y));
+  }
+  return legs;
 }
 
-export function activeStopIndex(progress: number, stopCount: number): number {
+/** Typical inter-province distance on stylized map (~Kabul → Bamiyan) */
+const REFERENCE_LEG_DISTANCE = 10;
+
+/** Scroll length scales with geographic distance between admin-ordered stops */
+export function journeyScrollHeight(
+  waypoints: Array<{ x: number; y: number }>,
+  vhPerLeg = SCROLL_VH_PER_LEG,
+): number {
+  const legs = legDistances(waypoints);
+  if (legs.length === 0) return vhPerLeg;
+
+  const total = legs.reduce((s, d) => s + (d / REFERENCE_LEG_DISTANCE) * vhPerLeg, 0);
+  return Math.max(total, vhPerLeg * 0.5);
+}
+
+/** Progress thresholds at each waypoint (0–1) based on geographic leg length */
+export function stopProgressThresholds(waypoints: Array<{ x: number; y: number }>): number[] {
+  const legs = legDistances(waypoints);
+  const total = legs.reduce((s, d) => s + d, 0) || 1;
+  const thresholds = [0];
+  let acc = 0;
+  for (const d of legs) {
+    acc += d / total;
+    thresholds.push(acc);
+  }
+  return thresholds;
+}
+
+export function activeStopIndex(
+  progress: number,
+  stopCount: number,
+  thresholds?: number[],
+): number {
   if (stopCount <= 1) return progress > 0.06 ? 0 : -1;
   if (progress < 0.03) return -1;
+
+  if (thresholds && thresholds.length === stopCount) {
+    for (let i = stopCount - 1; i >= 0; i--) {
+      const gate = i === 0 ? 0.04 : thresholds[i] * 0.92;
+      if (progress >= gate) return i;
+    }
+    return -1;
+  }
+
   const idx = Math.min(Math.floor(progress * stopCount), stopCount - 1);
   return Math.max(idx, 0);
 }
@@ -121,6 +153,13 @@ export function visitedStopIndices(activeIdx: number): number[] {
   return Array.from({ length: activeIdx }, (_, i) => i);
 }
 
-export function waypointToPercent(wp: { x: number; y: number }): { left: string; top: string } {
-  return { left: `${wp.x}%`, top: `${wp.y}%` };
+export function waypointToPercent(
+  wp: { x: number; y: number },
+  bounds: ViewBounds,
+): { left: string; top: string } {
+  return pointToPercent(wp, bounds);
+}
+
+export function isKnownProvince(name: string): boolean {
+  return lookupProvince(name) !== null;
 }

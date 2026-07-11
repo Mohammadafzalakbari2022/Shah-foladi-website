@@ -12,9 +12,10 @@ Requests are **auto-confirmed** on submit. Use this inbox to review new requests
 
 ## Journey Map
 1. Save route as **Published** and **Active**
-2. Add province stops in order — mobile: top-to-bottom; desktop: left-to-right
-3. Road offset (map X) nudges stops on mobile; map Y nudges on desktop
-4. Add an image URL per stop — it appears when the car reaches that province
+2. Add province stops in **sort order** (1, 2, 3…) — this controls A→B→C travel sequence
+3. Use exact province names (Kabul, Bamiyan, Herat, etc.) for ~70% geographic map placement
+4. Add an image URL per stop — shown when the bus arrives; **clickable** → province page
+5. Map X/Y are tiny nudges only; geography comes from province name
 3. More stops = longer homepage scroll (~100vh per leg)
 4. Add image URL and description for each stop
 

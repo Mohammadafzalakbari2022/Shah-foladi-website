@@ -1,25 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import Image from "next/image";
+import { Link } from "@/i18n/navigation";
 import {
   activeStopIndex,
   buildJourneyPath,
   journeyScrollHeight,
-  layoutRoadWaypoints,
+  layoutGeographicWaypoints,
   roadViewBox,
   SCROLL_VH_PER_LEG,
+  stopProgressThresholds,
   visitedStopIndices,
   waypointToPercent,
-  type RoadOrientation,
 } from "@/lib/journey/build-path";
+import { provinceSlug } from "@/lib/journey/province-geo";
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
-
-const DESKTOP_MQ = "(min-width: 1024px)";
 
 type Stop = {
   id: string;
@@ -83,31 +83,24 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
   const pathRef = useRef<SVGPathElement>(null);
   const busRef = useRef<SVGGElement>(null);
   const activeIdxRef = useRef(-1);
-  const progressRef = useRef(0);
-  const stopsKeyRef = useRef("");
 
   const [activeIdx, setActiveIdx] = useState(-1);
   const [showCelebration, setShowCelebration] = useState(false);
-  const [orientation, setOrientation] = useState<RoadOrientation>("vertical");
 
-  const sorted = [...stops].sort((a, b) => a.sort_order - b.sort_order);
+  const sorted = useMemo(() => [...stops].sort((a, b) => a.sort_order - b.sort_order), [stops]);
   const stopsKey = sorted.map((s) => s.id).join(",");
-  const waypoints = layoutRoadWaypoints(sorted, orientation);
-  const pathD = buildJourneyPath(waypoints);
-  const scrollVh = journeyScrollHeight(sorted.length, SCROLL_VH_PER_LEG);
+
+  const { waypoints, bounds } = useMemo(() => layoutGeographicWaypoints(sorted), [sorted]);
+  const pathD = useMemo(() => buildJourneyPath(waypoints), [waypoints]);
+  const scrollVh = useMemo(() => journeyScrollHeight(waypoints, SCROLL_VH_PER_LEG), [waypoints]);
+  const thresholds = useMemo(() => stopProgressThresholds(waypoints), [waypoints]);
+  const viewBox = roadViewBox(bounds);
+  const mapAspect = bounds.width / bounds.height;
+
   const active = activeIdx >= 0 ? sorted[activeIdx] : null;
   const visited = visitedStopIndices(activeIdx);
   const first = waypoints[0];
   const last = waypoints[waypoints.length - 1];
-  const isHorizontal = orientation === "horizontal";
-
-  useEffect(() => {
-    const mq = window.matchMedia(DESKTOP_MQ);
-    const update = () => setOrientation(mq.matches ? "horizontal" : "vertical");
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
 
   useEffect(() => {
     if (!wrapperRef.current || !pinRef.current || !pathRef.current || !busRef.current || sorted.length < 2) {
@@ -115,8 +108,6 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
     }
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    stopsKeyRef.current = stopsKey;
 
     const path = pathRef.current;
     const len = path.getTotalLength();
@@ -133,8 +124,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
         pinSpacing: true,
         anticipatePin: 1,
         onUpdate: (self) => {
-          progressRef.current = self.progress;
-          const nextIdx = activeStopIndex(self.progress, sorted.length);
+          const nextIdx = activeStopIndex(self.progress, sorted.length, thresholds);
           const atFinish = nextIdx === sorted.length - 1 && self.progress > 0.92;
 
           if (nextIdx !== activeIdxRef.current) {
@@ -172,14 +162,13 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
       tl.scrollTrigger?.kill();
       tl.kill();
     };
-  }, [stopsKey, scrollVh, orientation, pathD, sorted.length]);
+  }, [stopsKey, scrollVh, pathD, sorted.length, thresholds]);
 
   if (sorted.length < 2 || !pathD) return null;
 
   return (
     <section ref={wrapperRef} className="relative w-full">
       <div ref={pinRef} className="relative h-screen w-full overflow-hidden bg-slate-950">
-        {/* Province background — behind road, stable crossfade */}
         <div className="absolute inset-0">
           {sorted.map((stop, i) =>
             stop.image_url ? (
@@ -200,23 +189,22 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
 
         <FinishCelebration show={showCelebration} />
 
-        {/* Centered content — road in middle of viewport */}
         <div className="relative z-10 flex h-screen w-full flex-col items-center justify-center px-4 py-4 sm:px-6">
-          <div className="mb-3 text-center sm:mb-4">
-            <p className="text-[10px] uppercase tracking-[0.35em] text-teal-300/90 sm:text-xs">Scroll the route</p>
+          <div className="mb-3 text-center">
+            <p className="text-[10px] uppercase tracking-[0.35em] text-teal-300/90 sm:text-xs">Approximate geographic route</p>
             <h2 className="mt-1 text-lg font-semibold text-white drop-shadow-lg sm:text-2xl lg:text-3xl">
               Your journey across Afghanistan
             </h2>
+            <p className="mt-1 text-[10px] text-white/50 sm:text-xs">~70% map accuracy · order set in admin dashboard</p>
           </div>
 
           <div
-            className={`relative mx-auto w-full shrink-0 ${
-              isHorizontal ? "aspect-[2.2/1] max-h-[34vh] max-w-5xl lg:max-h-[40vh]" : "aspect-[3/4] max-h-[48vh] w-full max-w-xs sm:max-w-sm"
-            }`}
+            className="relative mx-auto w-full max-w-3xl shrink-0"
+            style={{ aspectRatio: mapAspect, maxHeight: "min(52vh, 520px)" }}
           >
-            <svg viewBox={roadViewBox()} className="h-full w-full" preserveAspectRatio="xMidYMid meet">
+            <svg viewBox={viewBox} className="h-full w-full" preserveAspectRatio="xMidYMid meet">
               <defs>
-                <linearGradient id="roadGrad" x1="0%" y1="0%" x2={isHorizontal ? "100%" : "0%"} y2={isHorizontal ? "0%" : "100%"}>
+                <linearGradient id="roadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#475569" stopOpacity="0.95" />
                   <stop offset="100%" stopColor="#1e293b" stopOpacity="0.95" />
                 </linearGradient>
@@ -227,23 +215,28 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                     <feMergeNode in="SourceGraphic" />
                   </feMerge>
                 </filter>
-                <filter id="stopGlow">
-                  <feGaussianBlur stdDeviation="0.4" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
               </defs>
 
-              <path d={pathD} fill="none" stroke="url(#roadGrad)" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d={pathD} fill="none" stroke="#fde68a" strokeWidth="0.35" strokeLinecap="round" strokeDasharray="1.5 2" opacity="0.75" />
+              <rect
+                x={bounds.minX}
+                y={bounds.minY}
+                width={bounds.width}
+                height={bounds.height}
+                rx="2"
+                fill="#0f172a"
+                fillOpacity="0.35"
+                stroke="#334155"
+                strokeWidth="0.4"
+              />
+
+              <path d={pathD} fill="none" stroke="url(#roadGrad)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={pathD} fill="none" stroke="#fde68a" strokeWidth="0.3" strokeLinecap="round" strokeDasharray="1.5 2" opacity="0.75" />
               <path
                 ref={pathRef}
                 d={pathD}
                 fill="none"
                 stroke="#2dd4bf"
-                strokeWidth="1.6"
+                strokeWidth="1.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 filter="url(#roadGlow)"
@@ -251,22 +244,8 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
 
               {first && (
                 <g>
-                  <circle
-                    cx={isHorizontal ? first.x - 3 : first.x}
-                    cy={isHorizontal ? first.y : first.y - 3}
-                    r="2"
-                    fill="#22c55e"
-                    stroke="#fff"
-                    strokeWidth="0.4"
-                  />
-                  <text
-                    x={isHorizontal ? first.x - 3 : first.x}
-                    y={isHorizontal ? first.y - 3.5 : first.y - 5.5}
-                    textAnchor="middle"
-                    fontSize="2.2"
-                    fill="#bbf7d0"
-                    fontWeight="bold"
-                  >
+                  <circle cx={first.x} cy={first.y} r="2" fill="#22c55e" stroke="#fff" strokeWidth="0.4" />
+                  <text x={first.x} y={first.y - 3.5} textAnchor="middle" fontSize="2.2" fill="#bbf7d0" fontWeight="bold">
                     START
                   </text>
                 </g>
@@ -287,8 +266,8 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                         opacity="0.85"
                       />
                     ))}
-                  <circle cx={last.x} cy={last.y} r="2.4" fill="#ef4444" stroke="#fff" strokeWidth="0.45" filter="url(#stopGlow)" />
-                  <text x={last.x} y={last.y + (isHorizontal ? 5 : 5.5)} textAnchor="middle" fontSize="2.2" fill="#fecaca" fontWeight="bold">
+                  <circle cx={last.x} cy={last.y} r="2.4" fill="#ef4444" stroke="#fff" strokeWidth="0.45" />
+                  <text x={last.x} y={last.y + 5} textAnchor="middle" fontSize="2.2" fill="#fecaca" fontWeight="bold">
                     FINISH
                   </text>
                 </g>
@@ -299,7 +278,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                 if (!wp) return null;
                 return (
                   <g key={`visited-${sorted[i].id}`}>
-                    <circle cx={wp.x} cy={wp.y} r="1.5" fill="#0f766e" stroke="#5eead4" strokeWidth="0.3" opacity="0.75" />
+                    <circle cx={wp.x} cy={wp.y} r="1.4" fill="#0f766e" stroke="#5eead4" strokeWidth="0.3" opacity="0.75" />
                   </g>
                 );
               })}
@@ -312,35 +291,32 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                 const wp = waypoints[activeIdx];
                 const stop = sorted[activeIdx];
                 if (!wp || !stop) return null;
-                const pos = waypointToPercent(wp);
+                const pos = waypointToPercent(wp, bounds);
+                const slug = provinceSlug(stop.province_name);
 
                 return (
                   <div
-                    className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500"
+                    className="absolute z-20 -translate-x-1/2 -translate-y-full pb-2 transition-opacity duration-500"
                     style={{ left: pos.left, top: pos.top }}
                   >
-                    <div
-                      className={`flex items-center gap-2 ${
-                        isHorizontal
-                          ? wp.y >= 50
-                            ? "flex-col-reverse"
-                            : "flex-col"
-                          : wp.x >= 50
-                            ? "flex-row"
-                            : "flex-row-reverse"
-                      }`}
+                    <Link
+                      href={`/provinces/${slug}`}
+                      className="group flex items-center gap-2 rounded-xl border border-white/30 bg-black/75 p-1.5 backdrop-blur-md transition hover:border-teal-300/80 hover:bg-black/90 sm:p-2"
                     >
                       {stop.image_url && (
-                        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border-2 border-teal-300/90 shadow-lg sm:h-14 sm:w-14">
+                        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-teal-300/80 sm:h-14 sm:w-14">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={stop.image_url} alt={stop.province_name} className="h-full w-full object-cover" />
                         </div>
                       )}
-                      <div className="rounded-xl border border-white/25 bg-black/70 px-2.5 py-1.5 backdrop-blur-md sm:px-3">
+                      <div className="pr-1">
                         <p className="text-[9px] uppercase tracking-widest text-teal-300 sm:text-[10px]">Now visiting</p>
-                        <p className="whitespace-nowrap text-xs font-semibold text-white sm:text-sm">{stop.province_name}</p>
+                        <p className="whitespace-nowrap text-xs font-semibold text-white group-hover:text-teal-100 sm:text-sm">
+                          {stop.province_name}
+                        </p>
+                        <p className="text-[9px] text-white/60 sm:text-[10px]">Tap for details →</p>
                       </div>
-                    </div>
+                    </Link>
                   </div>
                 );
               })()}
@@ -353,14 +329,20 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                 {active.description_en && (
                   <p className="mt-1.5 text-xs leading-relaxed text-white/85 sm:mt-2 sm:text-sm">{active.description_en}</p>
                 )}
+                <Link
+                  href={`/provinces/${provinceSlug(active.province_name)}`}
+                  className="mt-3 inline-flex rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20 sm:text-sm"
+                >
+                  Explore {active.province_name}
+                </Link>
               </div>
             ) : (
-              <p className="text-xs text-white/60 sm:text-sm">Scroll to begin your journey…</p>
+              <p className="text-xs text-white/60 sm:text-sm">Scroll to begin your journey from Kabul…</p>
             )}
           </div>
 
           <p className="mt-3 text-[10px] text-white/45 sm:text-xs">
-            {sorted.length} provinces · {SCROLL_VH_PER_LEG}vh per leg · sorted by admin order
+            {sorted.length} provinces · longer legs = more scroll · route order from admin
           </p>
         </div>
       </div>

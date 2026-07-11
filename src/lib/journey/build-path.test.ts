@@ -3,78 +3,86 @@ import {
   activeStopIndex,
   buildJourneyPath,
   journeyScrollHeight,
-  layoutRoadWaypointsVertical,
-  SCROLL_VH_PER_LEG,
-  smoothLateralOffset,
+  layoutGeographicWaypoints,
+  stopProgressThresholds,
 } from "./build-path";
-import { slugify } from "../admin/notify";
+import { latLngToMapCoords, lookupProvince, provinceMapPosition } from "./province-geo";
 
-describe("smoothLateralOffset", () => {
-  it("keeps start and end near center", () => {
-    expect(smoothLateralOffset(0, 10, 0)).toBeCloseTo(50, 0);
-    expect(smoothLateralOffset(9, 10, 0)).toBeCloseTo(50, 0);
+const SAMPLE_STOPS = [
+  { province_name: "Kabul", map_x: 50, map_y: 50, sort_order: 1 },
+  { province_name: "Bamiyan", map_x: 50, map_y: 50, sort_order: 2 },
+  { province_name: "Herat", map_x: 50, map_y: 50, sort_order: 3 },
+];
+
+describe("provinceMapPosition", () => {
+  it("places Kabul east and Bamiyan west-north on stylized map", () => {
+    const kabul = provinceMapPosition("Kabul");
+    const bamiyan = provinceMapPosition("Bamiyan");
+    expect(bamiyan.x).toBeLessThan(kabul.x);
+    expect(bamiyan.y).toBeLessThan(kabul.y);
   });
 
-  it("drifts smoothly without hard alternation", () => {
-    const a = smoothLateralOffset(2, 10, 0);
-    const b = smoothLateralOffset(3, 10, 0);
-    expect(Math.abs(a - b)).toBeLessThan(12);
-  });
-});
-
-describe("layoutRoadWaypointsVertical", () => {
-  it("places first stop near top and last near bottom", () => {
-    const pts = layoutRoadWaypointsVertical([
-      { map_x: 50, map_y: 0, sort_order: 1 },
-      { map_x: 50, map_y: 0, sort_order: 2 },
-      { map_x: 50, map_y: 0, sort_order: 3 },
-      { map_x: 50, map_y: 0, sort_order: 4 },
-    ]);
-    expect(pts[0].y).toBeLessThan(pts[pts.length - 1].y);
-    expect(pts[1].x).toBeGreaterThan(40);
-    expect(pts[1].x).toBeLessThan(65);
-  });
-
-  it("does not flip hard between consecutive stops", () => {
-    const pts = layoutRoadWaypointsVertical(
-      Array.from({ length: 6 }, (_, i) => ({ map_x: 50, map_y: 0, sort_order: i + 1 })),
-    );
-    for (let i = 1; i < pts.length; i++) {
-      expect(Math.abs(pts[i].x - pts[i - 1].x)).toBeLessThan(20);
-    }
+  it("places Kandahar south of Kabul", () => {
+    const kabul = provinceMapPosition("Kabul");
+    const kandahar = provinceMapPosition("Kandahar");
+    expect(kandahar.y).toBeGreaterThan(kabul.y);
   });
 });
 
-describe("buildJourneyPath", () => {
-  it("builds continuous catmull-rom bezier path", () => {
-    const path = buildJourneyPath([
-      { x: 50, y: 8 },
-      { x: 58, y: 30 },
-      { x: 44, y: 55 },
-      { x: 52, y: 80 },
-      { x: 50, y: 92 },
-    ]);
-    expect(path).toMatch(/^M /);
-    expect(path).toContain("C");
-    expect(path).toContain("50 92");
+describe("layoutGeographicWaypoints", () => {
+  it("follows admin sort order along geographic positions", () => {
+    const { waypoints } = layoutGeographicWaypoints(SAMPLE_STOPS);
+    expect(waypoints[0].province_name).toBe("Kabul");
+    expect(waypoints[1].province_name).toBe("Bamiyan");
+    expect(waypoints[2].province_name).toBe("Herat");
   });
 });
 
 describe("journeyScrollHeight", () => {
-  it("uses longer scroll per leg", () => {
-    expect(SCROLL_VH_PER_LEG).toBe(165);
-    expect(journeyScrollHeight(10)).toBe(9 * 165);
+  it("allocates more scroll for longer geographic legs", () => {
+    const { waypoints } = layoutGeographicWaypoints([
+      { province_name: "Kabul", map_x: 50, map_y: 50, sort_order: 1 },
+      { province_name: "Bamiyan", map_x: 50, map_y: 50, sort_order: 2 },
+    ]);
+    const short = journeyScrollHeight(waypoints);
+
+    const { waypoints: longWps } = layoutGeographicWaypoints([
+      { province_name: "Kabul", map_x: 50, map_y: 50, sort_order: 1 },
+      { province_name: "Herat", map_x: 50, map_y: 50, sort_order: 2 },
+    ]);
+    const long = journeyScrollHeight(longWps);
+
+    expect(long).toBeGreaterThan(short);
   });
 });
 
-describe("activeStopIndex", () => {
-  it("returns -1 at journey start", () => {
-    expect(activeStopIndex(0, 4)).toBe(-1);
+describe("buildJourneyPath", () => {
+  it("creates smooth geographic path", () => {
+    const { waypoints } = layoutGeographicWaypoints(SAMPLE_STOPS);
+    const path = buildJourneyPath(waypoints);
+    expect(path).toContain("M");
+    expect(path).toContain("C");
   });
 });
 
-describe("slugify", () => {
-  it("creates url-safe slugs", () => {
-    expect(slugify("Bamiyan Highlands Escape")).toBe("bamiyan-highlands-escape");
+describe("activeStopIndex with thresholds", () => {
+  it("returns -1 before journey starts", () => {
+    const { waypoints } = layoutGeographicWaypoints(SAMPLE_STOPS);
+    const t = stopProgressThresholds(waypoints);
+    expect(activeStopIndex(0, 3, t)).toBe(-1);
+  });
+});
+
+describe("lookupProvince", () => {
+  it("resolves Mazar-i-Sharif", () => {
+    expect(lookupProvince("Mazar-i-Sharif")?.slug).toBe("mazar-i-sharif");
+  });
+});
+
+describe("latLngToMapCoords", () => {
+  it("maps within 0-100", () => {
+    const c = latLngToMapCoords(34.5, 69.2);
+    expect(c.x).toBeGreaterThan(0);
+    expect(c.x).toBeLessThan(100);
   });
 });

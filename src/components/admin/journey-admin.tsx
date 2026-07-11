@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { saveJourneyRoute, saveJourneyStop, deleteJourneyStop } from "@/app/admin/actions/content";
 import { SCROLL_VH_PER_LEG } from "@/lib/journey/build-path";
+import { AFGHAN_PROVINCES } from "@/lib/journey/province-geo";
 
 export function JourneyAdminClient({
   route,
@@ -58,14 +59,20 @@ export function JourneyAdminClient({
           className="grid gap-3 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2"
         >
           <h2 className="font-medium sm:col-span-2">Add province stop</h2>
-          <input name="province_name" placeholder="Province (e.g. Kabul)" required className="rounded-lg border border-border px-3 py-2" />
+          <input name="province_name" placeholder="Province (e.g. Kabul)" required list="afghan-provinces" className="rounded-lg border border-border px-3 py-2" />
+          <datalist id="afghan-provinces">
+            {AFGHAN_PROVINCES.map((p) => (
+              <option key={p.slug} value={p.name} />
+            ))}
+          </datalist>
           <input name="title_en" placeholder="Display title EN" required className="rounded-lg border border-border px-3 py-2" />
           <input name="image_url" placeholder="Province image URL (shown when car arrives)" className="rounded-lg border border-border px-3 py-2 sm:col-span-2" />
           <input name="sort_order" type="number" placeholder="Order" defaultValue={stops.length + 1} className="rounded-lg border border-border px-3 py-2" />
           <input name="map_x" type="number" placeholder="Mobile offset (left/right %)" defaultValue={50} min={28} max={72} className="rounded-lg border border-border px-3 py-2" />
           <input name="map_y" type="number" placeholder="Desktop offset (up/down %)" defaultValue={50} min={28} max={72} className="rounded-lg border border-border px-3 py-2" />
           <p className="text-xs text-muted-foreground sm:col-span-2">
-            Mobile: vertical road top-to-bottom. Desktop (lg+): horizontal road left-to-right.
+            Route follows real province geography (~70% accurate). Set <strong>sort order</strong> for A→B→C travel sequence.
+            Use known province names for correct map placement.
           </p>
           <button type="submit" className="rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground sm:col-span-2 sm:w-fit">
             Add stop
