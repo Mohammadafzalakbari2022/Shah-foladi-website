@@ -17,11 +17,11 @@ export type RoadOrientation = "vertical" | "horizontal";
 /** Gentle sine-wave offset — smooth left/right drift without flipping at each stop */
 export function smoothLateralOffset(index: number, count: number, adminNudge: number): number {
   if (count <= 1) return 50;
+  if (index === 0 || index === count - 1) return 50 + adminNudge * 0.5;
   const t = index / Math.max(count - 1, 1);
   const amplitude = 13;
   const wave = Math.sin(t * Math.PI * 1.15);
-  const edgeFade = index === 0 || index === count - 1 ? 0.35 : 1;
-  return 50 + wave * amplitude * edgeFade + adminNudge;
+  return 50 + wave * amplitude + adminNudge;
 }
 
 /** Mobile: stops top → bottom with smooth horizontal drift */
