@@ -9,7 +9,6 @@ import {
   activeStopIndex,
   buildJourneyPath,
   journeyScrollHeight,
-  journeySectionHeight,
   layoutRoadWaypoints,
   roadViewBox,
   SCROLL_VH_PER_LEG,
@@ -96,7 +95,6 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
   const waypoints = layoutRoadWaypoints(sorted, orientation);
   const pathD = buildJourneyPath(waypoints, orientation);
   const scrollVh = journeyScrollHeight(sorted.length, SCROLL_VH_PER_LEG);
-  const sectionVh = journeySectionHeight(sorted.length, SCROLL_VH_PER_LEG);
   const active = activeIdx >= 0 ? sorted[activeIdx] : null;
   const visited = visitedStopIndices(activeIdx);
   const first = waypoints[0];
@@ -134,7 +132,6 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
         pin: pinRef.current,
         pinSpacing: true,
         anticipatePin: 1,
-        invalidateOnRefresh: true,
         onUpdate: (self) => {
           progressRef.current = self.progress;
           const nextIdx = activeStopIndex(self.progress, sorted.length);
@@ -180,7 +177,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
   if (sorted.length < 2 || !pathD) return null;
 
   return (
-    <section ref={wrapperRef} className="relative w-full" style={{ height: `${sectionVh}vh` }}>
+    <section ref={wrapperRef} className="relative w-full">
       <div ref={pinRef} className="relative h-screen w-full overflow-hidden bg-slate-950">
         {/* Province background — behind road, stable crossfade */}
         <div className="absolute inset-0">
