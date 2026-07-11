@@ -34,8 +34,17 @@ export async function middleware(request: NextRequest) {
       data: { user },
     } = await supabase.auth.getUser();
 
+    async function isAdmin(userId: string) {
+      const { data } = await supabase
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", userId)
+        .maybeSingle();
+      return Boolean(data);
+    }
+
     if (pathname === "/admin/login") {
-      if (user) {
+      if (user && (await isAdmin(user.id))) {
         return NextResponse.redirect(new URL("/admin", request.url));
       }
       return response;
@@ -45,13 +54,8 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
     }
 
-    const { data: admin } = await supabase
-      .from("admin_users")
-      .select("user_id")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (!admin) {
+    if (!(await isAdmin(user.id))) {
+      await supabase.auth.signOut();
       return NextResponse.redirect(new URL("/admin/login?error=unauthorized", request.url));
     }
 
@@ -62,5 +66,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/(en|dari|ps)/:path*", "/admin/:path*"],
+  matcher: ["/", "/(en|dari|ps)/:path*", "/admin", "/admin/:path*"],
 };
