@@ -20,7 +20,6 @@ import {
   SCROLL_VH_PER_LEG,
   stopProgressThresholds,
   visitedStopIndices,
-  waypointToPercent,
 } from "@/lib/journey/build-path";
 import { pathTangentAngle, pointOnPath, rotationFromMovement } from "@/lib/journey/path-follow";
 import { AFGHANISTAN_OUTLINE_PATH, mapContainerAspect } from "@/lib/journey/afghanistan-outline";
@@ -242,10 +241,10 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
         <button
           type="button"
           onClick={finishJourney}
-          className="absolute end-4 top-1/2 z-40 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-3 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-sm transition hover:bg-black/75 sm:end-6 sm:px-4 sm:text-sm"
+          className="absolute end-2 top-1/2 z-40 -translate-y-1/2 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/45 px-2 py-1 text-[10px] font-medium text-white/90 backdrop-blur-sm transition hover:bg-black/65 sm:end-3 sm:px-2.5 sm:py-1.5 sm:text-[11px]"
           aria-label={t("finish")}
         >
-          <FastForward className="h-3.5 w-3.5" />
+          <FastForward className="h-3 w-3" />
           {t("finish")}
         </button>
         <div className="absolute inset-0">
@@ -269,10 +268,33 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
         <FinishCelebration show={showCelebration} message={t("complete")} />
 
         <div className="relative z-10 flex h-screen w-full flex-col items-center justify-center px-3 py-3 sm:px-6 sm:py-4">
-          <div className="mb-2 shrink-0 text-center sm:mb-3">
-            <p className="text-[10px] uppercase tracking-[0.35em] text-teal-300/90 sm:text-xs">{t("mapLabel")}</p>
-            <h2 className="mt-1 text-base font-semibold text-white drop-shadow-lg sm:text-2xl lg:text-3xl">{t("title")}</h2>
-            <p className="mt-1 text-[10px] text-white/50 sm:text-xs">{t("subtitle")}</p>
+          <div className="mb-2 flex w-full max-w-[min(100%,42rem)] shrink-0 flex-col items-start lg:max-w-4xl">
+            <p className="w-full text-center text-[10px] uppercase tracking-[0.35em] text-teal-300/90 sm:text-xs">{t("mapLabel")}</p>
+            <h2 className="mt-1 w-full text-center text-base font-semibold text-white drop-shadow-lg sm:text-2xl lg:text-3xl">
+              {t("title")}
+            </h2>
+
+            {active ? (
+              <Link
+                key={activeIdx}
+                href={`/provinces/${provinceSlug(active.province_name)}`}
+                className="journey-stop-reveal mt-3 flex max-w-[220px] items-center gap-2 rounded-xl border border-white/25 bg-black/50 p-2 backdrop-blur-md transition hover:border-teal-300/70 hover:bg-black/65 sm:max-w-[240px] sm:p-2.5"
+              >
+                {active.image_url && (
+                  <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-teal-300/70 sm:h-11 sm:w-11">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={active.image_url} alt={active.province_name} className="h-full w-full object-cover" />
+                  </div>
+                )}
+                <div className="min-w-0 text-start">
+                  <p className="text-[8px] uppercase tracking-widest text-teal-300 sm:text-[9px]">{t("nowVisiting")}</p>
+                  <p className="truncate text-xs font-semibold text-white sm:text-sm">{active.province_name}</p>
+                  <p className="text-[8px] text-white/55 sm:text-[9px]">{t("tapDetails")}</p>
+                </div>
+              </Link>
+            ) : (
+              <p className="mt-3 max-w-[220px] text-start text-[10px] text-white/50 sm:text-xs">{t("scrollHint")}</p>
+            )}
           </div>
 
           <div
@@ -381,42 +403,6 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
 
               <ModernBus busRef={busRef} />
             </svg>
-
-            {activeIdx >= 0 &&
-              (() => {
-                const wp = waypoints[activeIdx];
-                const stop = sorted[activeIdx];
-                if (!wp || !stop) return null;
-                const pos = waypointToPercent(wp, bounds);
-                const slug = provinceSlug(stop.province_name);
-
-                return (
-                  <div
-                    key={activeIdx}
-                    className="journey-stop-reveal absolute z-20 -translate-x-1/2 -translate-y-full pb-2"
-                    style={{ left: pos.left, top: pos.top }}
-                  >
-                    <Link
-                      href={`/provinces/${slug}`}
-                      className="group flex items-center gap-2 rounded-xl border border-white/30 bg-black/75 p-1.5 backdrop-blur-md transition hover:border-teal-300/80 hover:bg-black/90 sm:p-2"
-                    >
-                      {stop.image_url && (
-                        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-teal-300/80 sm:h-14 sm:w-14">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={stop.image_url} alt={stop.province_name} className="h-full w-full object-cover" />
-                        </div>
-                      )}
-                      <div className="pe-1">
-                        <p className="text-[9px] uppercase tracking-widest text-teal-300 sm:text-[10px]">{t("nowVisiting")}</p>
-                        <p className="whitespace-nowrap text-xs font-semibold text-white group-hover:text-teal-100 sm:text-sm">
-                          {stop.province_name}
-                        </p>
-                        <p className="text-[9px] text-white/60 sm:text-[10px]">{t("tapDetails")}</p>
-                      </div>
-                    </Link>
-                  </div>
-                );
-              })()}
           </div>
 
           <div className="mt-3 max-w-lg shrink-0 px-2 text-center sm:mt-4">
@@ -433,9 +419,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                   {t("explore", { province: active.province_name })}
                 </Link>
               </div>
-            ) : (
-              <p className="text-xs text-white/60 sm:text-sm">{t("scrollHint")}</p>
-            )}
+            ) : null}
           </div>
 
           <p className="mt-3 text-[10px] text-white/45 sm:text-xs">{t("meta", { count: sorted.length })}</p>
