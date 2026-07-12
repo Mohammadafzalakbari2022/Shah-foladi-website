@@ -16,11 +16,13 @@ export function WhatsAppFloat({ whatsapp }: WhatsAppFloatProps) {
       href={`https://wa.me/${wa}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-10 end-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2 sm:end-5 sm:bottom-12"
+      className="fixed bottom-16 end-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-1.5 sm:end-5 sm:bottom-[4.5rem]"
       aria-label={t("whatsappHelp")}
     >
-      <WhatsAppIcon className="h-9 w-9 shrink-0 text-[#25D366] drop-shadow-md sm:h-10 sm:w-10" />
-      <span className="truncate text-xs font-medium text-foreground drop-shadow-sm sm:text-sm">{t("whatsappHelp")}</span>
+      <WhatsAppIcon className="h-6 w-6 shrink-0 text-[#25D366] drop-shadow-sm sm:h-7 sm:w-7" />
+      <span className="truncate text-[10px] font-medium leading-tight text-[#25D366] drop-shadow-sm sm:text-[11px]">
+        {t("whatsappHelp")}
+      </span>
     </a>
   );
 }

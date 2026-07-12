@@ -241,11 +241,14 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
         <button
           type="button"
           onClick={finishJourney}
-          className="absolute end-2 top-1/2 z-40 -translate-y-1/2 inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/45 px-2 py-1 text-[10px] font-medium text-white/90 backdrop-blur-sm transition hover:bg-black/65 sm:end-3 sm:px-2.5 sm:py-1.5 sm:text-[11px]"
-          aria-label={t("finish")}
+          className="absolute end-2 top-[58%] z-40 -translate-y-1/2 flex flex-col items-center gap-0.5 rounded-lg border border-white/20 bg-black/45 px-1.5 py-1.5 backdrop-blur-sm transition hover:bg-black/65 sm:end-3"
+          aria-label={`${t("finishJourney")} ${t("finishJourneySub")}`}
         >
-          <FastForward className="h-3 w-3" />
-          {t("finish")}
+          <FastForward className="h-2.5 w-2.5 text-white/90" />
+          <span className="flex flex-col items-center leading-[1.05] text-[8px] font-medium text-white/90 sm:text-[9px]">
+            <span>{t("finishJourney")}</span>
+            <span>{t("finishJourneySub")}</span>
+          </span>
         </button>
         <div className="absolute inset-0">
           {sorted.map((stop, i) =>
