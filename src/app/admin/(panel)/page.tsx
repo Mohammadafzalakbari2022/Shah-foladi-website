@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
+import { getTranslations } from "next-intl/server";
 
 export default async function AdminOverviewPage() {
   const { supabase } = await requireAdmin();
+  const t = await getTranslations("admin.overview");
+  const tNav = await getTranslations("admin.nav");
 
   const [
     { count: bookings },
@@ -19,11 +22,11 @@ export default async function AdminOverviewPage() {
   ]);
 
   const stats = [
-    { label: "Booking requests", value: bookings ?? 0, href: "/admin/bookings" },
-    { label: "New unseen bookings", value: unseen ?? 0, href: "/admin/bookings" },
-    { label: "Contact messages", value: contacts ?? 0, href: "/admin/contacts" },
-    { label: "Packages", value: packages ?? 0, href: "/admin/packages" },
-    { label: "Destinations", value: destinations ?? 0, href: "/admin/destinations" },
+    { label: t("bookingRequests"), value: bookings ?? 0, href: "/admin/bookings" },
+    { label: t("newUnseenBookings"), value: unseen ?? 0, href: "/admin/bookings" },
+    { label: t("contactMessages"), value: contacts ?? 0, href: "/admin/contacts" },
+    { label: tNav("packages"), value: packages ?? 0, href: "/admin/packages" },
+    { label: tNav("destinations"), value: destinations ?? 0, href: "/admin/destinations" },
   ];
 
   const { data: recentBookings } = await supabase
@@ -35,10 +38,8 @@ export default async function AdminOverviewPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Overview</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Visitor analytics via Vercel dashboard. Booking and content stats below.
-        </p>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -55,7 +56,7 @@ export default async function AdminOverviewPage() {
       </div>
 
       <section className="rounded-2xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold">Recent booking requests</h2>
+        <h2 className="text-lg font-semibold">{t("recentBookings")}</h2>
         <div className="mt-4 space-y-3">
           {(recentBookings ?? []).map((b) => (
             <Link
@@ -73,7 +74,7 @@ export default async function AdminOverviewPage() {
             </Link>
           ))}
           {!recentBookings?.length && (
-            <p className="text-sm text-muted-foreground">No booking requests yet.</p>
+            <p className="text-sm text-muted-foreground">{t("noBookings")}</p>
           )}
         </div>
       </section>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { ContentTable } from "@/app/admin/actions/content";
 
 type Props = {
@@ -24,6 +25,8 @@ export function ContentEditForm({
   deleteAction,
 }: Props) {
   const router = useRouter();
+  const t = useTranslations("admin.content");
+  const tc = useTranslations("admin.common");
   const id = item?.id as string | undefined;
 
   return (
@@ -36,81 +39,81 @@ export function ContentEditForm({
       className="mx-auto max-w-3xl space-y-6"
     >
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{id ? "Edit" : "New"}</h1>
+        <h1 className="text-2xl font-semibold">{id ? tc("edit") : tc("new")}</h1>
         <Link href={adminPath} className="text-sm underline">
-          Back
+          {tc("back")}
         </Link>
       </div>
 
       <div className="grid gap-4 rounded-2xl border border-border bg-card p-6">
-        <Field label="Slug" name="slug" defaultValue={String(item?.slug ?? "")} />
+        <Field label={t("slug")} name="slug" defaultValue={String(item?.slug ?? "")} />
         {nameField ? (
           <>
-            <Field label="Name (EN)" name="name_en" defaultValue={String(item?.name_en ?? "")} required />
-            <Field label="Name (Dari)" name="name_dari" defaultValue={String(item?.name_dari ?? "")} />
-            <Field label="Name (Pashto)" name="name_pashto" defaultValue={String(item?.name_pashto ?? "")} />
-            <TextArea label="Bio (EN)" name="bio_en" defaultValue={String(item?.bio_en ?? "")} />
-            <Field label="Languages" name="languages" defaultValue={String(item?.languages ?? "")} />
+            <Field label={t("nameEn")} name="name_en" defaultValue={String(item?.name_en ?? "")} required />
+            <Field label={t("nameDari")} name="name_dari" defaultValue={String(item?.name_dari ?? "")} />
+            <Field label={t("namePashto")} name="name_pashto" defaultValue={String(item?.name_pashto ?? "")} />
+            <TextArea label={t("bioEn")} name="bio_en" defaultValue={String(item?.bio_en ?? "")} />
+            <Field label={t("languages")} name="languages" defaultValue={String(item?.languages ?? "")} />
           </>
         ) : (
           <>
-            <Field label="Title (EN)" name="title_en" defaultValue={String(item?.title_en ?? "")} required />
-            <Field label="Title (Dari)" name="title_dari" defaultValue={String(item?.title_dari ?? "")} />
-            <Field label="Title (Pashto)" name="title_pashto" defaultValue={String(item?.title_pashto ?? "")} />
-            <TextArea label="Summary (EN)" name="summary_en" defaultValue={String(item?.summary_en ?? "")} />
-            <TextArea label="Description (EN)" name="description_en" defaultValue={String(item?.description_en ?? "")} />
+            <Field label={t("titleEn")} name="title_en" defaultValue={String(item?.title_en ?? "")} required />
+            <Field label={t("titleDari")} name="title_dari" defaultValue={String(item?.title_dari ?? "")} />
+            <Field label={t("titlePashto")} name="title_pashto" defaultValue={String(item?.title_pashto ?? "")} />
+            <TextArea label={t("summaryEn")} name="summary_en" defaultValue={String(item?.summary_en ?? "")} />
+            <TextArea label={t("descriptionEn")} name="description_en" defaultValue={String(item?.description_en ?? "")} />
           </>
         )}
         {extraFields.includes("price") && (
           <>
-            <Field label="Price from (USD)" name="price_from" type="number" defaultValue={String(item?.price_from ?? "")} />
-            <Field label="Duration (days)" name="duration_days" type="number" defaultValue={String(item?.duration_days ?? "")} />
+            <Field label={t("priceFrom")} name="price_from" type="number" defaultValue={String(item?.price_from ?? "")} />
+            <Field label={t("durationDays")} name="duration_days" type="number" defaultValue={String(item?.duration_days ?? "")} />
           </>
         )}
         {extraFields.includes("location") && (
           <>
-            <Field label="Location (EN)" name="location_en" defaultValue={String(item?.location_en ?? "")} />
-            <Field label="Latitude" name="latitude" type="number" defaultValue={String(item?.latitude ?? "")} />
-            <Field label="Longitude" name="longitude" type="number" defaultValue={String(item?.longitude ?? "")} />
+            <Field label={t("locationEn")} name="location_en" defaultValue={String(item?.location_en ?? "")} />
+            <Field label={t("latitude")} name="latitude" type="number" defaultValue={String(item?.latitude ?? "")} />
+            <Field label={t("longitude")} name="longitude" type="number" defaultValue={String(item?.longitude ?? "")} />
           </>
         )}
         {extraFields.includes("excerpt") && (
-          <TextArea label="Excerpt (EN)" name="excerpt_en" defaultValue={String(item?.excerpt_en ?? "")} />
+          <TextArea label={t("excerptEn")} name="excerpt_en" defaultValue={String(item?.excerpt_en ?? "")} />
         )}
         {extraFields.includes("content") && (
-          <TextArea label="Content (EN)" name="content_en" defaultValue={String(item?.content_en ?? "")} rows={8} />
+          <TextArea label={t("contentEn")} name="content_en" defaultValue={String(item?.content_en ?? "")} rows={8} />
         )}
         {extraFields.includes("days") && (
           <TextArea
-            label="Days JSON"
+            label={t("daysJson")}
             name="days_json"
             defaultValue={JSON.stringify(item?.days ?? [], null, 2)}
             rows={8}
           />
         )}
-        <Field label="Image URL" name="image_url" defaultValue={String(item?.image_url ?? "")} />
+        <Field label={t("imageUrl")} name="image_url" defaultValue={String(item?.image_url ?? "")} />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="is_published" defaultChecked={Boolean(item?.is_published ?? true)} />
-          Published
+          {tc("published")}
         </label>
       </div>
 
       <div className="flex gap-3">
         <button type="submit" className="rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">
-          Save
+          {tc("save")}
         </button>
         {id && (
           <button
             type="button"
             className="rounded-full border border-red-300 px-6 py-2 text-sm text-red-600"
             onClick={async () => {
-              if (confirm("Delete this item?")) {
+              if (confirm(tc("confirmDelete"))) {
                 await deleteAction(table, id);
                 router.push(adminPath);
               }
             }}
           >
-            Delete
+            {tc("delete")}
           </button>
         )}
       </div>

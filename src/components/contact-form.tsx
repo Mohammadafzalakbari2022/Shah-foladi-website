@@ -30,9 +30,9 @@ export function ContactForm() {
   return (
     <form action={onSubmit} className="grid gap-4 rounded-3xl border border-border bg-card p-6 md:p-8">
       <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Full name" name="full_name" required />
-        <Field label="Email" name="email" type="email" required />
-        <Field label="Phone" name="phone" />
+        <Field label={t("fullName")} name="full_name" required />
+        <Field label={t("email")} name="email" type="email" required />
+        <Field label={t("phone")} name="phone" />
         <Field label={t("subject")} name="subject" />
       </div>
       <label className="grid gap-2 text-sm">

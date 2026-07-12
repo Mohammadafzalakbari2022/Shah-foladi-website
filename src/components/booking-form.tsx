@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { submitBookingRequest } from "@/app/admin/actions/bookings";
 
 type BookingFormProps = {
@@ -16,7 +17,7 @@ export function BookingForm({ reference = "" }: BookingFormProps) {
 
   async function onSubmit(formData: FormData) {
     if (!formData.get("agreement")) {
-      setErrorMsg("You must accept the visa invitation agreement.");
+      setErrorMsg(t("agreementRequired"));
       setStatus("error");
       return;
     }
@@ -34,10 +35,7 @@ export function BookingForm({ reference = "" }: BookingFormProps) {
     return (
       <div className="space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900">
         <p className="font-medium">{tc("success")}</p>
-        <p className="text-sm">
-          Your request is automatically recorded as confirmed. For travel coordination, please contact us on WhatsApp,
-          Telegram, or email.
-        </p>
+        <p className="text-sm">{t("successBody")}</p>
       </div>
     );
   }
@@ -59,11 +57,11 @@ export function BookingForm({ reference = "" }: BookingFormProps) {
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" name="agreement" required className="mt-1" />
         <span>
-          I accept the{" "}
-          <a href="/en/agreements" target="_blank" className="underline">
-            tourist visa invitation agreement
-          </a>{" "}
-          with Shah Foladi Travel Agency.
+          {t("agreementAcceptPrefix")}{" "}
+          <Link href="/agreements" target="_blank" className="underline">
+            {t("agreementLinkText")}
+          </Link>{" "}
+          {t("agreementAcceptSuffix")}
         </span>
       </label>
       {status === "error" && <p className="text-sm text-red-600">{errorMsg || tc("error")}</p>}

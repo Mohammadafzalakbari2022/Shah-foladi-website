@@ -1,16 +1,15 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { AdminPageHeader } from "@/components/admin/admin-ui";
+import { getTranslations } from "next-intl/server";
 
 export default async function AdminContactsPage() {
   const { supabase } = await requireAdmin();
+  const t = await getTranslations("admin.contacts");
   const { data } = await supabase.from("contact_submissions").select("*").order("created_at", { ascending: false });
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader
-        title="Contact messages"
-        description="Inquiries submitted from the public contact form."
-      />
+      <AdminPageHeader title={t("title")} description={t("description")} />
       <div className="space-y-3">
         {(data ?? []).map((c) => (
           <div key={c.id} className="rounded-xl border border-border bg-card p-5 shadow-sm">
@@ -24,7 +23,7 @@ export default async function AdminContactsPage() {
         ))}
         {!data?.length && (
           <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-            No contact messages yet.
+            {t("empty")}
           </p>
         )}
       </div>

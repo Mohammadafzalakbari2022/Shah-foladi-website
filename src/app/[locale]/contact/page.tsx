@@ -9,6 +9,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("contact");
+  const tSocial = await getTranslations("social");
   const settings = await getSiteSettings();
   const wa = settings.whatsapp?.replace(/\D/g, "") ?? "937000000000";
 
@@ -17,7 +18,21 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       <h1 className="text-4xl font-semibold tracking-tight">{t("title")}</h1>
       <p className="mt-4 text-muted-foreground">{t("subtitle")}</p>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+      <a
+        href={`https://wa.me/${wa}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-8 flex items-center justify-center gap-3 rounded-2xl bg-emerald-600 px-6 py-4 text-white shadow-md transition hover:bg-emerald-700"
+      >
+        <MessageCircle className="h-6 w-6 shrink-0" />
+        <div className="text-start">
+          <p className="font-semibold">{t("whatsappHelp")}</p>
+          <p className="text-sm text-emerald-50">{t("whatsappPrimary")}</p>
+        </div>
+      </a>
+
+      <p className="mt-8 text-sm font-medium text-muted-foreground">{t("otherWays")}</p>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {settings.phone && (
           <a href={`tel:${settings.phone}`} className="flex items-center gap-3 rounded-2xl border border-border p-4 transition hover:bg-muted/50">
             <Phone className="h-5 w-5 text-primary" />
@@ -30,26 +45,30 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
             <span className="text-sm">{settings.email}</span>
           </a>
         )}
-        <a
-          href={`https://wa.me/${wa}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex items-center gap-3 rounded-2xl border border-border p-4 transition hover:bg-muted/50"
-        >
-          <MessageCircle className="h-5 w-5 text-emerald-600" />
-          <span className="text-sm">WhatsApp</span>
-        </a>
+        {settings.telegram_url && (
+          <a
+            href={settings.telegram_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 rounded-2xl border border-border p-4 transition hover:bg-muted/50"
+          >
+            <MessageCircle className="h-5 w-5 text-primary" />
+            <span className="text-sm">{t("telegram")}</span>
+          </a>
+        )}
         {settings.address_en && (
           <div className="flex items-center gap-3 rounded-2xl border border-border p-4">
             <MapPin className="h-5 w-5 text-primary" />
-            <span className="text-sm">{settings.address_en}</span>
+            <span className="text-sm">
+              {locale === "dari" ? settings.address_dari ?? settings.address_en : locale === "ps" ? settings.address_pashto ?? settings.address_en : settings.address_en}
+            </span>
           </div>
         )}
       </div>
 
       <div className="mt-8 rounded-2xl border border-border bg-muted/20 p-5">
-        <p className="text-sm font-medium">Connect on social media</p>
-        <p className="mt-1 text-sm text-muted-foreground">Follow Shah Foladi for travel updates and inspiration.</p>
+        <p className="text-sm font-medium">{tSocial("connectTitle")}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{tSocial("connectBody")}</p>
         <SocialLinks settings={settings} className="mt-4" />
       </div>
 

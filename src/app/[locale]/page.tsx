@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/config";
 import type { LucideIcon } from "lucide-react";
 import { Compass, MapPinned, ShieldCheck } from "lucide-react";
 import { ScrollJourneyMap } from "@/components/journey/scroll-journey-map";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
 export default async function HomePage({
   params,
@@ -84,47 +85,60 @@ export default async function HomePage({
       {journeyStops.length >= 2 && <ScrollJourneyMap stops={journeyStops} />}
 
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
-        <div className="mb-10 max-w-2xl">
-          <h2 className="text-3xl font-semibold tracking-tight">{t("sections.featuredPackages")}</h2>
-          <p className="mt-3 text-muted-foreground">{t("sections.featuredPackagesDesc")}</p>
-        </div>
+        <ScrollReveal>
+          <div className="mb-10 max-w-2xl">
+            <h2 className="text-3xl font-semibold tracking-tight">{t("sections.featuredPackages")}</h2>
+            <p className="mt-3 text-muted-foreground">{t("sections.featuredPackagesDesc")}</p>
+          </div>
+        </ScrollReveal>
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {packages.map((item) => (
-            <ContentCard
-              key={item.slug}
-              href={`/packages/${item.slug}`}
-              title={localizedField(item, locale, "title")}
-              summary={localizedField(item, locale, "summary")}
-              imageUrl={item.image_url}
-              meta={`${t("common.from")} $${item.price_from} · ${item.duration_days} ${t("common.days")}`}
-              cta={t("common.learnMore")}
-            />
+          {packages.map((item, i) => (
+            <ScrollReveal key={item.slug} delay={i * 80}>
+              <ContentCard
+                href={`/packages/${item.slug}`}
+                title={localizedField(item, locale, "title")}
+                summary={localizedField(item, locale, "summary")}
+                imageUrl={item.image_url}
+                meta={`${t("common.from")} $${item.price_from} · ${item.duration_days} ${t("common.days")}`}
+                cta={t("common.learnMore")}
+              />
+            </ScrollReveal>
           ))}
         </div>
       </section>
 
       <section className="bg-muted/30 py-16">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
-          <div className="mb-10 max-w-2xl">
-            <h2 className="text-3xl font-semibold tracking-tight">{t("sections.whyUs")}</h2>
-            <p className="mt-3 text-muted-foreground">{t("sections.whyUsDesc")}</p>
-          </div>
+          <ScrollReveal>
+            <div className="mb-10 max-w-2xl">
+              <h2 className="text-3xl font-semibold tracking-tight">{t("sections.whyUs")}</h2>
+              <p className="mt-3 text-muted-foreground">{t("sections.whyUsDesc")}</p>
+            </div>
+          </ScrollReveal>
           <div className="grid gap-6 md:grid-cols-3">
-            <Feature icon={Compass} title={t("features.expertGuides")} body={t("features.expertGuidesDesc")} />
-            <Feature icon={MapPinned} title={t("features.curatedStays")} body={t("features.curatedStaysDesc")} />
-            <Feature icon={ShieldCheck} title={t("features.personalSupport")} body={t("features.personalSupportDesc")} />
+            <ScrollReveal delay={0}>
+              <Feature icon={Compass} title={t("features.expertGuides")} body={t("features.expertGuidesDesc")} />
+            </ScrollReveal>
+            <ScrollReveal delay={100}>
+              <Feature icon={MapPinned} title={t("features.curatedStays")} body={t("features.curatedStaysDesc")} />
+            </ScrollReveal>
+            <ScrollReveal delay={200}>
+              <Feature icon={ShieldCheck} title={t("features.personalSupport")} body={t("features.personalSupportDesc")} />
+            </ScrollReveal>
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
-        <div className="rounded-[2rem] bg-primary px-8 py-12 text-primary-foreground md:px-12">
-          <h2 className="text-3xl font-semibold tracking-tight">{t("sections.ctaTitle")}</h2>
-          <p className="mt-4 max-w-2xl text-primary-foreground/85">{t("sections.ctaDesc")}</p>
-          <Link href="/book" className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-medium text-black">
-            {t("nav.book")}
-          </Link>
-        </div>
+        <ScrollReveal>
+          <div className="rounded-[2rem] bg-primary px-8 py-12 text-primary-foreground md:px-12">
+            <h2 className="text-3xl font-semibold tracking-tight">{t("sections.ctaTitle")}</h2>
+            <p className="mt-4 max-w-2xl text-primary-foreground/85">{t("sections.ctaDesc")}</p>
+            <Link href="/book" className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-medium text-black">
+              {t("nav.book")}
+            </Link>
+          </div>
+        </ScrollReveal>
       </section>
     </div>
   );

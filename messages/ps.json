@@ -3,7 +3,7 @@
   "tagline": "د سفر ادارې او سفر لارښود",
   "nav": {
     "home": "کور",
-    "packages": "پackages",
+    "packages": "بستې",
     "destinations": "موخې",
     "hotels": "هوټلونه",
     "guides": "لارښودان",
@@ -17,29 +17,35 @@
   "hero": {
     "title": "افغانستان په باور او ښکلا ومومئ",
     "subtitle": "شاه فولادی غوره سفرونه، مسلکي لارښودي او د رزرو ملاتړ وړاندې کوي.",
-    "ctaPrimary": "پackages وګورئ",
+    "ctaPrimary": "بستې وګورئ",
     "ctaSecondary": "د رزرو غوښتنه"
   },
   "sections": {
-    "featuredPackages": "ځانګړي packages",
-    "featuredPackagesDesc": "د راحتیا، کلture او روښانه تجربې لپاره ټاکل شوي سفرونه.",
+    "featuredPackages": "ځانګړي بستې",
+    "featuredPackagesDesc": "د راحتیا، کلتور او روښانه تجربې لپاره ټاکل شوي سفرونه.",
     "whyUs": "ولې شاه فولادی",
-    "whyUsDesc": "محلي expertise، ښکلی presentation او attentive خدمت.",
+    "whyUsDesc": "محلي تجربه، ښکلی وړاندې کول او دقیق خدمت له غوښتنې تر سفر پورې.",
     "ctaTitle": "د سفر پلان لپاره چمتو یاست؟",
-    "ctaDesc": "د رزرو غوښتنه واستوئ ترڅو زموږ ټیم موجودي تایید کړي."
+    "ctaDesc": "د رزرو غوښتنه واستوئ ترڅو زموږ ټیم موجودي او راتلونکي ګامونه تایید کړي."
   },
   "features": {
     "expertGuides": "مسلکي لارښودان",
     "expertGuidesDesc": "د انګلیسي، دري او پښتو پوه لارښودان.",
     "curatedStays": "غوره اقامت",
-    "curatedStaysDesc": "د باور وړ هوټلونه او lodges.",
+    "curatedStaysDesc": "د باور وړ هوټلونه او لاجونه د راحتیا او موقعیت لپاره.",
     "personalSupport": "شخصي ملاتړ",
-    "personalSupportDesc": "هر رزرو غوښتنه زموږ ټیم بیاکتنه کوي."
+    "personalSupportDesc": "هره رزرو غوښتنه زموږ ټیم بیاکتنه او تاییدوي."
   },
   "footer": {
     "rights": "ټول حقوق خوندي دي.",
-    "whatsapp": "WhatsApp",
-    "install": "اپ نصب"
+    "whatsapp": "واټساپ",
+    "install": "اپ نصب",
+    "followUs": "موږ تعقیب کړئ",
+    "agencyLine": "د سفر ادارې او سفر لارښود"
+  },
+  "social": {
+    "connectTitle": "په ټولنیزو شبکو کې له موږ سره اړیکه ونیسئ",
+    "connectBody": "شاه فولادی تعقیب کړئ ترڅو د سفر تازه معلومات ترلاسه کړئ."
   },
   "common": {
     "learnMore": "نور زده کړئ",
@@ -48,7 +54,10 @@
     "submit": "لیږل",
     "loading": "په بارولو کې...",
     "success": "مننه. ژر به له تاسو سره اړیکه ونیسو.",
-    "error": "تېروتنه رامنځته شوه. بیا هڅه وکړئ."
+    "error": "تېروتنه رامنځته شوه. بیا هڅه وکړئ.",
+    "back": "بیرته",
+    "location": "موقعیت",
+    "afghanistan": "افغانستان"
   },
   "booking": {
     "title": "د رزرو غوښتنه",
@@ -58,26 +67,215 @@
     "phone": "تلیفون",
     "travelDate": "غوره نیټه",
     "travelers": "د مسافرو شمېر",
-    "reference": "Package یا خدمت",
-    "message": "نور جزئیات"
+    "reference": "د بستې یا خدمت مرجع",
+    "message": "نور جزئیات",
+    "successBody": "ستاسو غوښتنه په اتومات ډول ثبت شوه. د سفر همغږۍ لپاره مهرباني وکړئ له موږ سره د واټساپ، ټیلیګرام یا برېښنالیک له لارې اړیکه ونیسئ.",
+    "agreementRequired": "تاسو باید د توریستي ویزې بلنې تړون ومنئ.",
+    "agreementAcceptPrefix": "زه منم",
+    "agreementLinkText": "د توریستي ویزې بلنې تړون",
+    "agreementAcceptSuffix": "د شاه فولادی سفر ادارې سره."
   },
   "contact": {
     "title": "موږ سره اړیکه",
     "subtitle": "موږ په چټکۍ سره ځواب ورکوو.",
+    "fullName": "بشپړ نوم",
+    "email": "برېښنالیک",
+    "phone": "تلیفون",
     "subject": "موضوع",
-    "message": "پیغام"
+    "message": "پیغام",
+    "whatsapp": "واټساپ",
+    "telegram": "ټیلیګرام",
+    "whatsappHelp": "مرسته غواړئ؟ له موږ سره خبرې وکړئ.",
+    "whatsappPrimary": "په واټساپ خبرې وکړئ — ترټولو ګړندۍ ځواب",
+    "otherWays": "نورې د اړیکې لارې"
   },
   "about": {
     "title": "د شاه فولادی په اړه",
-    "body": "شاه فولادی د سفر ادارې او لارښود خدماتو شرکت دی چې افغانستان په مسلکي ډول وړاندې کوي."
+    "body": "شاه فولادی د سفر ادارې او لارښود خدماتو شرکت دی چې افغانستان په مسلکي ډول، په درنښت او په احترام سره وړاندې کوي. موږ غوره سفر پلانونه، باوري شریکان او تجربه لرونکي لارښودان وړاندې کوو."
   },
   "pages": {
-    "packages": "سفر packages",
+    "packages": "سفر بستې",
     "destinations": "موخې",
     "hotels": "هوټلونه",
     "guides": "لارښودان",
     "itineraries": "سفر پلانونه",
     "blog": "سفر مجله",
     "gallery": "ګالري"
+  },
+  "journey": {
+    "mapLabel": "د افغانستان نقشه لاره",
+    "title": "ستاسو سفر په ټول افغانستان کې",
+    "subtitle": "جغرافیایي نقشه · د لارې ترتیب له مدیریت څخه",
+    "start": "پیل",
+    "finish": "پای",
+    "nowVisiting": "اوس په",
+    "tapDetails": "د جزئیاتو لپاره ټک وکړئ ←",
+    "explore": "{province} وګورئ",
+    "scrollHint": "د کابل څخه د سفر پیل لپاره سکرول وکړئ…",
+    "meta": "{count} ولایتونه · اوږدې لارې = ډیر سکرول · ترتیب له مدیریت",
+    "complete": "سفر بشپړ شو — افغانستان ته ښه راغلاست!",
+    "skip": "انیمیشن پریږدئ",
+    "skipped": "د سفر انیمیشن پریښودل شو"
+  },
+  "province": {
+    "label": "ولایت",
+    "toursTitle": "تورونه او بستې",
+    "toursBody": "د {province} بشپړ تورونه او بستې به دلته ښکاره شي. اوسني وړاندیزونه وګورئ یا ځانګړی پلان وغواړئ.",
+    "viewPackages": "بستې وګورئ",
+    "backToJourney": "← د سفر نقشې ته بیرته"
+  },
+  "agreements": {
+    "title": "قانوني تړونونه",
+    "subtitle": "د سیاحتي ویزې غوښتنې او د سفر لارښود جواز لپاره د شاه فولادی د سفر ادارې اسناد."
+  },
+  "blog": {
+    "back": "← بلاګ ته بیرته"
+  },
+  "admin": {
+    "dashboard": "د مدیریت ډشبورډ",
+    "nav": {
+      "overview": "عمومي کتنه",
+      "bookings": "رزروونه",
+      "contacts": "اړیکې",
+      "agreements": "تړونونه",
+      "journey": "د سفر نقشه",
+      "packages": "بستې",
+      "destinations": "منزلونه",
+      "hotels": "هوټلونه",
+      "guides": "لارښودان",
+      "itineraries": "سفر پلانونه",
+      "blog": "بلاګ",
+      "gallery": "ګالري",
+      "settings": "تنظیمات"
+    },
+    "header": {
+      "signedInAs": "ننوتلی په توګه",
+      "viewWebsite": "ویب پاڼه وګورئ",
+      "signOut": "وتل",
+      "toggleMenu": "مینو خلاص/بند"
+    },
+    "overview": {
+      "title": "عمومي کتنه",
+      "description": "د لیدونکو احصائیه له Vercel ډشبورډ. د رزرو او مینځپانګې احصائیه لاندې.",
+      "bookingRequests": "د رزرو غوښتنې",
+      "newUnseenBookings": "نوي نه لیدل شوي رزروونه",
+      "contactMessages": "د اړیکې پیغامونه",
+      "recentBookings": "وروستي د رزرو غوښتنې",
+      "noBookings": "تر اوسه د رزرو غوښتنه نشته."
+    },
+    "common": {
+      "addNew": "نوی زیات کړئ",
+      "createEditPublish": "مینځپانګه جوړه، سمون او خپره کړئ.",
+      "published": "خپور شوی",
+      "draft": "مسوده",
+      "save": "خوندي کړئ",
+      "delete": "ړنګول",
+      "back": "بیرته",
+      "edit": "سمون",
+      "new": "نوی",
+      "seen": "لیدل شوی",
+      "newBadge": "نوی",
+      "confirmDelete": "دا توکی ړنګ شي؟",
+      "confirmDeleteStop": "دا تمځای ړنګ شي؟",
+      "confirmDeleteImage": "ړنګول؟",
+      "loading": "په بارولو کې..."
+    },
+    "bookings": {
+      "title": "د رزرو غوښتنې",
+      "description": "په لیږلو سره په اتومات ډول تایید — ستاسو ټیم لپاره معلوماتي ان باکس.",
+      "guest": "میلمه",
+      "contact": "اړیکه",
+      "travelDate": "د سفر نیټه",
+      "status": "حالت",
+      "seen": "لیدل شوی",
+      "empty": "تر اوسه د رزرو غوښتنه نشته."
+    },
+    "contacts": {
+      "title": "د اړیکې پیغامونه",
+      "description": "له عامه اړیکې فورم څخه لیږل شوي غوښتنې.",
+      "empty": "تر اوسه د اړیکې پیغام نشته."
+    },
+    "settings": {
+      "title": "د ویب پاڼې تنظیمات",
+      "contact": "اړیکه",
+      "branding": "برانډینګ",
+      "social": "ټولنیزې شبکې",
+      "save": "تنظیمات خوندي کړئ",
+      "whatsapp": "واټساپ",
+      "phone": "تلیفون",
+      "email": "برېښنالیک",
+      "telegramUrl": "د ټیلیګرام پته",
+      "notificationEmail": "د خبرتیا برېښنالیک",
+      "addressEn": "پته (انګلیسي)",
+      "logoUrl": "د لوګو پته",
+      "uploadLogo": "لوګو پورته کړئ",
+      "primaryColor": "اصلي رنګ",
+      "secondaryColor": "دوهم رنګ",
+      "accentColor": "ځلانده رنګ"
+    },
+    "login": {
+      "title": "د مدیریت ننوتل",
+      "subtitle": "د شاه فولادی ډشبورډ لاسرسی",
+      "email": "برېښنالیک",
+      "password": "پټنوم",
+      "signIn": "ننوتل",
+      "signingIn": "په ننوتلو کې...",
+      "unauthorized": "دا حساب د مدیریت لاسرسی لپاره مجاز نه دی."
+    },
+    "content": {
+      "slug": "سلګ",
+      "nameEn": "نوم (انګلیسي)",
+      "nameDari": "نوم (دری)",
+      "namePashto": "نوم (پښتو)",
+      "bioEn": "بیوګرافي (انګلیسي)",
+      "languages": "ژبې",
+      "titleEn": "سرلیک (انګلیسي)",
+      "titleDari": "سرلیک (دری)",
+      "titlePashto": "سرلیک (پښتو)",
+      "summaryEn": "لنډیز (انګلیسي)",
+      "descriptionEn": "توضیحات (انګلیسي)",
+      "priceFrom": "قیمت له (ډالر)",
+      "durationDays": "موده (ورځې)",
+      "locationEn": "ځای (انګلیسي)",
+      "latitude": "عرض البلد",
+      "longitude": "طول البلد",
+      "excerptEn": "برخه (انګلیسي)",
+      "contentEn": "منځپانګه (انګلیسي)",
+      "daysJson": "د ورځو JSON",
+      "imageUrl": "د انځور پته"
+    },
+    "journey": {
+      "activeRoute": "فعاله د سفر لاره",
+      "publishedHomepage": "په کور پاڼه خپور",
+      "activeRouteCheckbox": "فعاله لاره",
+      "provincesScroll": "{count} ولایتونه · ~{scroll}vh سکرول ({perLeg}vh هر برخه، مرتب)",
+      "saveRoute": "لاره خوندي کړئ",
+      "addStop": "ولایت تمځای زیات کړئ",
+      "provincePlaceholder": "ولایت (لکه کابل)",
+      "titlePlaceholder": "د ښودلو سرلیک انګلیسي",
+      "imagePlaceholder": "د ولایت انځور پته (کله چې موټر ورسیږي)",
+      "orderPlaceholder": "ترتیب",
+      "mobileOffset": "موبایل جابجایی (چپ/راست %)",
+      "desktopOffset": "ډیسکټاپ جابجایی (پورته/ښکته %)",
+      "routeHint": "لاره د افغانستان د هیواد نقشه تعقیبوي. د A→B→C سفر لپاره ترتیب وټاکئ. د سم ځای لپاره پیژندل شوي ولایت نومونه وکاروئ.",
+      "addStopButton": "تمځای زیات کړئ",
+      "offsetInfo": "موبایل جابجایی {x}% · ډیسکټاپ {y}%"
+    },
+    "gallery": {
+      "titlePlaceholder": "سرلیک",
+      "imageUrlPlaceholder": "د انځور پته (یا لاندې پورته کړئ)",
+      "uploadImage": "انځور پورته کړئ",
+      "sortOrder": "ترتیب",
+      "addImage": "انځور زیات کړئ"
+    },
+    "agreements": {
+      "title": "قانوني تړونونه",
+      "titleEn": "سرلیک انګلیسي",
+      "titleDari": "سرلیک دری",
+      "titlePashto": "سرلیک پښتو",
+      "contentEn": "منځپانګه انګلیسي",
+      "contentDari": "منځپانګه دری",
+      "contentPashto": "منځپانګه پښتو"
+    }
   }
 }

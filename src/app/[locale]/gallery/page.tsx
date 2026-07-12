@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { placeholderGallery } from "@/lib/content";
+import { ScrollReveal } from "@/components/scroll-reveal";
+import { localizedField, placeholderGallery } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/i18n/config";
 
@@ -20,12 +21,22 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
-      <h1 className="mb-10 text-4xl font-semibold tracking-tight">{t("pages.gallery")}</h1>
+      <ScrollReveal>
+        <h1 className="mb-10 text-4xl font-semibold tracking-tight">{t("pages.gallery")}</h1>
+      </ScrollReveal>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item, index) => (
-          <div key={index} className="relative aspect-[4/3] overflow-hidden rounded-3xl">
-            <Image src={item.image_url!} alt={item.title_en || "Gallery image"} fill className="object-cover" sizes="33vw" />
-          </div>
+          <ScrollReveal key={index} delay={(index % 6) * 60}>
+            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl">
+              <Image
+                src={item.image_url!}
+                alt={localizedField(item, locale, "title") || t("pages.gallery")}
+                fill
+                className="object-cover"
+                sizes="33vw"
+              />
+            </div>
+          </ScrollReveal>
         ))}
       </div>
     </div>

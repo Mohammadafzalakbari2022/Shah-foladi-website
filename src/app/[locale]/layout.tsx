@@ -4,7 +4,9 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooterClient } from "@/components/site-footer-client";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { ThemeProvider } from "@/components/theme-provider";
+import { LocaleDirection } from "@/components/locale-direction";
 import { isRtl, locales, type Locale } from "@/i18n/config";
 import { getSiteSettings, siteSettingsCssVars } from "@/lib/site-settings";
 import { Analytics } from "@vercel/analytics/react";
@@ -50,13 +52,22 @@ export default async function LocaleLayout({
   const settings = await getSiteSettings();
   const cssVars = siteSettingsCssVars(settings);
 
+  const rtl = isRtl(locale as Locale);
+
   return (
-    <div style={cssVars} className="flex min-h-screen flex-col">
+    <div
+      dir={rtl ? "rtl" : "ltr"}
+      lang={locale}
+      style={cssVars}
+      className="flex min-h-screen flex-col"
+    >
       <NextIntlClientProvider messages={messages}>
+        <LocaleDirection />
         <ThemeProvider>
           <SiteHeader logoUrl={settings.logo_url} settings={settings} />
-          <main className="flex-1">{children}</main>
+          <main className="flex-1 pb-20">{children}</main>
           <SiteFooterClient settings={settings} />
+          <WhatsAppFloat whatsapp={settings.whatsapp ?? "+93700000000"} />
           <Analytics />
         </ThemeProvider>
       </NextIntlClientProvider>

@@ -1,13 +1,16 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { updateLegalDocument } from "@/app/admin/actions/settings";
+import { getTranslations } from "next-intl/server";
 
 export default async function AdminAgreementsPage() {
   const { supabase } = await requireAdmin();
+  const t = await getTranslations("admin.agreements");
+  const tc = await getTranslations("admin.common");
   const { data } = await supabase.from("legal_documents").select("*").order("doc_type");
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-semibold">Legal agreements</h1>
+      <h1 className="text-2xl font-semibold">{t("title")}</h1>
       {(data ?? []).map((doc) => (
         <form
           key={doc.id}
@@ -15,14 +18,14 @@ export default async function AdminAgreementsPage() {
           className="grid gap-4 rounded-2xl border border-border bg-card p-6"
         >
           <h2 className="font-medium capitalize">{doc.doc_type.replace("_", " ")}</h2>
-          <Field label="Title EN" name="title_en" defaultValue={doc.title_en} />
-          <Field label="Title Dari" name="title_dari" defaultValue={doc.title_dari ?? ""} />
-          <Field label="Title Pashto" name="title_pashto" defaultValue={doc.title_pashto ?? ""} />
-          <Area label="Content EN" name="content_en" defaultValue={doc.content_en} />
-          <Area label="Content Dari" name="content_dari" defaultValue={doc.content_dari ?? ""} />
-          <Area label="Content Pashto" name="content_pashto" defaultValue={doc.content_pashto ?? ""} />
+          <Field label={t("titleEn")} name="title_en" defaultValue={doc.title_en} />
+          <Field label={t("titleDari")} name="title_dari" defaultValue={doc.title_dari ?? ""} />
+          <Field label={t("titlePashto")} name="title_pashto" defaultValue={doc.title_pashto ?? ""} />
+          <Area label={t("contentEn")} name="content_en" defaultValue={doc.content_en} />
+          <Area label={t("contentDari")} name="content_dari" defaultValue={doc.content_dari ?? ""} />
+          <Area label={t("contentPashto")} name="content_pashto" defaultValue={doc.content_pashto ?? ""} />
           <button type="submit" className="w-fit rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground">
-            Save
+            {tc("save")}
           </button>
         </form>
       ))}

@@ -1,34 +1,36 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { getSiteSettings } from "@/lib/site-settings";
 import { updateSiteSettings } from "@/app/admin/actions/settings";
+import { getTranslations } from "next-intl/server";
 
 export default async function AdminSettingsPage() {
   await requireAdmin();
   const s = await getSiteSettings();
+  const t = await getTranslations("admin.settings");
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">Site settings</h1>
+      <h1 className="text-2xl font-semibold">{t("title")}</h1>
       <form action={updateSiteSettings} encType="multipart/form-data" className="grid gap-4 rounded-2xl border border-border bg-card p-6">
-        <h2 className="font-medium">Contact</h2>
-        <Input label="WhatsApp" name="whatsapp" defaultValue={s.whatsapp ?? ""} />
-        <Input label="Phone" name="phone" defaultValue={s.phone ?? ""} />
-        <Input label="Email" name="email" defaultValue={s.email ?? ""} />
-        <Input label="Telegram URL" name="telegram_url" defaultValue={s.telegram_url ?? ""} />
-        <Input label="Notification email" name="notification_email" defaultValue={s.notification_email ?? ""} />
-        <Input label="Address (EN)" name="address_en" defaultValue={s.address_en ?? ""} />
+        <h2 className="font-medium">{t("contact")}</h2>
+        <Input label={t("whatsapp")} name="whatsapp" defaultValue={s.whatsapp ?? ""} />
+        <Input label={t("phone")} name="phone" defaultValue={s.phone ?? ""} />
+        <Input label={t("email")} name="email" defaultValue={s.email ?? ""} />
+        <Input label={t("telegramUrl")} name="telegram_url" defaultValue={s.telegram_url ?? ""} />
+        <Input label={t("notificationEmail")} name="notification_email" defaultValue={s.notification_email ?? ""} />
+        <Input label={t("addressEn")} name="address_en" defaultValue={s.address_en ?? ""} />
 
-        <h2 className="pt-4 font-medium">Branding</h2>
-        <Input label="Logo URL" name="logo_url" defaultValue={s.logo_url ?? ""} />
+        <h2 className="pt-4 font-medium">{t("branding")}</h2>
+        <Input label={t("logoUrl")} name="logo_url" defaultValue={s.logo_url ?? ""} />
         <label className="grid gap-1 text-sm">
-          <span>Upload logo</span>
+          <span>{t("uploadLogo")}</span>
           <input name="logo_file" type="file" accept="image/*" className="text-sm" />
         </label>
-        <Input label="Primary color" name="primary_color" type="color" defaultValue={s.primary_color ?? "#0f766e"} />
-        <Input label="Secondary color" name="secondary_color" type="color" defaultValue={s.secondary_color ?? "#134e4a"} />
-        <Input label="Accent color" name="accent_color" type="color" defaultValue={s.accent_color ?? "#2dd4bf"} />
+        <Input label={t("primaryColor")} name="primary_color" type="color" defaultValue={s.primary_color ?? "#0f766e"} />
+        <Input label={t("secondaryColor")} name="secondary_color" type="color" defaultValue={s.secondary_color ?? "#134e4a"} />
+        <Input label={t("accentColor")} name="accent_color" type="color" defaultValue={s.accent_color ?? "#2dd4bf"} />
 
-        <h2 className="pt-4 font-medium">Social media</h2>
+        <h2 className="pt-4 font-medium">{t("social")}</h2>
         <Input label="TikTok" name="social_tiktok" defaultValue={s.social_tiktok ?? ""} />
         <Input label="Instagram" name="social_instagram" defaultValue={s.social_instagram ?? ""} />
         <Input label="Facebook" name="social_facebook" defaultValue={s.social_facebook ?? ""} />
@@ -37,7 +39,7 @@ export default async function AdminSettingsPage() {
         <Input label="LinkedIn" name="social_linkedin" defaultValue={s.social_linkedin ?? ""} />
 
         <button type="submit" className="mt-4 w-fit rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">
-          Save settings
+          {t("save")}
         </button>
       </form>
     </div>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { localizedField, placeholderBlog } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
@@ -13,6 +13,7 @@ export default async function BlogDetailPage({
 }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations("blog");
 
   let item = placeholderBlog.find((b) => b.slug === slug);
   try {
@@ -37,7 +38,7 @@ export default async function BlogDetailPage({
       <h1 className="text-4xl font-semibold tracking-tight">{localizedField(item, locale, "title")}</h1>
       <p className="mt-6 whitespace-pre-line text-lg leading-relaxed text-muted-foreground">{body}</p>
       <Link href="/blog" className="mt-10 inline-flex text-sm font-medium text-primary hover:underline">
-        ← Back to blog
+        {t("back")}
       </Link>
     </article>
   );

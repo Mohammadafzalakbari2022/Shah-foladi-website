@@ -39,7 +39,13 @@
   "footer": {
     "rights": "All rights reserved.",
     "whatsapp": "WhatsApp",
-    "install": "Install app"
+    "install": "Install app",
+    "followUs": "Follow us",
+    "agencyLine": "Travel Agency & Tour Guide"
+  },
+  "social": {
+    "connectTitle": "Connect on social media",
+    "connectBody": "Follow Shah Foladi for travel updates and inspiration."
   },
   "common": {
     "learnMore": "Learn more",
@@ -48,7 +54,10 @@
     "submit": "Submit",
     "loading": "Loading...",
     "success": "Thank you. We will contact you shortly.",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "back": "Back",
+    "location": "Location",
+    "afghanistan": "Afghanistan"
   },
   "booking": {
     "title": "Booking request",
@@ -59,13 +68,26 @@
     "travelDate": "Preferred travel date",
     "travelers": "Number of travelers",
     "reference": "Package or service reference",
-    "message": "Additional details"
+    "message": "Additional details",
+    "successBody": "Your request is automatically recorded as confirmed. For travel coordination, please contact us on WhatsApp, Telegram, or email.",
+    "agreementRequired": "You must accept the visa invitation agreement.",
+    "agreementAcceptPrefix": "I accept the",
+    "agreementLinkText": "tourist visa invitation agreement",
+    "agreementAcceptSuffix": "with Shah Foladi Travel Agency."
   },
   "contact": {
     "title": "Contact us",
     "subtitle": "We respond promptly to every inquiry.",
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Phone",
     "subject": "Subject",
-    "message": "Message"
+    "message": "Message",
+    "whatsapp": "WhatsApp",
+    "telegram": "Telegram",
+    "whatsappHelp": "Need Help? Chat with us.",
+    "whatsappPrimary": "Chat on WhatsApp — fastest response",
+    "otherWays": "Other ways to reach us"
   },
   "about": {
     "title": "About Shah Foladi",
@@ -79,5 +101,181 @@
     "itineraries": "Itineraries",
     "blog": "Travel journal",
     "gallery": "Gallery"
+  },
+  "journey": {
+    "mapLabel": "Afghanistan map route",
+    "title": "Your journey across Afghanistan",
+    "subtitle": "Geographic map · route order set in admin",
+    "start": "START",
+    "finish": "FINISH",
+    "nowVisiting": "Now visiting",
+    "tapDetails": "Tap for details →",
+    "explore": "Explore {province}",
+    "scrollHint": "Scroll to begin your journey from Kabul…",
+    "meta": "{count} provinces · longer legs = more scroll · route order from admin",
+    "complete": "Journey complete — welcome to Afghanistan!",
+    "skip": "Skip animation",
+    "skipped": "Journey animation skipped"
+  },
+  "province": {
+    "label": "Province",
+    "toursTitle": "Tours & packages",
+    "toursBody": "Full tour listings and packages for {province} will appear here. Explore current offers or request a custom itinerary.",
+    "viewPackages": "View packages",
+    "backToJourney": "← Back to journey map"
+  },
+  "agreements": {
+    "title": "Legal agreements",
+    "subtitle": "Documents for tourist visa applications and tour guide licensing with Shah Foladi Travel Agency."
+  },
+  "blog": {
+    "back": "← Back to blog"
+  },
+  "admin": {
+    "dashboard": "Admin Dashboard",
+    "nav": {
+      "overview": "Overview",
+      "bookings": "Bookings",
+      "contacts": "Contacts",
+      "agreements": "Agreements",
+      "journey": "Journey Map",
+      "packages": "Packages",
+      "destinations": "Destinations",
+      "hotels": "Hotels",
+      "guides": "Guides",
+      "itineraries": "Itineraries",
+      "blog": "Blog",
+      "gallery": "Gallery",
+      "settings": "Settings"
+    },
+    "header": {
+      "signedInAs": "Signed in as",
+      "viewWebsite": "View website",
+      "signOut": "Sign out",
+      "toggleMenu": "Toggle menu"
+    },
+    "overview": {
+      "title": "Overview",
+      "description": "Visitor analytics via Vercel dashboard. Booking and content stats below.",
+      "bookingRequests": "Booking requests",
+      "newUnseenBookings": "New unseen bookings",
+      "contactMessages": "Contact messages",
+      "recentBookings": "Recent booking requests",
+      "noBookings": "No booking requests yet."
+    },
+    "common": {
+      "addNew": "Add new",
+      "createEditPublish": "Create, edit, and publish content.",
+      "published": "Published",
+      "draft": "Draft",
+      "save": "Save",
+      "delete": "Delete",
+      "back": "Back",
+      "edit": "Edit",
+      "new": "New",
+      "seen": "Seen",
+      "newBadge": "New",
+      "confirmDelete": "Delete this item?",
+      "confirmDeleteStop": "Delete stop?",
+      "confirmDeleteImage": "Delete?",
+      "loading": "Loading..."
+    },
+    "bookings": {
+      "title": "Booking requests",
+      "description": "Auto-confirmed on submit — informational inbox for your team.",
+      "guest": "Guest",
+      "contact": "Contact",
+      "travelDate": "Travel date",
+      "status": "Status",
+      "seen": "Seen",
+      "empty": "No booking requests yet."
+    },
+    "contacts": {
+      "title": "Contact messages",
+      "description": "Inquiries submitted from the public contact form.",
+      "empty": "No contact messages yet."
+    },
+    "settings": {
+      "title": "Site settings",
+      "contact": "Contact",
+      "branding": "Branding",
+      "social": "Social media",
+      "save": "Save settings",
+      "whatsapp": "WhatsApp",
+      "phone": "Phone",
+      "email": "Email",
+      "telegramUrl": "Telegram URL",
+      "notificationEmail": "Notification email",
+      "addressEn": "Address (EN)",
+      "logoUrl": "Logo URL",
+      "uploadLogo": "Upload logo",
+      "primaryColor": "Primary color",
+      "secondaryColor": "Secondary color",
+      "accentColor": "Accent color"
+    },
+    "login": {
+      "title": "Admin login",
+      "subtitle": "Shah Foladi dashboard access",
+      "email": "Email",
+      "password": "Password",
+      "signIn": "Sign in",
+      "signingIn": "Signing in...",
+      "unauthorized": "This account is not authorized for admin access."
+    },
+    "content": {
+      "slug": "Slug",
+      "nameEn": "Name (EN)",
+      "nameDari": "Name (Dari)",
+      "namePashto": "Name (Pashto)",
+      "bioEn": "Bio (EN)",
+      "languages": "Languages",
+      "titleEn": "Title (EN)",
+      "titleDari": "Title (Dari)",
+      "titlePashto": "Title (Pashto)",
+      "summaryEn": "Summary (EN)",
+      "descriptionEn": "Description (EN)",
+      "priceFrom": "Price from (USD)",
+      "durationDays": "Duration (days)",
+      "locationEn": "Location (EN)",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "excerptEn": "Excerpt (EN)",
+      "contentEn": "Content (EN)",
+      "daysJson": "Days JSON",
+      "imageUrl": "Image URL"
+    },
+    "journey": {
+      "activeRoute": "Active journey route",
+      "publishedHomepage": "Published on homepage",
+      "activeRouteCheckbox": "Active route",
+      "provincesScroll": "{count} provinces · ~{scroll}vh scroll ({perLeg}vh per leg, sorted by order)",
+      "saveRoute": "Save route",
+      "addStop": "Add province stop",
+      "provincePlaceholder": "Province (e.g. Kabul)",
+      "titlePlaceholder": "Display title EN",
+      "imagePlaceholder": "Province image URL (shown when car arrives)",
+      "orderPlaceholder": "Order",
+      "mobileOffset": "Mobile offset (left/right %)",
+      "desktopOffset": "Desktop offset (up/down %)",
+      "routeHint": "Route follows the Afghanistan country map. Set sort order for A→B→C travel sequence. Use known province names for correct map placement.",
+      "addStopButton": "Add stop",
+      "offsetInfo": "Offset mobile {x}% · desktop {y}%"
+    },
+    "gallery": {
+      "titlePlaceholder": "Title",
+      "imageUrlPlaceholder": "Image URL (or upload below)",
+      "uploadImage": "Upload image",
+      "sortOrder": "Sort order",
+      "addImage": "Add image"
+    },
+    "agreements": {
+      "title": "Legal agreements",
+      "titleEn": "Title EN",
+      "titleDari": "Title Dari",
+      "titlePashto": "Title Pashto",
+      "contentEn": "Content EN",
+      "contentDari": "Content Dari",
+      "contentPashto": "Content Pashto"
+    }
   }
 }

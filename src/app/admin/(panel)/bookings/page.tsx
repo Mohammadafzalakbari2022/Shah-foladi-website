@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { AdminDataTable, AdminPageHeader } from "@/components/admin/admin-ui";
+import { getTranslations } from "next-intl/server";
 
 export default async function AdminBookingsPage() {
   const { supabase } = await requireAdmin();
+  const t = await getTranslations("admin.bookings");
+  const tc = await getTranslations("admin.common");
   const { data: bookings } = await supabase
     .from("booking_requests")
     .select("*")
@@ -11,13 +14,10 @@ export default async function AdminBookingsPage() {
 
   return (
     <div className="space-y-6">
-      <AdminPageHeader
-        title="Booking requests"
-        description="Auto-confirmed on submit — informational inbox for your team."
-      />
+      <AdminPageHeader title={t("title")} description={t("description")} />
       <AdminDataTable
-        headers={["Guest", "Contact", "Travel date", "Status", "Seen"]}
-        emptyMessage="No booking requests yet."
+        headers={[t("guest"), t("contact"), t("travelDate"), t("status"), t("seen")]}
+        emptyMessage={t("empty")}
       >
         {(bookings ?? []).map((b) => (
           <tr key={b.id} className="hover:bg-muted/40">
@@ -35,7 +35,7 @@ export default async function AdminBookingsPage() {
             </td>
             <td className="px-4 py-3">
               <span className={b.admin_seen ? "text-muted-foreground" : "font-medium text-amber-600"}>
-                {b.admin_seen ? "Seen" : "New"}
+                {b.admin_seen ? tc("seen") : tc("newBadge")}
               </span>
             </td>
           </tr>
