@@ -18,6 +18,7 @@ import {
   waypointToPercent,
 } from "@/lib/journey/build-path";
 import { pathTangentAngle, pointOnPath, rotationFromMovement } from "@/lib/journey/path-follow";
+import { AFGHANISTAN_OUTLINE_PATH, mapContainerAspect } from "@/lib/journey/afghanistan-outline";
 import { provinceSlug } from "@/lib/journey/province-geo";
 
 gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
@@ -96,7 +97,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
   const scrollVh = useMemo(() => journeyScrollHeight(waypoints, SCROLL_VH_PER_LEG), [waypoints]);
   const thresholds = useMemo(() => stopProgressThresholds(waypoints), [waypoints]);
   const viewBox = roadViewBox(bounds);
-  const mapAspect = bounds.width / bounds.height;
+  const mapAspect = mapContainerAspect();
 
   const active = activeIdx >= 0 ? sorted[activeIdx] : null;
   const visited = visitedStopIndices(activeIdx);
@@ -220,24 +221,33 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
 
         <FinishCelebration show={showCelebration} />
 
-        <div className="relative z-10 flex h-screen w-full flex-col items-center justify-center px-4 py-4 sm:px-6">
-          <div className="mb-3 text-center">
-            <p className="text-[10px] uppercase tracking-[0.35em] text-teal-300/90 sm:text-xs">Approximate geographic route</p>
-            <h2 className="mt-1 text-lg font-semibold text-white drop-shadow-lg sm:text-2xl lg:text-3xl">
+        <div className="relative z-10 flex h-screen w-full flex-col items-center justify-center px-3 py-3 sm:px-6 sm:py-4">
+          <div className="mb-2 shrink-0 text-center sm:mb-3">
+            <p className="text-[10px] uppercase tracking-[0.35em] text-teal-300/90 sm:text-xs">Afghanistan map route</p>
+            <h2 className="mt-1 text-base font-semibold text-white drop-shadow-lg sm:text-2xl lg:text-3xl">
               Your journey across Afghanistan
             </h2>
-            <p className="mt-1 text-[10px] text-white/50 sm:text-xs">~70% map accuracy · order set in admin dashboard</p>
+            <p className="mt-1 text-[10px] text-white/50 sm:text-xs">Geographic map · route order set in admin</p>
           </div>
 
           <div
-            className="relative mx-auto w-full max-w-3xl shrink-0"
-            style={{ aspectRatio: mapAspect, maxHeight: "min(52vh, 520px)" }}
+            className="relative mx-auto w-full shrink-0 max-w-[min(100%,42rem)] lg:max-w-4xl"
+            style={{
+              aspectRatio: mapAspect,
+              maxHeight: "min(58vh, 560px)",
+              width: "100%",
+            }}
           >
-            <svg viewBox={viewBox} className="h-full w-full" preserveAspectRatio="xMidYMid meet">
+            <svg viewBox={viewBox} className="h-full w-full drop-shadow-2xl" preserveAspectRatio="xMidYMid meet">
               <defs>
                 <linearGradient id="roadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#475569" stopOpacity="0.95" />
                   <stop offset="100%" stopColor="#1e293b" stopOpacity="0.95" />
+                </linearGradient>
+                <linearGradient id="landGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#1e3a2f" />
+                  <stop offset="50%" stopColor="#14532d" />
+                  <stop offset="100%" stopColor="#134e4a" />
                 </linearGradient>
                 <filter id="roadGlow">
                   <feGaussianBlur stdDeviation="0.6" result="blur" />
@@ -248,20 +258,39 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                 </filter>
               </defs>
 
-              <rect
-                x={bounds.minX}
-                y={bounds.minY}
-                width={bounds.width}
-                height={bounds.height}
-                rx="2"
-                fill="#0f172a"
-                fillOpacity="0.35"
-                stroke="#334155"
-                strokeWidth="0.4"
+              {/* Afghanistan country silhouette */}
+              <path
+                d={AFGHANISTAN_OUTLINE_PATH}
+                fill="url(#landGrad)"
+                fillOpacity="0.55"
+                stroke="#5eead4"
+                strokeWidth="0.55"
+                strokeLinejoin="round"
+              />
+              <path
+                d={AFGHANISTAN_OUTLINE_PATH}
+                fill="none"
+                stroke="#94a3b8"
+                strokeWidth="0.25"
+                strokeOpacity="0.5"
               />
 
-              <path d={pathD} fill="none" stroke="url(#roadGrad)" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-              <path d={pathD} fill="none" stroke="#fde68a" strokeWidth="0.3" strokeLinecap="round" strokeDasharray="1.5 2" opacity="0.75" />
+              {/* Province stop markers */}
+              {waypoints.map((wp, i) => (
+                <circle
+                  key={`stop-${sorted[i].id}`}
+                  cx={wp.x}
+                  cy={wp.y}
+                  r={activeIdx === i ? 1.8 : visited.includes(i) ? 1.2 : 0.9}
+                  fill={activeIdx === i ? "#fbbf24" : visited.includes(i) ? "#0f766e" : "#64748b"}
+                  stroke={activeIdx === i ? "#fff" : "#cbd5e1"}
+                  strokeWidth="0.25"
+                  opacity={activeIdx === i ? 1 : visited.includes(i) ? 0.85 : 0.55}
+                />
+              ))}
+
+              <path d={pathD} fill="none" stroke="url(#roadGrad)" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
+              <path d={pathD} fill="none" stroke="#fde68a" strokeWidth="0.25" strokeLinecap="round" strokeDasharray="1.2 1.8" opacity="0.7" />
               <path
                 ref={pathRef}
                 d={pathD}
@@ -304,16 +333,6 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                 </g>
               )}
 
-              {visited.map((i) => {
-                const wp = waypoints[i];
-                if (!wp) return null;
-                return (
-                  <g key={`visited-${sorted[i].id}`}>
-                    <circle cx={wp.x} cy={wp.y} r="1.4" fill="#0f766e" stroke="#5eead4" strokeWidth="0.3" opacity="0.75" />
-                  </g>
-                );
-              })}
-
               <ModernBus busRef={busRef} />
             </svg>
 
@@ -353,7 +372,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
               })()}
           </div>
 
-          <div className="mt-4 max-w-lg px-2 text-center sm:mt-5">
+          <div className="mt-3 max-w-lg shrink-0 px-2 text-center sm:mt-4">
             {active ? (
               <div className="transition-opacity duration-500">
                 <h3 className="text-base font-semibold text-white drop-shadow-md sm:text-xl">{active.title_en}</h3>

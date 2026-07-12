@@ -80,9 +80,11 @@ describe("lookupProvince", () => {
 });
 
 describe("latLngToMapCoords", () => {
-  it("maps within 0-100", () => {
-    const c = latLngToMapCoords(34.5, 69.2);
-    expect(c.x).toBeGreaterThan(0);
-    expect(c.x).toBeLessThan(100);
+  it("maps Kabul within Afghanistan map bounds", () => {
+    const c = latLngToMapCoords(34.5553, 69.2075);
+    expect(c.x).toBeGreaterThan(80);
+    expect(c.x).toBeLessThan(110);
+    expect(c.y).toBeGreaterThan(35);
+    expect(c.y).toBeLessThan(55);
   });
 });

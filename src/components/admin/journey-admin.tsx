@@ -71,7 +71,7 @@ export function JourneyAdminClient({
           <input name="map_x" type="number" placeholder="Mobile offset (left/right %)" defaultValue={50} min={28} max={72} className="rounded-lg border border-border px-3 py-2" />
           <input name="map_y" type="number" placeholder="Desktop offset (up/down %)" defaultValue={50} min={28} max={72} className="rounded-lg border border-border px-3 py-2" />
           <p className="text-xs text-muted-foreground sm:col-span-2">
-            Route follows real province geography (~70% accurate). Set <strong>sort order</strong> for A→B→C travel sequence.
+            Route follows the Afghanistan country map. Set <strong>sort order</strong> for A→B→C travel sequence.
             Use known province names for correct map placement.
           </p>
           <button type="submit" className="rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground sm:col-span-2 sm:w-fit">

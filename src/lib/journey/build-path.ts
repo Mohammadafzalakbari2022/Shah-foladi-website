@@ -1,11 +1,11 @@
 import {
-  computeViewBounds,
   lookupProvince,
   pointToPercent,
   provinceMapPosition,
   toViewBox,
   type ViewBounds,
 } from "./province-geo";
+import { countryViewBounds } from "./afghanistan-outline";
 
 export const SCROLL_VH_PER_LEG = 165;
 
@@ -25,7 +25,7 @@ export type RoadWaypoint = {
 
 export type RoadOrientation = "vertical" | "horizontal";
 
-/** Place stops on an approximate Afghanistan map (admin sort_order = travel sequence) */
+/** Place stops on Afghanistan map (admin sort_order = travel sequence) */
 export function layoutGeographicWaypoints(stops: JourneyStopPoint[]): {
   waypoints: RoadWaypoint[];
   bounds: ViewBounds;
@@ -34,8 +34,8 @@ export function layoutGeographicWaypoints(stops: JourneyStopPoint[]): {
 
   const waypoints = sorted.map((stop) => {
     const geo = provinceMapPosition(stop.province_name);
-    const nudgeX = (Number(stop.map_x) - 50) * 0.06;
-    const nudgeY = (Number(stop.map_y) - 50) * 0.06;
+    const nudgeX = (Number(stop.map_x) - 50) * 0.08;
+    const nudgeY = (Number(stop.map_y) - 50) * 0.05;
 
     return {
       x: geo.x + nudgeX,
@@ -45,7 +45,7 @@ export function layoutGeographicWaypoints(stops: JourneyStopPoint[]): {
     };
   });
 
-  const bounds = computeViewBounds(waypoints, 14);
+  const bounds = countryViewBounds();
   return { waypoints, bounds };
 }
 
@@ -100,8 +100,8 @@ export function legDistances(waypoints: Array<{ x: number; y: number }>): number
   return legs;
 }
 
-/** Typical inter-province distance on stylized map (~Kabul → Bamiyan) */
-const REFERENCE_LEG_DISTANCE = 10;
+/** Typical inter-province distance on map (~Kabul → Bamiyan) */
+const REFERENCE_LEG_DISTANCE = 15;
 
 /** Scroll length scales with geographic distance between admin-ordered stops */
 export function journeyScrollHeight(

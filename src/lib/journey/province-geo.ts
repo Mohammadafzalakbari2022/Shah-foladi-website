@@ -1,10 +1,5 @@
 import { slugify } from "@/lib/admin/notify";
-
-/** Approximate Afghanistan bounding box for ~70% stylized map accuracy */
-const LNG_MIN = 60.5;
-const LNG_MAX = 75.0;
-const LAT_MIN = 29.4;
-const LAT_MAX = 38.6;
+import { MAP_GEO_BOUNDS, MAP_WIDTH } from "./afghanistan-outline";
 
 export type ProvinceGeo = {
   name: string;
@@ -13,6 +8,7 @@ export type ProvinceGeo = {
   lng: number;
 };
 
+/** Provincial capitals / major cities — accurate coordinates */
 export const AFGHAN_PROVINCES: ProvinceGeo[] = [
   { name: "Kabul", slug: "kabul", lat: 34.5553, lng: 69.2075 },
   { name: "Bamiyan", slug: "bamiyan", lat: 34.8233, lng: 67.8233 },
@@ -33,10 +29,12 @@ function normalizeKey(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
+/** Equirectangular projection with correct Afghanistan aspect ratio */
 export function latLngToMapCoords(lat: number, lng: number): { x: number; y: number } {
-  const x = ((lng - LNG_MIN) / (LNG_MAX - LNG_MIN)) * 100;
-  const y = ((LAT_MAX - lat) / (LAT_MAX - LAT_MIN)) * 100;
-  return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+  const { lngMin, lngMax, latMin, latMax } = MAP_GEO_BOUNDS;
+  const x = ((lng - lngMin) / (lngMax - lngMin)) * MAP_WIDTH;
+  const y = ((latMax - lat) / (latMax - latMin)) * 100;
+  return { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 };
 }
 
 export function lookupProvince(provinceName: string): ProvinceGeo | null {
@@ -58,7 +56,7 @@ export function provinceSlug(provinceName: string): string {
 
 export function provinceMapPosition(provinceName: string): { x: number; y: number } {
   const p = lookupProvince(provinceName);
-  if (!p) return { x: 50, y: 50 };
+  if (!p) return { x: MAP_WIDTH / 2, y: 50 };
   return latLngToMapCoords(p.lat, p.lng);
 }
 
