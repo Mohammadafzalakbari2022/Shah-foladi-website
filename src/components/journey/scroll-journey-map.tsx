@@ -242,7 +242,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
         <button
           type="button"
           onClick={finishJourney}
-          className="absolute end-4 top-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-black/75 sm:text-sm"
+          className="absolute end-4 top-1/2 z-40 -translate-y-1/2 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-3 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-sm transition hover:bg-black/75 sm:end-6 sm:px-4 sm:text-sm"
           aria-label={t("finish")}
         >
           <FastForward className="h-3.5 w-3.5" />
