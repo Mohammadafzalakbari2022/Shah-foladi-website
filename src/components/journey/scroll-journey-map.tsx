@@ -157,7 +157,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
         trigger: wrapperRef.current,
         start: "top top",
         end: `+=${scrollVh}vh`,
-        scrub: 1.2,
+        scrub: 0.65,
         pin: pinRef.current,
         pinSpacing: true,
         anticipatePin: 1,

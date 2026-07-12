@@ -1,15 +1,10 @@
 import type { SiteSettings } from "@/lib/site-settings";
+import { SocialLinks } from "@/components/social-links";
+import { PwaInstallButton } from "@/components/pwa-install-button";
+import { MessageCircle, Send, Mail } from "lucide-react";
 
 export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
   const wa = settings.whatsapp?.replace(/\D/g, "") ?? "937000000000";
-  const socials = [
-    { key: "TikTok", url: settings.social_tiktok },
-    { key: "Instagram", url: settings.social_instagram },
-    { key: "Facebook", url: settings.social_facebook },
-    { key: "X", url: settings.social_x },
-    { key: "YouTube", url: settings.social_youtube },
-    { key: "LinkedIn", url: settings.social_linkedin },
-  ].filter((s) => s.url);
 
   return (
     <footer className="mt-auto border-t border-border bg-muted/30">
@@ -20,33 +15,39 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
             <p className="mt-1 max-w-md text-sm text-muted-foreground">Travel Agency & Tour Guide</p>
             <p className="mt-4 text-xs text-muted-foreground">© {new Date().getFullYear()} Shah Foladi.</p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            {socials.map((s) => (
-              <a key={s.key} href={s.url!} target="_blank" rel="noreferrer" className="text-sm underline-offset-4 hover:underline">
-                {s.key}
-              </a>
-            ))}
+          <div className="space-y-3">
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Follow us</p>
+            <SocialLinks settings={settings} />
           </div>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           <a
             href={`https://wa.me/${wa}`}
             target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center justify-center rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
           >
+            <MessageCircle className="h-4 w-4" />
             WhatsApp
           </a>
           {settings.telegram_url && (
-            <a href={settings.telegram_url} target="_blank" rel="noreferrer" className="text-sm underline">
+            <a
+              href={settings.telegram_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline"
+            >
+              <Send className="h-4 w-4" />
               Telegram
             </a>
           )}
           {settings.email && (
-            <a href={`mailto:${settings.email}`} className="text-sm underline">
-              Email
+            <a href={`mailto:${settings.email}`} className="inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline">
+              <Mail className="h-4 w-4" />
+              {settings.email}
             </a>
           )}
+          <PwaInstallButton />
         </div>
       </div>
     </footer>

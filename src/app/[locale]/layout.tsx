@@ -21,6 +21,13 @@ export const metadata: Metadata = {
   description:
     "Shah Foladi is a professional travel agency and tour guide service offering curated packages, destinations, and booking support across Afghanistan.",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -47,7 +54,7 @@ export default async function LocaleLayout({
     <div style={cssVars} className="flex min-h-screen flex-col">
       <NextIntlClientProvider messages={messages}>
         <ThemeProvider>
-          <SiteHeader logoUrl={settings.logo_url} />
+          <SiteHeader logoUrl={settings.logo_url} settings={settings} />
           <main className="flex-1">{children}</main>
           <SiteFooterClient settings={settings} />
           <Analytics />

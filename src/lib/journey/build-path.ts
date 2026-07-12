@@ -7,7 +7,7 @@ import {
 } from "./province-geo";
 import { countryViewBounds } from "./afghanistan-outline";
 
-export const SCROLL_VH_PER_LEG = 165;
+export const SCROLL_VH_PER_LEG = 115;
 
 export type JourneyStopPoint = {
   province_name: string;

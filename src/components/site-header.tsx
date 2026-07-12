@@ -8,6 +8,10 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import { SocialLinks } from "./social-links";
+import type { SiteSettings } from "@/lib/site-settings";
+
+const DEFAULT_LOGO = "/brand/logo-source.png";
 
 const navItems = [
   "packages",
@@ -21,19 +25,18 @@ const navItems = [
   "contact",
 ] as const;
 
-export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
+export function SiteHeader({ logoUrl, settings }: { logoUrl?: string | null; settings?: SiteSettings }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const logo = logoUrl || DEFAULT_LOGO;
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-background/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 md:px-6">
         <Link href="/" className="flex items-center gap-3">
-          {logoUrl && (
-            <Image src={logoUrl} alt="" width={36} height={36} className="rounded-md object-contain" />
-          )}
+          <Image src={logo} alt="Shah Foladi Travel" width={40} height={40} className="rounded-md object-contain" />
           <div className="space-y-0.5">
             <p className="text-lg font-semibold tracking-tight">{t("brand")}</p>
             <p className="text-xs text-muted-foreground">{t("tagline")}</p>
@@ -89,6 +92,7 @@ export function SiteHeader({ logoUrl }: { logoUrl?: string | null }) {
             </Link>
             <LocaleSwitcher current={locale} />
             <ThemeToggle />
+            {settings && <SocialLinks settings={settings} variant="compact" className="pt-2" />}
           </nav>
         </div>
       )}
