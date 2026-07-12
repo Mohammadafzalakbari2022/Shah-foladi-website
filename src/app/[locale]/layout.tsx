@@ -7,6 +7,7 @@ import { SiteFooterClient } from "@/components/site-footer-client";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LocaleDirection } from "@/components/locale-direction";
+import { ServiceWorkerUpdater } from "@/components/service-worker-updater";
 import { isRtl, locales, type Locale } from "@/i18n/config";
 import { getSiteSettings, siteSettingsCssVars } from "@/lib/site-settings";
 import { Analytics } from "@vercel/analytics/react";
@@ -63,6 +64,7 @@ export default async function LocaleLayout({
     >
       <NextIntlClientProvider messages={messages}>
         <LocaleDirection />
+        <ServiceWorkerUpdater />
         <ThemeProvider>
           <SiteHeader logoUrl={settings.logo_url} settings={settings} />
           <main className="flex-1 pb-20">{children}</main>

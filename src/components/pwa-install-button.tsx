@@ -18,7 +18,10 @@ export function PwaInstallButton() {
 
     window.addEventListener("beforeinstallprompt", handler);
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      navigator.serviceWorker
+        .register("/sw.js")
+        .then((reg) => reg.update())
+        .catch(() => undefined);
     }
 
     return () => window.removeEventListener("beforeinstallprompt", handler);
