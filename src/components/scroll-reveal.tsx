@@ -8,9 +8,16 @@ type ScrollRevealProps = {
   className?: string;
   delay?: number;
   as?: "div" | "section" | "article";
+  variant?: "rise" | "scale" | "slide";
 };
 
-export function ScrollReveal({ children, className, delay = 0, as: Tag = "div" }: ScrollRevealProps) {
+export function ScrollReveal({
+  children,
+  className,
+  delay = 0,
+  as: Tag = "div",
+  variant = "rise",
+}: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -26,10 +33,11 @@ export function ScrollReveal({ children, className, delay = 0, as: Tag = "div" }
       ([entry]) => {
         if (entry.isIntersecting) {
           el.classList.add("scroll-reveal-visible");
-          observer.disconnect();
+        } else if (entry.boundingClientRect.top > 0) {
+          el.classList.remove("scroll-reveal-visible");
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+      { threshold: 0.14, rootMargin: "0px 0px -4% 0px" },
     );
 
     observer.observe(el);
@@ -39,7 +47,7 @@ export function ScrollReveal({ children, className, delay = 0, as: Tag = "div" }
   return (
     <Tag
       ref={ref as never}
-      className={cn("scroll-reveal", className)}
+      className={cn("scroll-reveal", `scroll-reveal-${variant}`, className)}
       style={{ transitionDelay: `${delay}ms` }}
     >
       {children}

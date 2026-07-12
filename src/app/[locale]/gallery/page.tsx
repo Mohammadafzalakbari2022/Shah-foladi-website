@@ -26,7 +26,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
       </ScrollReveal>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item, index) => (
-          <ScrollReveal key={index} delay={(index % 6) * 60}>
+          <ScrollReveal key={index} delay={(index % 6) * 70} variant={index % 3 === 0 ? "scale" : index % 3 === 1 ? "slide" : "rise"}>
             <div className="relative aspect-[4/3] overflow-hidden rounded-3xl">
               <Image
                 src={item.image_url!}

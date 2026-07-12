@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { HeroCarousel } from "@/components/hero-carousel";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ContentCard } from "@/components/content-card";
@@ -10,6 +10,13 @@ import { Compass, MapPinned, ShieldCheck } from "lucide-react";
 import { ScrollJourneyMap } from "@/components/journey/scroll-journey-map";
 import { ScrollReveal } from "@/components/scroll-reveal";
 
+const HERO_FALLBACK_IMAGES = [
+  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600",
+  "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1600",
+  "https://images.unsplash.com/photo-1476514525535-07fb3bf4b417?w=1600",
+  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1600",
+];
+
 export default async function HomePage({
   params,
 }: {
@@ -20,6 +27,7 @@ export default async function HomePage({
   const t = await getTranslations();
 
   let packages = placeholderPackages;
+  let heroImages = HERO_FALLBACK_IMAGES;
   let journeyStops: Array<{
     id: string;
     province_name: string;
@@ -35,6 +43,15 @@ export default async function HomePage({
     const supabase = await createClient();
     const { data } = await supabase.from("packages").select("*").eq("is_published", true).limit(6);
     if (data?.length) packages = data;
+
+    const { data: gallery } = await supabase
+      .from("gallery_images")
+      .select("image_url")
+      .eq("is_published", true)
+      .order("sort_order")
+      .limit(6);
+    const galleryUrls = (gallery ?? []).map((g) => g.image_url).filter(Boolean) as string[];
+    if (galleryUrls.length >= 2) heroImages = galleryUrls;
 
     const { data: route } = await supabase
       .from("journey_routes")
@@ -56,18 +73,8 @@ export default async function HomePage({
 
   return (
     <div>
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
-          <Image
-            src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600"
-            alt="Afghanistan landscape"
-            fill
-            priority
-            className="object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/20" />
-        </div>
-        <div className="relative mx-auto max-w-7xl px-4 py-28 text-white md:px-6 md:py-36">
+      <HeroCarousel images={heroImages}>
+        <div className="mx-auto max-w-7xl px-4 py-28 text-white md:px-6 md:py-36">
           <p className="mb-4 text-sm uppercase tracking-[0.35em] text-white/70">{t("tagline")}</p>
           <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">{t("hero.title")}</h1>
           <p className="mt-6 max-w-2xl text-lg text-white/85">{t("hero.subtitle")}</p>
@@ -80,7 +87,7 @@ export default async function HomePage({
             </Link>
           </div>
         </div>
-      </section>
+      </HeroCarousel>
 
       {journeyStops.length >= 2 && <ScrollJourneyMap stops={journeyStops} />}
 
@@ -93,7 +100,7 @@ export default async function HomePage({
         </ScrollReveal>
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {packages.map((item, i) => (
-            <ScrollReveal key={item.slug} delay={i * 80}>
+            <ScrollReveal key={item.slug} delay={i * 80} variant={i % 3 === 0 ? "scale" : i % 3 === 1 ? "slide" : "rise"}>
               <ContentCard
                 href={`/packages/${item.slug}`}
                 title={localizedField(item, locale, "title")}

@@ -54,21 +54,45 @@ body {
 
 .scroll-reveal {
   opacity: 0;
-  transform: translateY(28px);
+  will-change: transform, opacity, filter;
   transition:
-    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.scroll-reveal-visible {
+.scroll-reveal-rise {
+  transform: translateY(42px) scale(0.97);
+  filter: blur(6px);
+}
+
+.scroll-reveal-scale {
+  transform: translateY(24px) scale(0.9);
+  filter: blur(4px);
+}
+
+.scroll-reveal-slide {
+  transform: translateX(-28px);
+  filter: blur(3px);
+}
+
+[dir="rtl"] .scroll-reveal-slide {
+  transform: translateX(28px);
+}
+
+.scroll-reveal-visible.scroll-reveal-rise,
+.scroll-reveal-visible.scroll-reveal-scale,
+.scroll-reveal-visible.scroll-reveal-slide {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) translateX(0) scale(1);
+  filter: blur(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .scroll-reveal {
     opacity: 1;
     transform: none;
+    filter: none;
     transition: none;
   }
 }

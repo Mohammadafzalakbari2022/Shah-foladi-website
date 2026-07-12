@@ -1,13 +1,13 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { localeLabels, type Locale } from "@/i18n/config";
 import { ThemeToggle } from "./theme-toggle";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { Menu } from "lucide-react";
 import { SocialLinks } from "./social-links";
 import type { SiteSettings } from "@/lib/site-settings";
 
@@ -30,7 +30,39 @@ export function SiteHeader({ logoUrl, settings }: { logoUrl?: string | null; set
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const logo = logoUrl || DEFAULT_LOGO;
+
+  const closeMenu = () => setOpen(false);
+
+  useEffect(() => {
+    closeMenu();
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const onScroll = () => closeMenu();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeMenu();
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (menuRef.current?.contains(target) || toggleRef.current?.contains(target)) return;
+      closeMenu();
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-background/90 backdrop-blur">
@@ -70,31 +102,39 @@ export function SiteHeader({ logoUrl, settings }: { logoUrl?: string | null; set
         </div>
 
         <button
+          ref={toggleRef}
           type="button"
-          className="md:hidden"
-          aria-label="Toggle menu"
+          className="rounded-lg p-2 transition hover:bg-muted md:hidden"
+          aria-label={t("nav.menu")}
+          aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? <X /> : <Menu />}
+          <Menu className="h-6 w-6" />
         </button>
       </div>
 
       {open && (
-        <div className="border-t border-border px-4 py-4 md:hidden">
-          <nav className="flex flex-col gap-3">
-            {navItems.map((item) => (
-              <Link key={item} href={`/${item}`} onClick={() => setOpen(false)}>
-                {t(`nav.${item}`)}
+        <>
+          <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] md:hidden" aria-hidden />
+          <div
+            ref={menuRef}
+            className="relative z-50 border-t border-border bg-background px-4 py-4 shadow-lg md:hidden"
+          >
+            <nav className="flex flex-col gap-3">
+              {navItems.map((item) => (
+                <Link key={item} href={`/${item}`} onClick={closeMenu} className="py-1 text-base">
+                  {t(`nav.${item}`)}
+                </Link>
+              ))}
+              <Link href="/book" onClick={closeMenu} className="py-1 font-medium">
+                {t("nav.book")}
               </Link>
-            ))}
-            <Link href="/book" onClick={() => setOpen(false)} className="font-medium">
-              {t("nav.book")}
-            </Link>
-            <LocaleSwitcher current={locale} />
-            <ThemeToggle />
-            {settings && <SocialLinks settings={settings} variant="compact" className="pt-2" />}
-          </nav>
-        </div>
+              <LocaleSwitcher current={locale} />
+              <ThemeToggle />
+              {settings && <SocialLinks settings={settings} variant="compact" className="pt-2" />}
+            </nav>
+          </div>
+        </>
       )}
     </header>
   );

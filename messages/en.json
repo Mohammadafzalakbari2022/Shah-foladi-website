@@ -12,7 +12,8 @@
     "gallery": "Gallery",
     "about": "About",
     "contact": "Contact",
-    "book": "Book"
+    "book": "Book",
+    "menu": "Open menu"
   },
   "hero": {
     "title": "Discover Afghanistan with confidence and style",
@@ -115,6 +116,7 @@
     "meta": "{count} provinces · longer legs = more scroll · route order from admin",
     "complete": "Journey complete — welcome to Afghanistan!",
     "skip": "Skip animation",
+    "finish": "Finish journey",
     "skipped": "Journey animation skipped"
   },
   "province": {

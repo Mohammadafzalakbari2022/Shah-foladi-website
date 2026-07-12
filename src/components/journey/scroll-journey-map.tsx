@@ -6,8 +6,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { useLocale, useTranslations } from "next-intl";
-import { X } from "lucide-react";
+import { FastForward } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { localizedField } from "@/lib/content";
 import {
@@ -25,7 +26,7 @@ import { pathTangentAngle, pointOnPath, rotationFromMovement } from "@/lib/journ
 import { AFGHANISTAN_OUTLINE_PATH, mapContainerAspect } from "@/lib/journey/afghanistan-outline";
 import { provinceSlug } from "@/lib/journey/province-geo";
 
-gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+gsap.registerPlugin(ScrollTrigger, MotionPathPlugin, ScrollToPlugin);
 
 type Stop = {
   id: string;
@@ -99,7 +100,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
 
   const [activeIdx, setActiveIdx] = useState(-1);
   const [showCelebration, setShowCelebration] = useState(false);
-  const [skipped, setSkipped] = useState(false);
+  const finishingRef = useRef(false);
 
   const stopTitle = (stop: Stop) => localizedField(stop, locale, "title");
   const stopDescription = (stop: Stop) => localizedField(stop, locale, "description") || null;
@@ -119,21 +120,27 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
   const first = waypoints[0];
   const last = waypoints[waypoints.length - 1];
 
-  const skipAnimation = () => {
-    timelineRef.current?.scrollTrigger?.kill();
-    timelineRef.current?.kill();
-    timelineRef.current = null;
-    if (pinRef.current) gsap.set(pinRef.current, { clearProps: "all" });
-    setSkipped(true);
-    requestAnimationFrame(() => {
-      const wrapper = wrapperRef.current;
-      if (!wrapper) return;
-      window.scrollTo({ top: wrapper.offsetTop + wrapper.offsetHeight, behavior: "smooth" });
+  const finishJourney = () => {
+    const st = timelineRef.current?.scrollTrigger;
+    if (!st || finishingRef.current) return;
+    finishingRef.current = true;
+
+    gsap.to(window, {
+      duration: 1.1,
+      scrollTo: { y: st.end, autoKill: true },
+      ease: "power2.inOut",
+      onUpdate: () => ScrollTrigger.update(),
+      onComplete: () => {
+        activeIdxRef.current = sorted.length - 1;
+        setActiveIdx(sorted.length - 1);
+        setShowCelebration(true);
+        finishingRef.current = false;
+      },
     });
   };
 
   useEffect(() => {
-    if (skipped || !wrapperRef.current || !pinRef.current || !pathRef.current || !busRef.current || sorted.length < 2) {
+    if (!wrapperRef.current || !pinRef.current || !pathRef.current || !busRef.current || sorted.length < 2) {
       return;
     }
 
@@ -225,29 +232,21 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
       tl.kill();
       timelineRef.current = null;
     };
-  }, [stopsKey, scrollVh, pathD, sorted.length, thresholds, skipped]);
+  }, [stopsKey, scrollVh, pathD, sorted.length, thresholds]);
 
   if (sorted.length < 2 || !pathD) return null;
-
-  if (skipped) {
-    return (
-      <section ref={wrapperRef} className="relative w-full bg-slate-950 py-10 text-center">
-        <p className="text-sm text-white/65">{t("skipped")}</p>
-      </section>
-    );
-  }
 
   return (
     <section ref={wrapperRef} className="relative w-full">
       <div ref={pinRef} className="relative h-screen w-full overflow-hidden bg-slate-950">
         <button
           type="button"
-          onClick={skipAnimation}
+          onClick={finishJourney}
           className="absolute end-4 top-4 z-40 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/55 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-black/75 sm:text-sm"
-          aria-label={t("skip")}
+          aria-label={t("finish")}
         >
-          <X className="h-3.5 w-3.5" />
-          {t("skip")}
+          <FastForward className="h-3.5 w-3.5" />
+          {t("finish")}
         </button>
         <div className="absolute inset-0">
           {sorted.map((stop, i) =>
