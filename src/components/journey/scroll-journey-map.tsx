@@ -65,7 +65,7 @@ function FinishCelebration({ show, message }: { show: boolean; message: string }
 
   return (
     <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden" aria-hidden>
-      {Array.from({ length: 40 }).map((_, i) => (
+      {Array.from({ length: 24 }).map((_, i) => (
         <span
           key={i}
           className="journey-confetti absolute block h-2 w-2 rounded-sm"
@@ -251,19 +251,21 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
           </span>
         </button>
         <div className="absolute inset-0">
-          {sorted.map((stop, i) =>
-            stop.image_url ? (
-              <div
-                key={stop.id}
-                className="absolute inset-0 transition-opacity duration-[900ms] ease-in-out"
-                style={{ opacity: activeIdx === i ? 1 : 0 }}
-                aria-hidden={activeIdx !== i}
-              >
-                <Image src={stop.image_url} alt="" fill className="object-cover" sizes="100vw" priority={i <= 1} />
-              </div>
-            ) : null,
+          {activeIdx >= 0 && sorted[activeIdx]?.image_url ? (
+            <div className="absolute inset-0">
+              <Image
+                key={sorted[activeIdx].id}
+                src={sorted[activeIdx].image_url!}
+                alt=""
+                fill
+                className="object-cover"
+                sizes="100vw"
+                priority={activeIdx <= 1}
+              />
+            </div>
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-slate-950 to-black" />
           )}
-          {activeIdx < 0 && <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-slate-950 to-black" />}
           <div className="absolute inset-0 bg-black/55" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/40" />
         </div>

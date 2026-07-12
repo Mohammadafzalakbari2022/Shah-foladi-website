@@ -33,11 +33,10 @@ export function ScrollReveal({
       ([entry]) => {
         if (entry.isIntersecting) {
           el.classList.add("scroll-reveal-visible");
-        } else if (entry.boundingClientRect.top > 0) {
-          el.classList.remove("scroll-reveal-visible");
+          observer.disconnect();
         }
       },
-      { threshold: 0.14, rootMargin: "0px 0px -4% 0px" },
+      { threshold: 0.12, rootMargin: "0px 0px -5% 0px" },
     );
 
     observer.observe(el);

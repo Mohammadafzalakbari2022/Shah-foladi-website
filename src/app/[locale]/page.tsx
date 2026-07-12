@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/i18n/config";
 import type { LucideIcon } from "lucide-react";
 import { Compass, MapPinned, ShieldCheck } from "lucide-react";
-import { ScrollJourneyMap } from "@/components/journey/scroll-journey-map";
+import { JourneyMapLoader } from "@/components/journey/journey-map-loader";
 import { ScrollReveal } from "@/components/scroll-reveal";
 
 const HERO_FALLBACK_IMAGES = [
@@ -89,7 +89,7 @@ export default async function HomePage({
         </div>
       </HeroCarousel>
 
-      {journeyStops.length >= 2 && <ScrollJourneyMap stops={journeyStops} />}
+      {journeyStops.length >= 2 && <JourneyMapLoader stops={journeyStops} />}
 
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
         <ScrollReveal>
