@@ -10,6 +10,9 @@ import { LocaleDirection } from "@/components/locale-direction";
 import { ServiceWorkerUpdater } from "@/components/service-worker-updater";
 import { isRtl, locales, type Locale } from "@/i18n/config";
 import { getSiteSettings, siteSettingsCssVars } from "@/lib/site-settings";
+import { placeholderPackages } from "@/lib/content";
+import { createClient } from "@/lib/supabase/server";
+import type { PackagePreview } from "@/components/package-dropdown";
 import { Analytics } from "@vercel/analytics/react";
 
 export function generateStaticParams() {
@@ -53,6 +56,18 @@ export default async function LocaleLayout({
   const settings = await getSiteSettings();
   const cssVars = siteSettingsCssVars(settings);
 
+  let packages: PackagePreview[] = placeholderPackages as PackagePreview[];
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("packages")
+      .select("slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, price_from, duration_days, image_url")
+      .eq("is_published", true);
+    if (data?.length) packages = data;
+  } catch {
+    // fallback to placeholders
+  }
+
   const rtl = isRtl(locale as Locale);
 
   return (
@@ -66,7 +81,7 @@ export default async function LocaleLayout({
         <LocaleDirection />
         <ServiceWorkerUpdater />
         <ThemeProvider>
-          <SiteHeader logoUrl={settings.logo_url} settings={settings} />
+          <SiteHeader logoUrl={settings.logo_url} settings={settings} packages={packages} />
           <main className="flex-1 pb-20">{children}</main>
           <SiteFooterClient settings={settings} />
           <WhatsAppFloat whatsapp={settings.whatsapp ?? "+93700000000"} />

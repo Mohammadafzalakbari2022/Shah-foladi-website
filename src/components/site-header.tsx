@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { Menu } from "lucide-react";
 import { SocialLinks } from "./social-links";
+import { PackageDropdown, type PackagePreview } from "./package-dropdown";
 import type { SiteSettings } from "@/lib/site-settings";
 
 const DEFAULT_LOGO = "/brand/logo-source.png";
@@ -25,7 +26,15 @@ const navItems = [
   "contact",
 ] as const;
 
-export function SiteHeader({ logoUrl, settings }: { logoUrl?: string | null; settings?: SiteSettings }) {
+export function SiteHeader({
+  logoUrl,
+  settings,
+  packages = [],
+}: {
+  logoUrl?: string | null;
+  settings?: SiteSettings;
+  packages?: PackagePreview[];
+}) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const pathname = usePathname();
@@ -76,18 +85,22 @@ export function SiteHeader({ logoUrl, settings }: { logoUrl?: string | null; set
         </Link>
 
         <nav className="hidden items-center gap-5 lg:flex">
-          {navItems.map((item) => (
-            <Link
-              key={item}
-              href={`/${item}`}
-              className={cn(
-                "text-sm transition hover:text-primary",
-                pathname.startsWith(`/${item}`) && "font-medium text-primary",
-              )}
-            >
-              {t(`nav.${item}`)}
-            </Link>
-          ))}
+          {navItems.map((item) =>
+            item === "packages" ? (
+              <PackageDropdown key={item} packages={packages} />
+            ) : (
+              <Link
+                key={item}
+                href={`/${item}`}
+                className={cn(
+                  "text-sm transition hover:text-primary",
+                  pathname.startsWith(`/${item}`) && "font-medium text-primary",
+                )}
+              >
+                {t(`nav.${item}`)}
+              </Link>
+            ),
+          )}
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">

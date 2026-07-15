@@ -32,7 +32,11 @@ self.addEventListener("fetch", (event) => {
 
   // Always fetch fresh HTML so deployments show up immediately
   if (isDocument) {
-    event.respondWith(fetch(request));
+    event.respondWith(
+      fetch(request).catch(() =>
+        new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } }),
+      ),
+    );
     return;
   }
 
@@ -57,13 +61,15 @@ self.addEventListener("fetch", (event) => {
     caches.match(request).then(
       (cached) =>
         cached ||
-        fetch(request).then((response) => {
-          if (response.ok && /\.(png|jpe?g|webp|ico|svg|woff2?)$/i.test(url.pathname)) {
-            const clone = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        }),
+        fetch(request)
+          .then((response) => {
+            if (response.ok && /\.(png|jpe?g|webp|ico|svg|woff2?)$/i.test(url.pathname)) {
+              const clone = response.clone();
+              caches.open(CACHE).then((cache) => cache.put(request, clone));
+            }
+            return response;
+          })
+          .catch(() => new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } })),
     ),
   );
 });
