@@ -1,4 +1,4 @@
-const CACHE = "shah-foladi-static-v2";
+const CACHE = "shah-foladi-static-v3";
 
 const PRECACHE = ["/manifest.webmanifest"];
 
