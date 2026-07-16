@@ -21,11 +21,12 @@ export default async function AdminSettingsPage() {
         <Input label={t("addressEn")} name="address_en" defaultValue={s.address_en ?? ""} />
 
         <h2 className="pt-4 font-medium">{t("branding")}</h2>
-        <Input label={t("logoUrl")} name="logo_url" defaultValue={s.logo_url ?? ""} />
         <label className="grid gap-1 text-sm">
-          <span>{t("uploadLogo")}</span>
-          <input name="logo_file" type="file" accept="image/*" className="text-sm" />
+          <span className="font-medium">{t("uploadLogo")}</span>
+          <span className="text-xs text-muted-foreground">Upload an image file (PNG, JPG, SVG). This will be used as your brand logo across the site.</span>
+          <input name="logo_file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="rounded-lg border border-border bg-background px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1 file:text-sm file:text-primary-foreground" />
         </label>
+        <Input label={`${t("logoUrl")} (optional - overrides uploaded file)`} name="logo_url" defaultValue={s.logo_url ?? ""} />
         <Input label={t("primaryColor")} name="primary_color" type="color" defaultValue={s.primary_color ?? "#0f766e"} />
         <Input label={t("secondaryColor")} name="secondary_color" type="color" defaultValue={s.secondary_color ?? "#134e4a"} />
         <Input label={t("accentColor")} name="accent_color" type="color" defaultValue={s.accent_color ?? "#2dd4bf"} />

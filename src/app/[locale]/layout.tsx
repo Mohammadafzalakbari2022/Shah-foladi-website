@@ -25,15 +25,6 @@ export const metadata: Metadata = {
   },
   description:
     "Shah Foladi is a professional travel agency and tour guide service offering curated packages, destinations, and booking support across Afghanistan.",
-  manifest: "/manifest.webmanifest",
-  icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/icons/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-    ],
-    apple: "/icons/apple-touch-icon.png",
-  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
