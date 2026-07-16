@@ -8,8 +8,6 @@ import type { Locale } from "@/i18n/config";
 import { localizedField } from "@/lib/content";
 import { lookupProvince, provinceSlug } from "@/lib/journey/province-geo";
 import { AFGHANISTAN_OUTLINE_PATH, MAP_GEO_BOUNDS, MAP_WIDTH } from "@/lib/journey/afghanistan-outline";
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const THREE = require("three") as typeof import("three");
 
 type Stop = {
   id: string;
@@ -107,11 +105,6 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
 
   const [isGlobeReady, setIsGlobeReady] = useState(false);
 
-  // Three.js objects for planes (created once)
-  const coneGeoRef = useRef<any>(null);
-  const coneMatRef = useRef<any>(null);
-  const kabulVecRef = useRef<any>(null);
-
   // dynamic import
   useEffect(() => {
     import("react-globe.gl").then((m) => setGlobeComp(() => (m.default ?? m) as React.ComponentType<Record<string, unknown>>));
@@ -123,14 +116,6 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
     const g = globeRef.current as any;
     if (g) {
       g.pointOfView({ lat: 15, lng: 30, altitude: 2.2 }, 0);
-    }
-    // init three.js objects for planes
-    if (THREE && !coneGeoRef.current) {
-      const geo = new THREE.ConeGeometry(0.12, 0.4, 6);
-      geo.rotateX(Math.PI / 2);
-      coneGeoRef.current = geo;
-      coneMatRef.current = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
-      kabulVecRef.current = new THREE.Vector3();
     }
   }, []);
 
@@ -194,9 +179,9 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
 
   if (!GlobeComp) return null;
 
-  const visiblePlanes = FLIGHT_CITIES.map((c, i) => ({
+  const planeData = FLIGHT_CITIES.map((c, i) => ({
     lat: planeLats[i], lng: planeLngs[i], visible: planeVis[i], idx: i,
-  })).filter((p) => p.visible);
+  }));
 
   return (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -226,19 +211,16 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
       arcStroke={0.2}
       arcCurveResolution={64}
       arcsTransitionDuration={300}
-      customLayerData={visiblePlanes}
-      customThreeObject={() => {
-        if (!coneGeoRef.current || !coneMatRef.current) return new THREE.Object3D();
-        return new THREE.Mesh(coneGeoRef.current, coneMatRef.current);
-      }}
-      customThreeObjectUpdate={(obj: any) => {
-        const g = globeRef.current;
-        if (!g || !kabulVecRef.current) return;
-        try {
-          const c = g.getCoords(KABUL.lat, KABUL.lng, 0.01);
-          kabulVecRef.current.set(c.x, c.y, c.z);
-          obj.lookAt(kabulVecRef.current);
-        } catch { /* globe not ready */ }
+      htmlElementsData={planeData.filter((p) => p.visible)}
+      htmlLat="lat"
+      htmlLng="lng"
+      htmlElement={() => {
+        const el = document.createElement("div");
+        el.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#fbbf24" stroke="#fff" stroke-width="0.5"/>
+        </svg>`;
+        el.style.cssText = "filter: drop-shadow(0 0 8px rgba(251,191,36,0.9)); pointer-events: none;";
+        return el;
       }}
       pointsData={arcs.map((a) => ({ lat: a.endLat, lng: a.endLng }))}
       pointLat="lat"
