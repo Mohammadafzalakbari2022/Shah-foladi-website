@@ -54,14 +54,11 @@ const MAP_TRAVEL_DURATION_MS = 10000;
 /* ── svg path → three.js shape helper ──────────────────────── */
 
 function parseSvgPath(d: string): { x: number; y: number }[] {
+  const nums = d.replace(/[MLZmlz]/gi, " ").split(/\s+/).filter(Boolean).map(Number);
   const pts: { x: number; y: number }[] = [];
-  for (const token of d.split(/[MLZ\s]+/i)) {
-    if (!token) continue;
-    const pair = token.split(",");
-    if (pair.length === 2) {
-      const x = parseFloat(pair[0]);
-      const y = parseFloat(pair[1]);
-      if (!isNaN(x) && !isNaN(y)) pts.push({ x, y });
+  for (let i = 0; i + 1 < nums.length; i += 2) {
+    if (!isNaN(nums[i]) && !isNaN(nums[i + 1])) {
+      pts.push({ x: nums[i], y: nums[i + 1] });
     }
   }
   return pts;
