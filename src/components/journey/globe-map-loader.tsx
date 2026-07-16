@@ -6,7 +6,7 @@ const GlobeJourneyMap = dynamic(
   () => import("@/components/journey/globe-journey-map").then((m) => m.GlobeJourneyMap),
   {
     ssr: false,
-    loading: () => <div className="h-[85vh] w-full max-h-[700px] bg-slate-950" aria-hidden />,
+    loading: () => <div className="h-screen w-full bg-slate-950" aria-hidden />,
   },
 );
 

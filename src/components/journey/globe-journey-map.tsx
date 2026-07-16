@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useCallback, forwardRef } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/config";
 import { localizedField } from "@/lib/content";
-import { lookupProvince, provinceSlug } from "@/lib/journey/province-geo";
+import { lookupProvince, provinceSlug, AFGHAN_PROVINCES } from "@/lib/journey/province-geo";
+import { AFGHANISTAN_OUTLINE_PATH, MAP_GEO_BOUNDS, MAP_WIDTH } from "@/lib/journey/afghanistan-outline";
 
 type Stop = {
   id: string;
@@ -23,97 +24,459 @@ type Stop = {
   sort_order: number;
 };
 
-const EARTH_TEXTURE = "//unpkg.com/three-globe/example/img/earth-blue-marble.jpg";
-const BUMP_TEXTURE = "//unpkg.com/three-globe/example/img/earth-topology.png";
-const BG_TEXTURE = "//unpkg.com/three-globe/example/img/night-sky.png";
-const AFGHANISTAN_CENTER = { lat: 34.5, lng: 67.5 };
+/* ── constants ─────────────────────────────────────────────── */
 
-const ARC_TRAVEL_MS = 3000;
-const PAUSE_AT_STOP_MS = 1200;
-const CAMERA_MS = 1200;
+const EARTH_TEX = "//unpkg.com/three-globe/example/img/earth-blue-marble.jpg";
+const BUMP_TEX = "//unpkg.com/three-globe/example/img/earth-topology.png";
+const BG_TEX = "//unpkg.com/three-globe/example/img/night-sky.png";
 
-const GlobeInner = forwardRef<
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  any,
-  {
-    pointsData: Array<{ lat: number; lng: number; name: string; idx: number; size: number }>;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    arcsData: any[];
-    onReady: () => void;
+const FLIGHT_CITIES = [
+  { name: "London", lat: 51.5074, lng: -0.1278 },
+  { name: "Paris", lat: 48.8566, lng: 2.3522 },
+  { name: "Berlin", lat: 52.52, lng: 13.405 },
+  { name: "Istanbul", lat: 41.0082, lng: 28.9784 },
+  { name: "Rome", lat: 41.9028, lng: 12.4964 },
+  { name: "Amsterdam", lat: 52.3676, lng: 4.9041 },
+  { name: "Madrid", lat: 40.4168, lng: -3.7038 },
+  { name: "Warsaw", lat: 52.2297, lng: 21.0122 },
+];
+
+const KABUL = { lat: 34.5553, lng: 69.2075 };
+
+const GLOBE_FLIGHT_DURATION_MS = 10000;
+const ZOOM_DURATION_MS = 2500;
+const MAP_TRAVEL_DURATION_MS = 12000;
+
+/* ── svg path → three.js shape helper ──────────────────────── */
+
+function parseSvgPath(d: string): { x: number; y: number }[] {
+  const pts: { x: number; y: number }[] = [];
+  for (const token of d.split(/[MLZ\s]+/i)) {
+    if (!token) continue;
+    const pair = token.split(",");
+    if (pair.length === 2) {
+      const x = parseFloat(pair[0]);
+      const y = parseFloat(pair[1]);
+      if (!isNaN(x) && !isNaN(y)) pts.push({ x, y });
+    }
   }
->(function GlobeInner({ pointsData, arcsData, onReady }, ref) {
-  const [GlobeComp, setGlobeComp] = useState<React.ComponentType<Record<string, unknown>> | null>(null);
+  return pts;
+}
 
+/* ── lat/lng → 3-D map coords (centred at origin) ──────────── */
+
+function latLngTo3D(lat: number, lng: number, scale = 0.06) {
+  const { lngMin, lngMax, latMin, latMax } = MAP_GEO_BOUNDS;
+  const nx = ((lng - lngMin) / (lngMax - lngMin)) * MAP_WIDTH;
+  const ny = ((latMax - lat) / (latMax - latMin)) * 100;
+  return { x: (nx - MAP_WIDTH / 2) * scale, z: (ny - 50) * scale };
+}
+
+/* ── easing ─────────────────────────────────────────────────── */
+
+function easeInOut(t: number) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PHASE 1 — 3-D Globe with flight arcs + planes
+   ══════════════════════════════════════════════════════════════ */
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const globeRef = useRef<any>(null);
+  const [GlobeComp, setGlobeComp] = useState<React.ComponentType<Record<string, unknown>> | null>(null);
+  const [planeLats, setPlaneLats] = useState<number[]>(FLIGHT_CITIES.map((c) => c.lat));
+  const [planeLngs, setPlaneLngs] = useState<number[]>(FLIGHT_CITIES.map((c) => c.lng));
+  const [planeVis, setPlaneVis] = useState<boolean[]>(FLIGHT_CITIES.map(() => false));
+  const [arcs, setArcs] = useState<Array<{
+    startLat: number; startLng: number; endLat: number; endLng: number;
+    color: string[]; dashLen: number; dashGap: number;
+  }>>([]);
+  const rafRef = useRef(0);
+  const startRef = useRef(0);
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const globeReadyRef = useRef(false);
+
+  // dynamic import
   useEffect(() => {
-    import("react-globe.gl").then((mod) => {
-      setGlobeComp(() => (mod.default ?? mod) as React.ComponentType<Record<string, unknown>>);
-    });
+    import("react-globe.gl").then((m) => setGlobeComp(() => (m.default ?? m) as React.ComponentType<Record<string, unknown>>));
   }, []);
+
+  const onGlobeReady = useCallback(() => {
+    globeReadyRef.current = true;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const g = globeRef.current as any;
+    if (g) {
+      g.pointOfView({ lat: 20, lng: 40, altitude: 1.8 }, 0);
+    }
+  }, []);
+
+  // start flights once globe is ready
+  useEffect(() => {
+    if (!globeReadyRef.current) return;
+    startRef.current = performance.now();
+
+    // stagger arc appearances
+    FLIGHT_CITIES.forEach((_, i) => {
+      setTimeout(() => {
+        setArcs((prev) => [
+          ...prev,
+          {
+            startLat: FLIGHT_CITIES[i].lat, startLng: FLIGHT_CITIES[i].lng,
+            endLat: KABUL.lat, endLng: KABUL.lng,
+            color: ["#2dd4bf", "#fbbf24"],
+            dashLen: 0.4, dashGap: 0.15,
+          },
+        ]);
+        setPlaneVis((prev) => { const n = [...prev]; n[i] = true; return n; });
+      }, i * 400);
+    });
+
+    function tick() {
+      const elapsed = performance.now() - startRef.current;
+      const t = Math.min(elapsed / GLOBE_FLIGHT_DURATION_MS, 1);
+
+      const newLats: number[] = [];
+      const newLngs: number[] = [];
+      FLIGHT_CITIES.forEach((city, i) => {
+        const delay = i * 0.06;
+        const ct = Math.max(0, Math.min(1, (t - delay) / (1 - delay)));
+        const e = easeInOut(ct);
+        newLats.push(city.lat + (KABUL.lat - city.lat) * e);
+        newLngs.push(city.lng + (KABUL.lng - city.lng) * e);
+      });
+      setPlaneLats(newLats);
+      setPlaneLngs(newLngs);
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const g = globeRef.current as any;
+      if (g) {
+        const camLat = 20 + (KABUL.lat - 20) * easeInOut(Math.min(t * 1.2, 1));
+        const camLng = 40 + (KABUL.lng - 40) * easeInOut(Math.min(t * 1.2, 1));
+        const alt = 1.8 - 0.8 * easeInOut(Math.min(t * 1.5, 1));
+        g.pointOfView({ lat: camLat, lng: camLng, altitude: alt }, 0);
+      }
+
+      if (t < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        // all planes arrived — wait a beat then complete
+        setTimeout(() => onPhaseComplete(), 600);
+      }
+    }
+    rafRef.current = requestAnimationFrame(tick);
+
+    return () => cancelAnimationFrame(rafRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [globeReadyRef.current]);
 
   if (!GlobeComp) return null;
 
+  const planeData = FLIGHT_CITIES.map((c, i) => ({
+    lat: planeLats[i], lng: planeLngs[i], visible: planeVis[i], idx: i,
+  }));
+
   return (
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     <GlobeComp
-      ref={ref}
-      globeImageUrl={EARTH_TEXTURE}
-      bumpImageUrl={BUMP_TEXTURE}
-      backgroundImageUrl={BG_TEXTURE}
+      ref={globeRef}
+      globeImageUrl={EARTH_TEX}
+      bumpImageUrl={BUMP_TEX}
+      backgroundImageUrl={BG_TEX}
       showAtmosphere={true}
       atmosphereColor="#2dd4bf"
-      atmosphereAltitude={0.2}
+      atmosphereAltitude={0.25}
       backgroundColor="rgba(0,0,0,0)"
       animateIn={true}
       waitForGlobeReady={true}
-      onGlobeReady={onReady}
+      onGlobeReady={onGlobeReady}
       enablePointerInteraction={false}
-      pointsData={pointsData}
-      pointLat="lat"
-      pointLng="lng"
-      pointColor={() => "#fbbf24"}
-      pointAltitude={0.03}
-      pointRadius={0.35}
-      pointLabel="name"
-      pointsTransitionDuration={0}
-      arcsData={arcsData}
+      arcsData={arcs}
       arcStartLat="startLat"
       arcStartLng="startLng"
       arcEndLat="endLat"
       arcEndLng="endLng"
       arcColor="color"
-      arcDashLength={0.4}
-      arcDashGap={0.15}
-      arcDashAnimateTime={ARC_TRAVEL_MS}
-      arcAltitudeAutoScale={0.4}
-      arcStroke={0.25}
+      arcDashLength="dashLen"
+      arcDashGap="dashGap"
+      arcDashAnimateTime={3000}
+      arcAltitudeAutoScale={0.35}
+      arcStroke={0.2}
       arcCurveResolution={64}
-      arcsTransitionDuration={500}
+      arcsTransitionDuration={400}
+      htmlElementsData={planeData.filter((p) => p.visible)}
+      htmlLat="lat"
+      htmlLng="lng"
+      htmlElement={(d: { idx: number }) => {
+        const el = document.createElement("div");
+        el.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#fbbf24" stroke="#fff" stroke-width="0.5"/>
+        </svg>`;
+        el.style.cssText = "filter: drop-shadow(0 0 6px rgba(251,191,36,0.8)); transition: opacity 0.3s;";
+        return el;
+      }}
+      pointsData={arcs.map((a) => ({ lat: a.endLat, lng: a.endLng }))}
+      pointLat="lat"
+      pointLng="lng"
+      pointColor={() => "#2dd4bf"}
+      pointAltitude={0.01}
+      pointRadius={0.25}
+      pointsTransitionDuration={0}
     />
   );
-});
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PHASE 2 — 3-D Afghanistan Map + Van
+   ══════════════════════════════════════════════════════════════ */
+
+function AfghanistanMap3D({
+  geoStops,
+  activeIdx,
+  onActiveChange,
+  onDone,
+}: {
+  geoStops: Array<Stop & { lat: number; lng: number }>;
+  activeIdx: number;
+  onActiveChange: (i: number) => void;
+  onDone: () => void;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const sceneRef = useRef<any>(null);
+  const rafRef = useRef(0);
+  const startRef = useRef(0);
+
+  useEffect(() => {
+    if (!containerRef.current || geoStops.length < 2) return;
+    const container = containerRef.current;
+
+    let disposed = false;
+
+    import("three").then((THREE) => {
+      if (disposed) return;
+
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x0c1220);
+
+      const camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 100);
+      camera.position.set(0, 6, 5);
+      camera.lookAt(0, 0, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      container.appendChild(renderer.domElement);
+
+      // lights
+      scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+      const dir = new THREE.DirectionalLight(0xffffff, 0.8);
+      dir.position.set(5, 8, 3);
+      scene.add(dir);
+
+      // ── Afghanistan terrain ──
+      const outlinePts = parseSvgPath(AFGHANISTAN_OUTLINE_PATH);
+      const shape = new THREE.Shape();
+      const sc = 0.06;
+      shape.moveTo((outlinePts[0].x - MAP_WIDTH / 2) * sc, (outlinePts[0].y - 50) * sc);
+      for (let i = 1; i < outlinePts.length; i++) {
+        shape.lineTo((outlinePts[i].x - MAP_WIDTH / 2) * sc, (outlinePts[i].y - 50) * sc);
+      }
+      shape.closePath();
+
+      const terrainGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.15, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
+      const terrainMat = new THREE.MeshStandardMaterial({ color: 0x1a5c3a, roughness: 0.85, metalness: 0.05 });
+      const terrain = new THREE.Mesh(terrainGeo, terrainMat);
+      terrain.rotation.x = -Math.PI / 2;
+      terrain.position.y = -0.08;
+      scene.add(terrain);
+
+      // border outline
+      const borderPts = outlinePts.map((p) => new THREE.Vector3((p.x - MAP_WIDTH / 2) * sc, 0.08, (p.y - 50) * sc));
+      borderPts.push(borderPts[0].clone());
+      const borderGeo = new THREE.BufferGeometry().setFromPoints(borderPts);
+      const borderLine = new THREE.Line(borderGeo, new THREE.LineBasicMaterial({ color: 0x5eead4, linewidth: 1 }));
+      scene.add(borderLine);
+
+      // ── route ──
+      const routePoints = geoStops.map((s) => latLngTo3D(s.lat, s.lng, sc));
+      if (routePoints.length >= 2) {
+        const curve = new THREE.CatmullRomCurve3(
+          routePoints.map((p) => new THREE.Vector3(p.x, 0.16, p.z)),
+          false, "centripetal", 0.5,
+        );
+        const tubeGeo = new THREE.TubeGeometry(curve, 128, 0.03, 8, false);
+        const tubeMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x2dd4bf, emissiveIntensity: 0.3, roughness: 0.4 });
+        scene.add(new THREE.Mesh(tubeGeo, tubeMat));
+      }
+
+      // ── province markers ──
+      const markers: ReturnType<typeof createMarker>[] = [];
+      function createMarker(pos: { x: number; z: number }, color: number) {
+        const geo = new THREE.ConeGeometry(0.08, 0.25, 12);
+        const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.5, roughness: 0.3 });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(pos.x, 0.25, pos.z);
+        scene.add(mesh);
+
+        // glow ring
+        const ringGeo = new THREE.RingGeometry(0.1, 0.16, 32);
+        const ringMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.4, side: THREE.DoubleSide });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.set(pos.x, 0.09, pos.z);
+        scene.add(ring);
+
+        return { mesh, ring };
+      }
+
+      routePoints.forEach((p, i) => {
+        markers.push(createMarker(p, i === 0 ? 0x22c55e : i === routePoints.length - 1 ? 0xef4444 : 0xfbbf24));
+      });
+
+      // ── van ──
+      const vanGroup = new THREE.Group();
+      const bodyGeo = new THREE.BoxGeometry(0.18, 0.1, 0.1);
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.3, metalness: 0.4 });
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.position.y = 0.12;
+      vanGroup.add(body);
+
+      const cabinGeo = new THREE.BoxGeometry(0.1, 0.07, 0.09);
+      const cabinMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.2, metalness: 0.3 });
+      const cabin = new THREE.Mesh(cabinGeo, cabinMat);
+      cabin.position.set(-0.02, 0.2, 0);
+      vanGroup.add(cabin);
+
+      // wheels
+      const wheelGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.02, 12);
+      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x333333 });
+      [[-0.05, 0, 0.06], [-0.05, 0, -0.06], [0.05, 0, 0.06], [0.05, 0, -0.06]].forEach(([x, y, z]) => {
+        const w = new THREE.Mesh(wheelGeo, wheelMat);
+        w.rotation.x = Math.PI / 2;
+        w.position.set(x, y + 0.04, z);
+        vanGroup.add(w);
+      });
+
+      // headlight
+      const lightGeo = new THREE.SphereGeometry(0.015, 8, 8);
+      const lightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      const hl = new THREE.Mesh(lightGeo, lightMat);
+      hl.position.set(0.1, 0.12, 0);
+      vanGroup.add(hl);
+
+      vanGroup.position.set(routePoints[0].x, 0.16, routePoints[0].z);
+      scene.add(vanGroup);
+
+      sceneRef.current = { THREE, scene, camera, renderer, vanGroup, routePoints, markers };
+      startRef.current = performance.now();
+
+      // ── animation loop ──
+      function animate() {
+        const ctx = sceneRef.current;
+        if (!ctx) return;
+        const elapsed = performance.now() - startRef.current;
+        const t = Math.min(elapsed / MAP_TRAVEL_DURATION_MS, 1);
+
+        // move van along route
+        const totalSegments = ctx.routePoints.length - 1;
+        const rawIdx = t * totalSegments;
+        const segIdx = Math.min(Math.floor(rawIdx), totalSegments - 1);
+        const segT = rawIdx - segIdx;
+
+        const from = ctx.routePoints[segIdx];
+        const to = ctx.routePoints[Math.min(segIdx + 1, ctx.routePoints.length - 1)];
+        const vx = from.x + (to.x - from.x) * segT;
+        const vz = from.z + (to.z - from.z) * segT;
+        ctx.vanGroup.position.set(vx, 0.16, vz);
+
+        // face direction
+        const angle = Math.atan2(to.z - from.z, to.x - from.x);
+        ctx.vanGroup.rotation.y = -angle + Math.PI / 2;
+
+        // bounce
+        ctx.vanGroup.position.y = 0.16 + Math.sin(performance.now() * 0.008) * 0.008;
+
+        // camera follow
+        ctx.camera.position.set(vx * 0.7, 5 + Math.sin(t * Math.PI) * 0.5, vz * 0.7 + 4.5);
+        ctx.camera.lookAt(vx, 0, vz);
+
+        // pulse active marker
+        ctx.markers.forEach((m: { ring: { material: { opacity: number } }; mesh: { scale: { setScalar: (s: number) => void } } }, i: number) => {
+          const isActive = i === segIdx;
+          m.ring.material.opacity = isActive ? 0.8 : 0.3;
+          m.mesh.scale.setScalar(isActive ? 1.3 + Math.sin(performance.now() * 0.005) * 0.15 : 1);
+        });
+
+        // notify active stop
+        onActiveChange(segIdx);
+
+        ctx.renderer.render(ctx.scene, ctx.camera);
+        rafRef.current = requestAnimationFrame(animate);
+      }
+      rafRef.current = requestAnimationFrame(animate);
+
+      // resize handler
+      function onResize() {
+        const c = sceneRef.current;
+        if (!c || !container.clientWidth) return;
+        const w2 = container.clientWidth;
+        const h2 = container.clientHeight;
+        c.camera.aspect = w2 / h2;
+        c.camera.updateProjectionMatrix();
+        c.renderer.setSize(w2, h2);
+      }
+      window.addEventListener("resize", onResize);
+
+      // cleanup
+      return () => {
+        window.removeEventListener("resize", onResize);
+      };
+    });
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(rafRef.current);
+      const ctx = sceneRef.current;
+      if (ctx) {
+        ctx.renderer.dispose();
+        ctx.renderer.domElement.remove();
+        sceneRef.current = null;
+      }
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [geoStops.length]);
+
+  // trigger done when animation completes
+  useEffect(() => {
+    if (activeIdx >= geoStops.length - 1) {
+      const t = setTimeout(onDone, 1200);
+      return () => clearTimeout(t);
+    }
+  }, [activeIdx, geoStops.length, onDone]);
+
+  return <div ref={containerRef} className="h-full w-full" />;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MAIN ORCHESTRATOR
+   ══════════════════════════════════════════════════════════════ */
 
 export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
   const t = useTranslations("journey");
   const locale = useLocale() as Locale;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const globeRef = useRef<any>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
+  const [phase, setPhase] = useState<"idle" | "globe" | "zoom" | "map" | "done">("idle");
   const [activeIdx, setActiveIdx] = useState(-1);
-  const [visibleArcs, setVisibleArcs] = useState<Array<{
-    startLat: number;
-    startLng: number;
-    endLat: number;
-    endLng: number;
-    color: string[];
-    label: string;
-  }>>([]);
   const [showCelebration, setShowCelebration] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
-  const [isReady, setIsReady] = useState(false);
-
-  const stopTitle = (stop: Stop) => localizedField(stop, locale, "title");
-  const stopDescription = (stop: Stop) => localizedField(stop, locale, "description") || null;
 
   const sorted = useMemo(() => [...stops].sort((a, b) => a.sort_order - b.sort_order), [stops]);
   const stopsKey = sorted.map((s) => s.id).join(",");
@@ -121,106 +484,48 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
   const geoStops = useMemo(() => {
     return sorted.map((stop) => {
       const geo = lookupProvince(stop.province_name);
-      return {
-        ...stop,
-        lat: geo?.lat ?? AFGHANISTAN_CENTER.lat,
-        lng: geo?.lng ?? AFGHANISTAN_CENTER.lng,
-      };
+      return { ...stop, lat: geo?.lat ?? KABUL.lat, lng: geo?.lng ?? KABUL.lng };
     });
   }, [sorted]);
 
-  const pointsData = useMemo(() => {
-    return geoStops.map((stop, i) => ({
-      lat: stop.lat,
-      lng: stop.lng,
-      name: stop.province_name,
-      idx: i,
-      size: 0.08,
-    }));
-  }, [geoStops]);
-
   const active = activeIdx >= 0 ? sorted[activeIdx] : null;
+
+  const stopTitle = (stop: Stop) => localizedField(stop, locale, "title");
+  const stopDescription = (stop: Stop) => localizedField(stop, locale, "description") || null;
 
   const clearAllTimeouts = useCallback(() => {
     timeoutsRef.current.forEach(clearTimeout);
     timeoutsRef.current = [];
   }, []);
 
-  const startJourney = useCallback(() => {
-    clearAllTimeouts();
-    setVisibleArcs([]);
-    setActiveIdx(-1);
-    setShowCelebration(false);
+  const handleGlobeComplete = useCallback(() => {
+    // globe flights done → zoom in
+    setPhase("zoom");
+    const t1 = setTimeout(() => setPhase("map"), ZOOM_DURATION_MS);
+    timeoutsRef.current.push(t1);
+  }, []);
 
-    const globe = globeRef.current;
-    if (!globe || geoStops.length < 2) return;
+  const handleMapDone = useCallback(() => {
+    setShowCelebration(true);
+    setPhase("done");
+  }, []);
 
-    globe.pointOfView(
-      { lat: AFGHANISTAN_CENTER.lat, lng: AFGHANISTAN_CENTER.lng, altitude: 1.2 },
-      0,
-    );
+  const handleMapActive = useCallback((i: number) => {
+    setActiveIdx(i);
+  }, []);
 
-    let cumulativeDelay = 800;
-
-    for (let i = 0; i < geoStops.length; i++) {
-      const idx = i;
-      const t1 = setTimeout(() => {
-        setActiveIdx(idx);
-      }, cumulativeDelay);
-      timeoutsRef.current.push(t1);
-      cumulativeDelay += PAUSE_AT_STOP_MS;
-
-      if (i < geoStops.length - 1) {
-        const from = geoStops[i];
-        const to = geoStops[i + 1];
-
-        const t2 = setTimeout(() => {
-          setVisibleArcs((prev) => [
-            ...prev,
-            {
-              startLat: from.lat,
-              startLng: from.lng,
-              endLat: to.lat,
-              endLng: to.lng,
-              color: ["#2dd4bf", "#fbbf24"],
-              label: `${from.province_name} → ${to.province_name}`,
-            },
-          ]);
-
-          globe.pointOfView(
-            {
-              lat: (from.lat + to.lat) / 2,
-              lng: (from.lng + to.lng) / 2,
-              altitude: 0.9,
-            },
-            CAMERA_MS,
-          );
-        }, cumulativeDelay);
-        timeoutsRef.current.push(t2);
-        cumulativeDelay += ARC_TRAVEL_MS + PAUSE_AT_STOP_MS;
-      }
-    }
-
-    const finalT = setTimeout(() => {
-      setShowCelebration(true);
-      globe.pointOfView(
-        { lat: AFGHANISTAN_CENTER.lat, lng: AFGHANISTAN_CENTER.lng, altitude: 2.0 },
-        2000,
-      );
-    }, cumulativeDelay);
-    timeoutsRef.current.push(finalT);
-  }, [geoStops, clearAllTimeouts]);
-
+  // start on scroll
   useEffect(() => {
     if (!sectionRef.current || sorted.length < 2) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !hasStarted) {
-          setHasStarted(true);
-        } else if (!entry.isIntersecting) {
+        if (entry.isIntersecting && phase === "idle") {
+          setPhase("globe");
+        } else if (!entry.isIntersecting && phase !== "idle") {
+          // restart when scrolled back
           clearAllTimeouts();
-          setVisibleArcs([]);
+          setPhase("idle");
           setActiveIdx(-1);
           setShowCelebration(false);
         }
@@ -228,19 +533,9 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
       { threshold: 0.3 },
     );
     observer.observe(sectionRef.current);
-
-    return () => {
-      observer.disconnect();
-      clearAllTimeouts();
-    };
+    return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stopsKey, sorted.length]);
-
-  useEffect(() => {
-    if (isReady && hasStarted && !showCelebration) {
-      startJourney();
-    }
-  }, [isReady, hasStarted]);
 
   useEffect(() => {
     return () => clearAllTimeouts();
@@ -251,26 +546,19 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
   return (
     <section ref={sectionRef} className="relative w-full">
       <div className="relative w-full overflow-hidden bg-slate-950" style={{ height: "min(85vh, 700px)" }}>
+
+        {/* ── background image (fades in during map phase) ── */}
         <div className="absolute inset-0">
-          {active && active.image_url ? (
-            <div className="absolute inset-0 transition-opacity duration-700">
-              <Image
-                key={active.id}
-                src={active.image_url}
-                alt=""
-                fill
-                className="object-cover"
-                sizes="100vw"
-                priority={activeIdx <= 1}
-              />
+          {active && active.image_url && (phase === "map" || phase === "done") ? (
+            <div key={active.id} className="absolute inset-0 journey-ken-burns overflow-hidden transition-opacity duration-1000">
+              <Image src={active.image_url} alt="" fill className="object-cover" sizes="100vw" priority />
             </div>
-          ) : (
-            <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-slate-950 to-black" />
-          )}
-          <div className="absolute inset-0 bg-black/45" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" />
+          ) : null}
+          <div className="absolute inset-0 bg-black/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
         </div>
 
+        {/* ── celebration confetti ── */}
         {showCelebration && (
           <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden" aria-hidden>
             {Array.from({ length: 24 }).map((_, i) => (
@@ -294,7 +582,9 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
           </div>
         )}
 
+        {/* ── content overlay ── */}
         <div className="relative z-10 flex h-full w-full flex-col items-center justify-center px-3 py-3 sm:px-6 sm:py-4">
+          {/* header */}
           <div className="mb-2 flex w-full max-w-[min(100%,42rem)] shrink-0 flex-col items-start lg:max-w-4xl">
             <p className="w-full text-center text-[10px] uppercase tracking-[0.35em] text-teal-300/90 sm:text-xs">{t("mapLabel")}</p>
             <h2 className="mt-1 w-full text-center text-base font-semibold text-white drop-shadow-lg sm:text-2xl lg:text-3xl">
@@ -324,17 +614,37 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
             )}
           </div>
 
-          <div className="relative mx-auto w-full shrink-0" style={{ height: "min(50vh, 420px)", width: "100%", maxWidth: "56rem" }}>
-            <GlobeInner
-              ref={globeRef}
-              pointsData={pointsData}
-              arcsData={visibleArcs}
-              onReady={() => setIsReady(true)}
-            />
+          {/* ── 3D canvas area ── */}
+          <div
+            className="relative mx-auto w-full shrink-0 max-w-[min(100%,42rem)] lg:max-w-4xl"
+            style={{ height: "min(50vh, 420px)", width: "100%" }}
+          >
+            {/* globe phase */}
+            {(phase === "globe" || phase === "zoom") && (
+              <div
+                className="absolute inset-0 transition-opacity duration-1000"
+                style={{ opacity: phase === "zoom" ? 0 : 1 }}
+              >
+                <GlobeFlights onPhaseComplete={handleGlobeComplete} />
+              </div>
+            )}
+
+            {/* map phase */}
+            {(phase === "map" || phase === "done") && (
+              <div className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: 1 }}>
+                <AfghanistanMap3D
+                  geoStops={geoStops}
+                  activeIdx={activeIdx}
+                  onActiveChange={handleMapActive}
+                  onDone={handleMapDone}
+                />
+              </div>
+            )}
           </div>
 
+          {/* ── stop info ── */}
           <div className="mt-2 max-w-lg shrink-0 px-2 text-center sm:mt-3">
-            {active ? (
+            {active && (phase === "map" || phase === "done") ? (
               <div key={activeIdx} className="journey-stop-reveal transition-opacity duration-500">
                 <h3 className="text-base font-semibold text-white drop-shadow-md sm:text-xl">{stopTitle(active)}</h3>
                 {stopDescription(active) && (
@@ -347,6 +657,8 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
                   {t("explore", { province: active.province_name })}
                 </Link>
               </div>
+            ) : phase === "globe" ? (
+              <p className="text-xs text-white/60 sm:text-sm">{t("scrollHint")}</p>
             ) : null}
           </div>
 
