@@ -97,8 +97,7 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
   const rafRef = useRef(0);
   const startRef = useRef(0);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const globeReadyRef = useRef(false);
+  const [isGlobeReady, setIsGlobeReady] = useState(false);
 
   // dynamic import
   useEffect(() => {
@@ -106,7 +105,7 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
   }, []);
 
   const onGlobeReady = useCallback(() => {
-    globeReadyRef.current = true;
+    setIsGlobeReady(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const g = globeRef.current as any;
     if (g) {
@@ -116,7 +115,7 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
 
   // start flights once globe is ready
   useEffect(() => {
-    if (!globeReadyRef.current) return;
+    if (!isGlobeReady) return;
     startRef.current = performance.now();
 
     // stagger arc appearances
@@ -171,7 +170,7 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
 
     return () => cancelAnimationFrame(rafRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [globeReadyRef.current]);
+  }, [isGlobeReady]);
 
   if (!GlobeComp) return null;
 
