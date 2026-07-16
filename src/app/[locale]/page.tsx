@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/config";
 import type { LucideIcon } from "lucide-react";
 import { Compass, MapPinned, ShieldCheck } from "lucide-react";
 import { JourneyMapLoader } from "@/components/journey/journey-map-loader";
+import { GlobeMapLoader } from "@/components/journey/globe-map-loader";
 import { ScrollReveal } from "@/components/scroll-reveal";
 
 const HERO_FALLBACK_IMAGES = [
@@ -90,6 +91,13 @@ export default async function HomePage({
       </HeroCarousel>
 
       {journeyStops.length >= 2 && <JourneyMapLoader stops={journeyStops} />}
+
+      {journeyStops.length >= 2 && (
+        <div className="border-t border-amber-500/30 bg-amber-500/5 py-2 text-center text-xs text-amber-600">
+          3D Globe Preview ↓
+        </div>
+      )}
+      {journeyStops.length >= 2 && <GlobeMapLoader stops={journeyStops} />}
 
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
         <ScrollReveal>
