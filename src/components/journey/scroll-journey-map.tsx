@@ -105,7 +105,7 @@ function FinishCelebration({ show, message }: { show: boolean; message: string }
   );
 }
 
-const JOURNEY_DURATION = 10;
+const JOURNEY_DURATION = 18;
 
 export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
   const t = useTranslations("journey");
@@ -232,9 +232,8 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
       <div className="relative w-full overflow-hidden bg-slate-950" style={{ height: "min(85vh, 700px)" }}>
         <div className="absolute inset-0">
           {active && active.image_url ? (
-            <div className="absolute inset-0 transition-opacity duration-700">
+            <div key={active.id} className="absolute inset-0 journey-ken-burns overflow-hidden">
               <Image
-                key={active.id}
                 src={active.image_url}
                 alt=""
                 fill
@@ -246,8 +245,8 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
           ) : (
             <div className="absolute inset-0 bg-gradient-to-b from-slate-900 via-slate-950 to-black" />
           )}
-          <div className="absolute inset-0 bg-black/55" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/40" />
+          <div className="absolute inset-0 bg-black/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
         </div>
 
         <FinishCelebration show={showCelebration} message={t("complete")} />
