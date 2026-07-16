@@ -117,9 +117,13 @@
     "nowVisiting": "Now visiting",
     "tapDetails": "Tap for details →",
     "explore": "Explore {province}",
-    "scrollHint": "Scroll to begin your journey from Kabul…",
-    "meta": "{count} provinces · longer legs = more scroll · route order from admin",
-    "complete": "Journey complete — welcome to Afghanistan!"
+    "scrollHint": "Watch your journey across Afghanistan…",
+    "meta": "{count} provinces · route order from admin",
+    "complete": "Journey complete — welcome to Afghanistan!",
+    "play": "Play",
+    "pause": "Pause",
+    "speed": "Speed",
+    "skip": "Skip"
   },
   "province": {
     "label": "Province",
