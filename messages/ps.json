@@ -192,7 +192,8 @@
       "travelDate": "د سفر نیټه",
       "status": "حالت",
       "seen": "لیدل شوی",
-      "empty": "تر اوسه د رزرو غوښتنه نشته."
+      "empty": "تر اوسه د رزرو غوښتنه نشته.",
+      "updateStatus": "حالت تازه کړئ"
     },
     "contacts": {
       "title": "د اړیکې پیغامونه",
@@ -241,7 +242,16 @@
       "titleDari": "سرلیک (دری)",
       "titlePashto": "سرلیک (پښتو)",
       "summaryEn": "لنډیز (انګلیسي)",
+      "summaryDari": "لنډیز (دری)",
+      "summaryPashto": "لنډیز (پښتو)",
       "descriptionEn": "توضیحات (انګلیسي)",
+      "descriptionDari": "توضیحات (دری)",
+      "descriptionPashto": "توضیحات (پښتو)",
+      "province": "ولایت",
+      "packageDestinations": "د دې بستې موخې",
+      "days": "ورځې",
+      "addDestination": "موخه زیات کړئ",
+      "noPackageDestinations": "تر اوسه مورخه نشته.",
       "priceFrom": "قیمت له (ډالر)",
       "durationDays": "موده (ورځې)",
       "locationEn": "ځای (انګلیسي)",

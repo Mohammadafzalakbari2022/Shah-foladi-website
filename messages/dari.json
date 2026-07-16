@@ -192,7 +192,8 @@
       "travelDate": "تاریخ سفر",
       "status": "وضعیت",
       "seen": "دیده شده",
-      "empty": "هنوز درخواست رزروی وجود ندارد."
+      "empty": "هنوز درخواست رزروی وجود ندارد.",
+      "updateStatus": "بروزرسانی وضعیت"
     },
     "contacts": {
       "title": "پیام‌های تماس",
@@ -241,7 +242,16 @@
       "titleDari": "عنوان (دری)",
       "titlePashto": "عنوان (پشتو)",
       "summaryEn": "خلاصه (انگلیسی)",
+      "summaryDari": "خلاصه (دری)",
+      "summaryPashto": "خلاصه (پشتو)",
       "descriptionEn": "توضیحات (انگلیسی)",
+      "descriptionDari": "توضیحات (دری)",
+      "descriptionPashto": "توضیحات (پشتو)",
+      "province": "ولایت",
+      "packageDestinations": "مقاصد در این بسته",
+      "days": "روز",
+      "addDestination": "افزودن مقصد",
+      "noPackageDestinations": "هنوز مقصدی پیوند نشده است.",
       "priceFrom": "قیمت از (دلار)",
       "durationDays": "مدت (روز)",
       "locationEn": "مکان (انگلیسی)",

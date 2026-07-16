@@ -192,7 +192,8 @@
       "travelDate": "Travel date",
       "status": "Status",
       "seen": "Seen",
-      "empty": "No booking requests yet."
+      "empty": "No booking requests yet.",
+      "updateStatus": "Update status"
     },
     "contacts": {
       "title": "Contact messages",
@@ -241,7 +242,16 @@
       "titleDari": "Title (Dari)",
       "titlePashto": "Title (Pashto)",
       "summaryEn": "Summary (EN)",
+      "summaryDari": "Summary (Dari)",
+      "summaryPashto": "Summary (Pashto)",
       "descriptionEn": "Description (EN)",
+      "descriptionDari": "Description (Dari)",
+      "descriptionPashto": "Description (Pashto)",
+      "province": "Province",
+      "packageDestinations": "Destinations in this package",
+      "days": "Days",
+      "addDestination": "Add destination",
+      "noPackageDestinations": "No destinations linked yet.",
       "priceFrom": "Price from (USD)",
       "durationDays": "Duration (days)",
       "locationEn": "Location (EN)",
