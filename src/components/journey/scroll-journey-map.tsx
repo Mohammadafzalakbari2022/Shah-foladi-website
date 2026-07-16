@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useCallback, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import gsap from "gsap";
 import { MotionPathPlugin } from "gsap/MotionPathPlugin";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Pause, Play, SkipForward, Gauge } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { localizedField } from "@/lib/content";
 import {
@@ -53,6 +52,31 @@ function ModernBus({ busRef }: { busRef: RefObject<SVGGElement | null> }) {
   );
 }
 
+function ProvinceFlag({ x, y, isActive, isVisited }: { x: number; y: number; isActive: boolean; isVisited: boolean }) {
+  const flagY = y - 7;
+  const poleBottom = y - 1;
+  const color = isActive ? "#fbbf24" : isVisited ? "#2dd4bf" : "#64748b";
+  const opacity = isActive ? 1 : isVisited ? 0.85 : 0.45;
+
+  return (
+    <g opacity={opacity} className={isActive ? "journey-stop-reveal" : undefined}>
+      <line x1={x} y1={poleBottom} x2={x} y2={flagY} stroke="#cbd5e1" strokeWidth="0.3" />
+      <polygon
+        points={`${x},${flagY} ${x + 3.2},${flagY + 1.2} ${x},${flagY + 2.4}`}
+        fill={color}
+        stroke="#fff"
+        strokeWidth="0.15"
+      />
+      {isActive && (
+        <circle cx={x} cy={poleBottom} r="0.6" fill="#fbbf24" stroke="#fff" strokeWidth="0.2">
+          <animate attributeName="r" values="0.6;1;0.6" dur="1.5s" repeatCount="indefinite" />
+          <animate attributeName="opacity" values="1;0.5;1" dur="1.5s" repeatCount="indefinite" />
+        </circle>
+      )}
+    </g>
+  );
+}
+
 function FinishCelebration({ show, message }: { show: boolean; message: string }) {
   if (!show) return null;
   const colors = ["#fbbf24", "#2dd4bf", "#f472b6", "#60a5fa", "#a78bfa", "#34d399"];
@@ -81,7 +105,7 @@ function FinishCelebration({ show, message }: { show: boolean; message: string }
   );
 }
 
-const SPEED_OPTIONS = [1, 2, 3] as const;
+const JOURNEY_DURATION = 10;
 
 export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
   const t = useTranslations("journey");
@@ -94,10 +118,6 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
 
   const [activeIdx, setActiveIdx] = useState(-1);
   const [showCelebration, setShowCelebration] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [hasStarted, setHasStarted] = useState(false);
-  const [speed, setSpeed] = useState<(typeof SPEED_OPTIONS)[number]>(1);
-  const [progress, setProgress] = useState(0);
 
   const stopTitle = (stop: Stop) => localizedField(stop, locale, "title");
   const stopDescription = (stop: Stop) => localizedField(stop, locale, "description") || null;
@@ -115,63 +135,6 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
   const visited = visitedStopIndices(activeIdx);
   const first = waypoints[0];
   const last = waypoints[waypoints.length - 1];
-
-  const placeBus = useCallback(
-    (pathEl: SVGPathElement, busEl: SVGGElement, progress: number, prevPt: { x: number; y: number }) => {
-      const pt = pointOnPath(pathEl, progress);
-      const rotation = rotationFromMovement(0, pt.x - prevPt.x, pt.y - prevPt.y);
-      gsap.set(busEl, {
-        motionPath: {
-          path: pathEl,
-          align: pathEl,
-          alignOrigin: [0.5, 0.5],
-          autoRotate: false,
-          start: progress,
-          end: progress,
-        },
-        rotation,
-        transformOrigin: "50% 50%",
-      });
-      return pt;
-    },
-    [],
-  );
-
-  const play = useCallback(() => {
-    timelineRef.current?.play();
-    setIsPlaying(true);
-  }, []);
-
-  const pause = useCallback(() => {
-    timelineRef.current?.pause();
-    setIsPlaying(false);
-  }, []);
-
-  const skipToEnd = useCallback(() => {
-    const tl = timelineRef.current;
-    if (!tl) return;
-    tl.progress(1);
-    setIsPlaying(false);
-  }, []);
-
-  const jumpToStop = useCallback(
-    (idx: number) => {
-      const tl = timelineRef.current;
-      if (!tl) return;
-      const targetProgress = thresholds[idx] ?? idx / sorted.length;
-      tl.progress(Math.min(targetProgress, 0.99));
-      setIsPlaying(false);
-    },
-    [thresholds, sorted.length],
-  );
-
-  const changeSpeed = useCallback(() => {
-    setSpeed((prev) => {
-      const next = SPEED_OPTIONS[(SPEED_OPTIONS.indexOf(prev) + 1) % SPEED_OPTIONS.length];
-      if (timelineRef.current) timelineRef.current.timeScale(next);
-      return next;
-    });
-  }, []);
 
   useEffect(() => {
     if (!sectionRef.current || !pathRef.current || !busRef.current || sorted.length < 2) return;
@@ -192,50 +155,66 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
       transformOrigin: "50% 50%",
     });
 
-    const tl = gsap.timeline({
-      paused: true,
-      onUpdate: () => {
-        const p = tl.progress();
-        setProgress(p);
+    function buildTimeline() {
+      const tl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          const p = tl.progress();
+          const nextIdx = activeStopIndex(p, sorted.length, thresholds);
+          const atFinish = nextIdx === sorted.length - 1 && p > 0.92;
 
-        const nextIdx = activeStopIndex(p, sorted.length, thresholds);
-        const atFinish = nextIdx === sorted.length - 1 && p > 0.92;
+          if (nextIdx !== activeIdxRef.current) {
+            activeIdxRef.current = nextIdx;
+            setActiveIdx(nextIdx);
+          }
+          setShowCelebration(atFinish);
 
-        if (nextIdx !== activeIdxRef.current) {
-          activeIdxRef.current = nextIdx;
-          setActiveIdx(nextIdx);
-        }
-        setShowCelebration(atFinish);
+          const pt = pointOnPath(path, p);
+          motion.rotation = rotationFromMovement(motion.rotation, pt.x - prevPt.x, pt.y - prevPt.y);
+          prevPt = pt;
 
-        const pt = pointOnPath(path, p);
-        motion.rotation = rotationFromMovement(motion.rotation, pt.x - prevPt.x, pt.y - prevPt.y);
-        prevPt = pt;
+          gsap.set(bus, {
+            motionPath: { path, align: path, alignOrigin: [0.5, 0.5], autoRotate: false, start: p, end: p },
+            rotation: motion.rotation,
+            transformOrigin: "50% 50%",
+          });
+        },
+      });
 
-        gsap.set(bus, {
-          motionPath: { path, align: path, alignOrigin: [0.5, 0.5], autoRotate: false, start: p, end: p },
-          rotation: motion.rotation,
-          transformOrigin: "50% 50%",
-        });
-      },
-      onComplete: () => {
-        setIsPlaying(false);
-      },
-    });
+      tl.to(path, { strokeDashoffset: 0, ease: "none", duration: JOURNEY_DURATION }, 0);
+      tl.to(motion, { progress: 1, ease: "none", duration: JOURNEY_DURATION }, 0);
+      return tl;
+    }
 
-    tl.to(path, { strokeDashoffset: 0, ease: "none", duration: 1 }, 0);
-    tl.to(motion, { progress: 1, ease: "none", duration: 1 }, 0);
-
+    let tl = buildTimeline();
     timelineRef.current = tl;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !hasStarted) {
-          setHasStarted(true);
+        if (entry.isIntersecting) {
+          if (tl.progress() >= 1 || tl.progress() === 0) {
+            tl.kill();
+            prevPt = pointOnPath(path, 0);
+            motion.progress = 0;
+            motion.rotation = pathTangentAngle(path, 0);
+            activeIdxRef.current = -1;
+            setActiveIdx(-1);
+            setShowCelebration(false);
+            gsap.set(path, { strokeDashoffset: len });
+            gsap.set(bus, {
+              motionPath: { path, align: path, alignOrigin: [0.5, 0.5], autoRotate: false, start: 0, end: 0 },
+              rotation: motion.rotation,
+              transformOrigin: "50% 50%",
+            });
+            tl = buildTimeline();
+            timelineRef.current = tl;
+          }
           tl.play();
-          setIsPlaying(true);
+        } else {
+          tl.pause();
         }
       },
-      { threshold: 0.4 },
+      { threshold: 0.3 },
     );
     observer.observe(sectionRef.current);
 
@@ -244,11 +223,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
       tl.kill();
       timelineRef.current = null;
     };
-  }, [stopsKey, sorted.length, thresholds, hasStarted]);
-
-  useEffect(() => {
-    if (timelineRef.current) timelineRef.current.timeScale(speed);
-  }, [speed]);
+  }, [stopsKey, sorted.length, thresholds]);
 
   if (sorted.length < 2 || !pathD) return null;
 
@@ -302,9 +277,9 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                   <p className="text-[8px] text-white/55 sm:text-[9px]">{t("tapDetails")}</p>
                 </div>
               </Link>
-            ) : !hasStarted ? (
+            ) : (
               <p className="mt-3 max-w-[220px] text-start text-[10px] text-white/50 sm:text-xs">{t("scrollHint")}</p>
-            ) : null}
+            )}
           </div>
 
           <div
@@ -352,17 +327,13 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
               />
 
               {waypoints.map((wp, i) => (
-                <g key={`stop-${sorted[i].id}`} className={activeIdx === i ? "journey-stop-reveal" : undefined}>
-                  <circle
-                    cx={wp.x}
-                    cy={wp.y}
-                    r={activeIdx === i ? 1.8 : visited.includes(i) ? 1.2 : 0.9}
-                    fill={activeIdx === i ? "#fbbf24" : visited.includes(i) ? "#0f766e" : "#64748b"}
-                    stroke={activeIdx === i ? "#fff" : "#cbd5e1"}
-                    strokeWidth="0.25"
-                    opacity={activeIdx === i ? 1 : visited.includes(i) ? 0.85 : 0.55}
-                  />
-                </g>
+                <ProvinceFlag
+                  key={`flag-${sorted[i].id}`}
+                  x={wp.x}
+                  y={wp.y}
+                  isActive={activeIdx === i}
+                  isVisited={visited.includes(i)}
+                />
               ))}
 
               <path d={pathD} fill="none" stroke="url(#roadGrad)" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" opacity="0.9" />
@@ -381,7 +352,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
               {first && (
                 <g>
                   <circle cx={first.x} cy={first.y} r="2" fill="#22c55e" stroke="#fff" strokeWidth="0.4" />
-                  <text x={first.x} y={first.y - 3.5} textAnchor="middle" fontSize="2.2" fill="#bbf7d0" fontWeight="bold">
+                  <text x={first.x} y={first.y - 9} textAnchor="middle" fontSize="2.2" fill="#bbf7d0" fontWeight="bold">
                     {t("start")}
                   </text>
                 </g>
@@ -403,7 +374,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
                       />
                     ))}
                   <circle cx={last.x} cy={last.y} r="2.4" fill="#ef4444" stroke="#fff" strokeWidth="0.45" />
-                  <text x={last.x} y={last.y + 5} textAnchor="middle" fontSize="2.2" fill="#fecaca" fontWeight="bold">
+                  <text x={last.x} y={last.y + 7} textAnchor="middle" fontSize="2.2" fill="#fecaca" fontWeight="bold">
                     {t("finish")}
                   </text>
                 </g>
@@ -430,65 +401,7 @@ export function ScrollJourneyMap({ stops }: { stops: Stop[] }) {
             ) : null}
           </div>
 
-          <div className="mt-3 flex flex-col items-center gap-2 sm:mt-4">
-            <div className="flex items-center gap-1.5">
-              {waypoints.map((_, i) => (
-                <button
-                  key={sorted[i].id}
-                  type="button"
-                  onClick={() => jumpToStop(i)}
-                  className={`h-2 w-2 rounded-full transition-all ${
-                    activeIdx === i
-                      ? "scale-125 bg-amber-400"
-                      : visited.includes(i)
-                        ? "bg-teal-400"
-                        : "bg-white/30 hover:bg-white/50"
-                  }`}
-                  aria-label={sorted[i].province_name}
-                />
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={isPlaying ? pause : play}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-black/40 text-white backdrop-blur-sm transition hover:bg-black/60"
-                aria-label={isPlaying ? t("pause") : t("play")}
-              >
-                {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={changeSpeed}
-                className="flex h-8 items-center gap-1 rounded-full border border-white/25 bg-black/40 px-2.5 text-[10px] font-medium text-white backdrop-blur-sm transition hover:bg-black/60 sm:text-xs"
-                aria-label={t("speed")}
-              >
-                <Gauge className="h-3 w-3" />
-                {speed}x
-              </button>
-
-              <button
-                type="button"
-                onClick={skipToEnd}
-                className="flex h-8 items-center gap-1 rounded-full border border-white/25 bg-black/40 px-2.5 text-[10px] font-medium text-white backdrop-blur-sm transition hover:bg-black/60 sm:text-xs"
-                aria-label={t("skip")}
-              >
-                <SkipForward className="h-3 w-3" />
-                {t("skip")}
-              </button>
-            </div>
-
-            <div className="h-1 w-32 overflow-hidden rounded-full bg-white/15 sm:w-40">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-teal-400 to-amber-400 transition-all duration-100"
-                style={{ width: `${progress * 100}%` }}
-              />
-            </div>
-
-            <p className="text-[10px] text-white/45 sm:text-xs">{t("meta", { count: sorted.length })}</p>
-          </div>
+          <p className="mt-3 text-[10px] text-white/45 sm:text-xs">{t("meta", { count: sorted.length })}</p>
         </div>
       </div>
     </section>

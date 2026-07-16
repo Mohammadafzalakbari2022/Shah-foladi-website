@@ -119,11 +119,7 @@
     "explore": "Explore {province}",
     "scrollHint": "Watch your journey across Afghanistan…",
     "meta": "{count} provinces · route order from admin",
-    "complete": "Journey complete — welcome to Afghanistan!",
-    "play": "Play",
-    "pause": "Pause",
-    "speed": "Speed",
-    "skip": "Skip"
+    "complete": "Journey complete — welcome to Afghanistan!"
   },
   "province": {
     "label": "Province",
