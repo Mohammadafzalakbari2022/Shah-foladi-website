@@ -23,8 +23,6 @@ type Stop = {
   sort_order: number;
 };
 
-/* ── constants ─────────────────────────────────────────────── */
-
 const EARTH_TEX = "//unpkg.com/three-globe/example/img/earth-blue-marble.jpg";
 const BUMP_TEX = "//unpkg.com/three-globe/example/img/earth-topology.png";
 const BG_TEX = "//unpkg.com/three-globe/example/img/night-sky.png";
@@ -48,19 +46,12 @@ const KABUL = { lat: 34.5553, lng: 69.2075 };
 
 const FLIGHT_MS = 3000;
 const ZOOM_MS = 2000;
-const EXPLORE_MS = 10000;
-
-/* ── easing ─────────────────────────────────────────────────── */
+const EXPLORE_MS = 15000;
+const EXPLORE_ALT = 0.35;
 
 function easeInOut(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
-
-/* ══════════════════════════════════════════════════════════════
-   Single globe component — flights → zoom → explore
-   All on the same react-globe.gl instance so it feels like
-   one continuous zoom from space into Afghanistan.
-   ══════════════════════════════════════════════════════════════ */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function JourneyGlobe({ geoStops, onActiveChange, onDone }: {
@@ -91,6 +82,7 @@ function JourneyGlobe({ geoStops, onActiveChange, onDone }: {
   const phaseRef = useRef<"idle" | "flights" | "zoom" | "explore" | "done">("idle");
   const startRef = useRef(0);
   const activeIdxRef = useRef(-1);
+  const lastElementSyncRef = useRef(0);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
   const onActiveChangeRef = useRef(onActiveChange);
@@ -118,6 +110,7 @@ function JourneyGlobe({ geoStops, onActiveChange, onDone }: {
     phaseRef.current = "flights";
     startRef.current = performance.now();
     activeIdxRef.current = -1;
+    lastElementSyncRef.current = 0;
 
     FLIGHT_CITIES.forEach((_, i) => {
       const id = setTimeout(() => {
@@ -147,18 +140,22 @@ function JourneyGlobe({ geoStops, onActiveChange, onDone }: {
       if (phase === "flights") {
         const t = Math.min(elapsed / FLIGHT_MS, 1);
 
-        setElements(
-          FLIGHT_CITIES.map((c, i) => {
-            const delay = i * 0.04;
-            const ct = Math.max(0, Math.min(1, (t - delay) / (1 - delay)));
-            const e = easeInOut(ct);
-            return {
-              lat: c.lat + (KABUL.lat - c.lat) * e,
-              lng: c.lng + (KABUL.lng - c.lng) * e,
-              type: "plane", idx: i,
-            };
-          }),
-        );
+        // Planes move to Kabul — throttle to ~12fps to reduce re-renders
+        if (now - lastElementSyncRef.current > 80) {
+          lastElementSyncRef.current = now;
+          setElements(
+            FLIGHT_CITIES.map((c, i) => {
+              const delay = i * 0.04;
+              const ct = Math.max(0, Math.min(1, (t - delay) / (1 - delay)));
+              const e = easeInOut(ct);
+              return {
+                lat: c.lat + (KABUL.lat - c.lat) * e,
+                lng: c.lng + (KABUL.lng - c.lng) * e,
+                type: "plane", idx: i,
+              };
+            }),
+          );
+        }
 
         if (g) {
           const camLat = 15 + (KABUL.lat - 15) * easeInOut(Math.min(t * 1.2, 1));
@@ -170,6 +167,7 @@ function JourneyGlobe({ geoStops, onActiveChange, onDone }: {
         if (t >= 1) {
           phaseRef.current = "zoom";
           startRef.current = now;
+          lastElementSyncRef.current = 0;
           setArcs([]);
           setElements([]);
         }
@@ -177,19 +175,20 @@ function JourneyGlobe({ geoStops, onActiveChange, onDone }: {
         const t = Math.min(elapsed / ZOOM_MS, 1);
 
         if (g) {
-          const alt = 1.2 - 0.6 * easeInOut(t);
+          const alt = 1.2 - (1.2 - EXPLORE_ALT) * easeInOut(t);
           g.pointOfView({ lat: KABUL.lat, lng: KABUL.lng, altitude: alt }, 0);
         }
 
         if (t >= 1) {
           phaseRef.current = "explore";
           startRef.current = now;
+          lastElementSyncRef.current = now;
 
           setPoints(
             geoStops.map((s, i) => ({
               lat: s.lat, lng: s.lng,
               color: i === 0 ? "#22c55e" : i === geoStops.length - 1 ? "#ef4444" : "#fbbf24",
-              size: 0.1,
+              size: 0.08,
             })),
           );
           setLabels(
@@ -202,6 +201,11 @@ function JourneyGlobe({ geoStops, onActiveChange, onDone }: {
               color: "#2dd4bf",
             })),
           );
+
+          // Van starts at first province — sync immediately
+          if (geoStops.length > 0) {
+            setElements([{ lat: geoStops[0].lat, lng: geoStops[0].lng, type: "van", angle: 0 }]);
+          }
         }
       } else if (phase === "explore") {
         const t = Math.min(elapsed / EXPLORE_MS, 1);
@@ -217,12 +221,18 @@ function JourneyGlobe({ geoStops, onActiveChange, onDone }: {
         const vLng = from.lng + (to.lng - from.lng) * segT;
         const angle = Math.atan2(to.lng - from.lng, to.lat - from.lat);
 
-        setElements([{ lat: vLat, lng: vLng, type: "van", angle }]);
-
+        // Camera follows van directly via ref — no React re-render
         if (g) {
-          g.pointOfView({ lat: vLat, lng: vLng, altitude: 0.5 }, 0);
+          g.pointOfView({ lat: vLat, lng: vLng, altitude: EXPLORE_ALT }, 0);
         }
 
+        // Sync van HTML element to state at ~10fps to avoid glitching
+        if (now - lastElementSyncRef.current > 100) {
+          lastElementSyncRef.current = now;
+          setElements([{ lat: vLat, lng: vLng, type: "van", angle }]);
+        }
+
+        // Province highlight only when it changes
         if (segIdx !== activeIdxRef.current) {
           activeIdxRef.current = segIdx;
           onActiveChangeRef.current(segIdx);
@@ -230,8 +240,8 @@ function JourneyGlobe({ geoStops, onActiveChange, onDone }: {
           setPoints((prev) =>
             prev.map((p, i) => ({
               ...p,
-              color: i === segIdx ? "#22c55e" : i === 0 ? "#22c55e" : i === geoStops.length - 1 ? "#ef4444" : "#fbbf24",
-              size: i === segIdx ? 0.15 : 0.1,
+              color: i === segIdx ? "#ffffff" : i === 0 ? "#22c55e" : i === geoStops.length - 1 ? "#ef4444" : "#fbbf24",
+              size: i === segIdx ? 0.12 : 0.08,
             })),
           );
         }
@@ -267,7 +277,7 @@ function JourneyGlobe({ geoStops, onActiveChange, onDone }: {
       backgroundImageUrl={BG_TEX}
       showAtmosphere={true}
       atmosphereColor="#2dd4bf"
-      atmosphereAltitude={0.25}
+      atmosphereAltitude={0.15}
       backgroundColor="rgba(0,0,0,0)"
       animateIn={true}
       waitForGlobeReady={true}
@@ -314,40 +324,37 @@ function JourneyGlobe({ geoStops, onActiveChange, onDone }: {
       pointLng="lng"
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       pointColor={(d: any) => d.color}
-      pointAltitude={0.015}
+      pointAltitude={0.02}
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      pointRadius={(d: any) => d.size ?? 0.1}
-      pointsTransitionDuration={500}
+      pointRadius={(d: any) => d.size ?? 0.08}
+      pointsTransitionDuration={300}
       labelsData={labels}
       labelLat="lat"
       labelLng="lng"
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       labelText={(d: any) => d.text}
-      labelSize={1.2}
+      labelSize={0.6}
       labelColor={() => "#ffffff"}
       labelResolution={2}
-      labelAltitude={0.02}
+      labelAltitude={0.025}
       labelIncludeDot={true}
-      labelDotRadius={0.05}
+      labelDotRadius={0.03}
+      labelsTransitionDuration={0}
       pathsData={paths}
       pathStartLat="startLat"
       pathStartLng="startLng"
       pathEndLat="endLat"
       pathEndLng="endLng"
       pathColor="color"
-      pathStroke={0.3}
-      pathAltitude={0.01}
+      pathStroke={0.5}
+      pathAltitude={0.015}
       pathDashLength={0.2}
       pathDashGap={0.1}
       pathDashAnimateTime={2000}
-      pathTransitionDuration={300}
+      pathsTransitionDuration={0}
     />
   );
 }
-
-/* ══════════════════════════════════════════════════════════════
-   ORCHESTRATOR — section, info card, celebration
-   ══════════════════════════════════════════════════════════════ */
 
 export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
   const t = useTranslations("journey");
