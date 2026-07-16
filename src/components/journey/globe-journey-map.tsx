@@ -6,8 +6,10 @@ import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/config";
 import { localizedField } from "@/lib/content";
-import { lookupProvince, provinceSlug, AFGHAN_PROVINCES } from "@/lib/journey/province-geo";
+import { lookupProvince, provinceSlug } from "@/lib/journey/province-geo";
 import { AFGHANISTAN_OUTLINE_PATH, MAP_GEO_BOUNDS, MAP_WIDTH } from "@/lib/journey/afghanistan-outline";
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const THREE = require("three") as typeof import("three");
 
 type Stop = {
   id: string;
@@ -47,9 +49,9 @@ const FLIGHT_CITIES = [
 
 const KABUL = { lat: 34.5553, lng: 69.2075 };
 
-const GLOBE_FLIGHT_DURATION_MS = 10000;
-const ZOOM_DURATION_MS = 2500;
-const MAP_TRAVEL_DURATION_MS = 12000;
+const GLOBE_FLIGHT_DURATION_MS = 5000;
+const ZOOM_DURATION_MS = 1500;
+const MAP_TRAVEL_DURATION_MS = 10000;
 
 /* ── svg path → three.js shape helper ──────────────────────── */
 
@@ -82,14 +84,6 @@ function easeInOut(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-function bearingTo(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const R = Math.PI / 180;
-  const dLng = (lng2 - lng1) * R;
-  const y = Math.sin(dLng) * Math.cos(lat2 * R);
-  const x = Math.cos(lat1 * R) * Math.sin(lat2 * R) - Math.sin(lat1 * R) * Math.cos(lat2 * R) * Math.cos(dLng);
-  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
-}
-
 /* ══════════════════════════════════════════════════════════════
    PHASE 1 — 3-D Globe with flight arcs + planes
    ══════════════════════════════════════════════════════════════ */
@@ -101,7 +95,6 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
   const [GlobeComp, setGlobeComp] = useState<React.ComponentType<Record<string, unknown>> | null>(null);
   const [planeLats, setPlaneLats] = useState<number[]>(FLIGHT_CITIES.map((c) => c.lat));
   const [planeLngs, setPlaneLngs] = useState<number[]>(FLIGHT_CITIES.map((c) => c.lng));
-  const [planeBearings, setPlaneBearings] = useState<number[]>(FLIGHT_CITIES.map(() => 0));
   const [planeVis, setPlaneVis] = useState<boolean[]>(FLIGHT_CITIES.map(() => false));
   const [arcs, setArcs] = useState<Array<{
     startLat: number; startLng: number; endLat: number; endLng: number;
@@ -114,6 +107,11 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
 
   const [isGlobeReady, setIsGlobeReady] = useState(false);
 
+  // Three.js objects for planes (created once)
+  const coneGeoRef = useRef<any>(null);
+  const coneMatRef = useRef<any>(null);
+  const kabulVecRef = useRef<any>(null);
+
   // dynamic import
   useEffect(() => {
     import("react-globe.gl").then((m) => setGlobeComp(() => (m.default ?? m) as React.ComponentType<Record<string, unknown>>));
@@ -125,6 +123,14 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
     const g = globeRef.current as any;
     if (g) {
       g.pointOfView({ lat: 15, lng: 30, altitude: 2.2 }, 0);
+    }
+    // init three.js objects for planes
+    if (THREE && !coneGeoRef.current) {
+      const geo = new THREE.ConeGeometry(0.12, 0.4, 6);
+      geo.rotateX(Math.PI / 2);
+      coneGeoRef.current = geo;
+      coneMatRef.current = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
+      kabulVecRef.current = new THREE.Vector3();
     }
   }, []);
 
@@ -146,7 +152,7 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
           },
         ]);
         setPlaneVis((prev) => { const n = [...prev]; n[i] = true; return n; });
-      }, i * 250);
+      }, i * 100);
     });
 
     function tick() {
@@ -155,20 +161,15 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
 
       const newLats: number[] = [];
       const newLngs: number[] = [];
-      const newBearings: number[] = [];
       FLIGHT_CITIES.forEach((city, i) => {
         const delay = i * 0.04;
         const ct = Math.max(0, Math.min(1, (t - delay) / (1 - delay)));
         const e = easeInOut(ct);
-        const lat = city.lat + (KABUL.lat - city.lat) * e;
-        const lng = city.lng + (KABUL.lng - city.lng) * e;
-        newLats.push(lat);
-        newLngs.push(lng);
-        newBearings.push(bearingTo(lat, lng, KABUL.lat, KABUL.lng));
+        newLats.push(city.lat + (KABUL.lat - city.lat) * e);
+        newLngs.push(city.lng + (KABUL.lng - city.lng) * e);
       });
       setPlaneLats(newLats);
       setPlaneLngs(newLngs);
-      setPlaneBearings(newBearings);
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const g = globeRef.current as any;
@@ -182,8 +183,7 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
       if (t < 1) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
-        // all planes arrived — wait a beat then complete
-        setTimeout(() => onPhaseCompleteRef.current(), 600);
+        setTimeout(() => onPhaseCompleteRef.current(), 400);
       }
     }
     rafRef.current = requestAnimationFrame(tick);
@@ -194,9 +194,9 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
 
   if (!GlobeComp) return null;
 
-  const planeData = FLIGHT_CITIES.map((c, i) => ({
-    lat: planeLats[i], lng: planeLngs[i], bearing: planeBearings[i], visible: planeVis[i], idx: i,
-  }));
+  const visiblePlanes = FLIGHT_CITIES.map((c, i) => ({
+    lat: planeLats[i], lng: planeLngs[i], visible: planeVis[i], idx: i,
+  })).filter((p) => p.visible);
 
   return (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -221,21 +221,24 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
       arcColor="color"
       arcDashLength="dashLen"
       arcDashGap="dashGap"
-      arcDashAnimateTime={3000}
+      arcDashAnimateTime={2500}
       arcAltitudeAutoScale={0.35}
       arcStroke={0.2}
       arcCurveResolution={64}
-      arcsTransitionDuration={400}
-      htmlElementsData={planeData.filter((p) => p.visible)}
-      htmlLat="lat"
-      htmlLng="lng"
-      htmlElement={(d: { idx: number; bearing: number }) => {
-        const el = document.createElement("div");
-        el.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#fbbf24" stroke="#fff" stroke-width="0.5"/>
-        </svg>`;
-        el.style.cssText = `filter: drop-shadow(0 0 8px rgba(251,191,36,0.9)); transform: rotate(${d.bearing}deg); transform-origin: center center;`;
-        return el;
+      arcsTransitionDuration={300}
+      customLayerData={visiblePlanes}
+      customThreeObject={() => {
+        if (!coneGeoRef.current || !coneMatRef.current) return new THREE.Object3D();
+        return new THREE.Mesh(coneGeoRef.current, coneMatRef.current);
+      }}
+      customThreeObjectUpdate={(obj: any) => {
+        const g = globeRef.current;
+        if (!g || !kabulVecRef.current) return;
+        try {
+          const c = g.getCoords(KABUL.lat, KABUL.lng, 0.01);
+          kabulVecRef.current.set(c.x, c.y, c.z);
+          obj.lookAt(kabulVecRef.current);
+        } catch { /* globe not ready */ }
       }}
       pointsData={arcs.map((a) => ({ lat: a.endLat, lng: a.endLng }))}
       pointLat="lat"
