@@ -96,6 +96,8 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
   }>>([]);
   const rafRef = useRef(0);
   const startRef = useRef(0);
+  const onPhaseCompleteRef = useRef(onPhaseComplete);
+  onPhaseCompleteRef.current = onPhaseComplete;
 
   const [isGlobeReady, setIsGlobeReady] = useState(false);
 
@@ -163,7 +165,7 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
         // all planes arrived — wait a beat then complete
-        setTimeout(() => onPhaseComplete(), 600);
+        setTimeout(() => onPhaseCompleteRef.current(), 600);
       }
     }
     rafRef.current = requestAnimationFrame(tick);
@@ -248,6 +250,12 @@ function AfghanistanMap3D({
   const sceneRef = useRef<any>(null);
   const rafRef = useRef(0);
   const startRef = useRef(0);
+  const lastNotifiedRef = useRef(-1);
+  const resizeCleanupRef = useRef<(() => void) | null>(null);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+  const onActiveChangeRef = useRef(onActiveChange);
+  onActiveChangeRef.current = onActiveChange;
 
   useEffect(() => {
     if (!containerRef.current || geoStops.length < 2) return;
@@ -413,15 +421,18 @@ function AfghanistanMap3D({
           m.mesh.scale.setScalar(isActive ? 1.3 + Math.sin(performance.now() * 0.005) * 0.15 : 1);
         });
 
-        // notify active stop
-        onActiveChange(segIdx);
+        // notify active stop only when it changes
+        if (segIdx !== lastNotifiedRef.current) {
+          lastNotifiedRef.current = segIdx;
+          onActiveChangeRef.current(segIdx);
+        }
 
         ctx.renderer.render(ctx.scene, ctx.camera);
         rafRef.current = requestAnimationFrame(animate);
       }
       rafRef.current = requestAnimationFrame(animate);
 
-      // resize handler
+      // resize handler — attach here so cleanup in useEffect return works
       function onResize() {
         const c = sceneRef.current;
         if (!c || !container.clientWidth) return;
@@ -433,15 +444,14 @@ function AfghanistanMap3D({
       }
       window.addEventListener("resize", onResize);
 
-      // cleanup
-      return () => {
-        window.removeEventListener("resize", onResize);
-      };
+      // store cleanup for useEffect return
+      resizeCleanupRef.current = () => window.removeEventListener("resize", onResize);
     });
 
     return () => {
       disposed = true;
       cancelAnimationFrame(rafRef.current);
+      resizeCleanupRef.current?.();
       const ctx = sceneRef.current;
       if (ctx) {
         ctx.renderer.dispose();
@@ -455,10 +465,10 @@ function AfghanistanMap3D({
   // trigger done when animation completes
   useEffect(() => {
     if (activeIdx >= geoStops.length - 1) {
-      const t = setTimeout(onDone, 1200);
+      const t = setTimeout(() => onDoneRef.current(), 1200);
       return () => clearTimeout(t);
     }
-  }, [activeIdx, geoStops.length, onDone]);
+  }, [activeIdx, geoStops.length]);
 
   return <div ref={containerRef} className="h-full w-full" />;
 }
@@ -476,6 +486,9 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
   const [phase, setPhase] = useState<"idle" | "globe" | "zoom" | "map" | "done">("idle");
   const [activeIdx, setActiveIdx] = useState(-1);
   const [showCelebration, setShowCelebration] = useState(false);
+
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
 
   const sorted = useMemo(() => [...stops].sort((a, b) => a.sort_order - b.sort_order), [stops]);
   const stopsKey = sorted.map((s) => s.id).join(",");
@@ -519,9 +532,10 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && phase === "idle") {
+        const cur = phaseRef.current;
+        if (entry.isIntersecting && cur === "idle") {
           setPhase("globe");
-        } else if (!entry.isIntersecting && phase !== "idle") {
+        } else if (!entry.isIntersecting && cur !== "idle") {
           // restart when scrolled back
           clearAllTimeouts();
           setPhase("idle");
