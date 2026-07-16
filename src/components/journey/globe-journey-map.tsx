@@ -47,8 +47,8 @@ const FLIGHT_CITIES = [
 
 const KABUL = { lat: 34.5553, lng: 69.2075 };
 
-const GLOBE_FLIGHT_DURATION_MS = 5000;
-const ZOOM_DURATION_MS = 1500;
+const GLOBE_FLIGHT_DURATION_MS = 3000;
+const ZOOM_DURATION_MS = 1200;
 const MAP_TRAVEL_DURATION_MS = 10000;
 
 /* ── svg path → three.js shape helper ──────────────────────── */
@@ -107,7 +107,9 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
 
   // dynamic import
   useEffect(() => {
-    import("react-globe.gl").then((m) => setGlobeComp(() => (m.default ?? m) as React.ComponentType<Record<string, unknown>>));
+    import("react-globe.gl").then((m) => setGlobeComp(() => (m.default ?? m) as React.ComponentType<Record<string, unknown>>)).catch((err) => {
+      console.error("[GlobeFlights] react-globe.gl import failed:", err);
+    });
   }, []);
 
   const onGlobeReady = useCallback(() => {
@@ -261,16 +263,20 @@ function AfghanistanMap3D({
   onActiveChangeRef.current = onActiveChange;
 
   useEffect(() => {
-    if (!containerRef.current || geoStops.length < 2) return;
+    if (!containerRef.current || geoStops.length < 2) {
+      console.log("[AfghanistanMap3D] skipped — container:", !!containerRef.current, "stops:", geoStops.length);
+      return;
+    }
     const container = containerRef.current;
+    console.log("[AfghanistanMap3D] mounting — container:", container.clientWidth, "x", container.clientHeight);
 
     let disposed = false;
 
     import("three").then((THREE) => {
       if (disposed) return;
 
-      const w = container.clientWidth;
-      const h = container.clientHeight;
+      const w = container.clientWidth || 400;
+      const h = container.clientHeight || 300;
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x0c1220);
@@ -386,6 +392,7 @@ function AfghanistanMap3D({
 
       sceneRef.current = { THREE, scene, camera, renderer, vanGroup, routePoints, markers };
       startRef.current = performance.now();
+      console.log("[AfghanistanMap3D] scene created, starting animation");
 
       // ── animation loop ──
       function animate() {
@@ -449,6 +456,8 @@ function AfghanistanMap3D({
 
       // store cleanup for useEffect return
       resizeCleanupRef.current = () => window.removeEventListener("resize", onResize);
+    }).catch((err) => {
+      console.error("[AfghanistanMap3D] Three.js import failed:", err);
     });
 
     return () => {
@@ -514,9 +523,12 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
   }, []);
 
   const handleGlobeComplete = useCallback(() => {
-    // globe flights done → zoom in
+    console.log("[Journey] globe flights complete → zoom");
     setPhase("zoom");
-    const t1 = setTimeout(() => setPhase("map"), ZOOM_DURATION_MS);
+    const t1 = setTimeout(() => {
+      console.log("[Journey] zoom complete → map");
+      setPhase("map");
+    }, ZOOM_DURATION_MS);
     timeoutsRef.current.push(t1);
   }, []);
 
@@ -529,7 +541,7 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
     setActiveIdx(i);
   }, []);
 
-  // start on scroll
+  // start on scroll — use low threshold so section barely visible triggers start
   useEffect(() => {
     if (!sectionRef.current || sorted.length < 2) return;
 
@@ -538,15 +550,30 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
         const cur = phaseRef.current;
         if (entry.isIntersecting && cur === "idle") {
           setPhase("globe");
-        } else if (!entry.isIntersecting && cur !== "idle") {
-          // restart when scrolled back
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stopsKey, sorted.length]);
+
+  // restart when scrolled far away (only when fully out of view)
+  useEffect(() => {
+    if (!sectionRef.current || sorted.length < 2) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const cur = phaseRef.current;
+        if (!entry.isIntersecting && cur !== "idle" && cur !== "globe" && cur !== "zoom" && cur !== "map") {
           clearAllTimeouts();
           setPhase("idle");
           setActiveIdx(-1);
           setShowCelebration(false);
         }
       },
-      { threshold: 0.3 },
+      { threshold: 0 },
     );
     observer.observe(sectionRef.current);
     return () => observer.disconnect();
