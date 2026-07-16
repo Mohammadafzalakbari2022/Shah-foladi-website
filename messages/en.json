@@ -13,7 +13,9 @@
     "about": "About",
     "contact": "Contact",
     "book": "Book",
-    "menu": "Open menu"
+    "menu": "Open menu",
+    "viewAllPackages": "View all packages",
+    "noDestinations": "No destinations yet"
   },
   "hero": {
     "title": "Discover Afghanistan with confidence and style",
@@ -52,6 +54,7 @@
     "learnMore": "Learn more",
     "from": "From",
     "days": "days",
+    "day": "day",
     "submit": "Submit",
     "loading": "Loading...",
     "success": "Thank you. We will contact you shortly.",
@@ -116,9 +119,7 @@
     "explore": "Explore {province}",
     "scrollHint": "Scroll to begin your journey from Kabul…",
     "meta": "{count} provinces · longer legs = more scroll · route order from admin",
-    "complete": "Journey complete — welcome to Afghanistan!",
-    "skip": "Skip animation",
-    "skipped": "Journey animation skipped"
+    "complete": "Journey complete — welcome to Afghanistan!"
   },
   "province": {
     "label": "Province",
@@ -196,7 +197,11 @@
     "contacts": {
       "title": "Contact messages",
       "description": "Inquiries submitted from the public contact form.",
-      "empty": "No contact messages yet."
+      "empty": "No contact messages yet.",
+      "backToList": "Back to contacts",
+      "message": "Message",
+      "seen": "Seen",
+      "new": "New"
     },
     "settings": {
       "title": "Site settings",

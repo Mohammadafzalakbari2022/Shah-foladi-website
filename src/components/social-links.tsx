@@ -87,10 +87,10 @@ function SocialIcon({ type, className }: { type: SocialKey; className?: string }
   }
 }
 
-export const footerIconButtonClass =
+const footerIconButtonClass =
   "inline-flex h-10 w-10 items-center justify-center rounded-full border border-border/80 bg-muted/40 text-foreground transition hover:border-primary hover:bg-primary/10 hover:text-primary";
 
-export function getSocialLinks(settings: SiteSettings) {
+function getSocialLinks(settings: SiteSettings) {
   return SOCIAL_CONFIG.map(({ key, label, field }) => ({
     key,
     label,

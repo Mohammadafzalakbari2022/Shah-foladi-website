@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ContentTable } from "@/app/admin/actions/content";
+import { AFGHAN_PROVINCES } from "@/lib/journey/province-geo";
 
 type Props = {
   table: ContentTable;
@@ -61,7 +62,11 @@ export function ContentEditForm({
             <Field label={t("titleDari")} name="title_dari" defaultValue={String(item?.title_dari ?? "")} />
             <Field label={t("titlePashto")} name="title_pashto" defaultValue={String(item?.title_pashto ?? "")} />
             <TextArea label={t("summaryEn")} name="summary_en" defaultValue={String(item?.summary_en ?? "")} />
+            <TextArea label={t("summaryDari")} name="summary_dari" defaultValue={String(item?.summary_dari ?? "")} />
+            <TextArea label={t("summaryPashto")} name="summary_pashto" defaultValue={String(item?.summary_pashto ?? "")} />
             <TextArea label={t("descriptionEn")} name="description_en" defaultValue={String(item?.description_en ?? "")} />
+            <TextArea label={t("descriptionDari")} name="description_dari" defaultValue={String(item?.description_dari ?? "")} />
+            <TextArea label={t("descriptionPashto")} name="description_pashto" defaultValue={String(item?.description_pashto ?? "")} />
           </>
         )}
         {extraFields.includes("price") && (
@@ -69,6 +74,23 @@ export function ContentEditForm({
             <Field label={t("priceFrom")} name="price_from" type="number" defaultValue={String(item?.price_from ?? "")} />
             <Field label={t("durationDays")} name="duration_days" type="number" defaultValue={String(item?.duration_days ?? "")} />
           </>
+        )}
+        {extraFields.includes("province") && (
+          <label className="grid gap-1 text-sm">
+            <span>{t("province")}</span>
+            <select
+              name="province_slug"
+              defaultValue={String(item?.province_slug ?? "")}
+              className="rounded-lg border border-border bg-background px-3 py-2"
+            >
+              <option value="">—</option>
+              {AFGHAN_PROVINCES.map((p) => (
+                <option key={p.slug} value={p.slug}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
         )}
         {extraFields.includes("location") && (
           <>

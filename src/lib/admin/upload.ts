@@ -2,7 +2,7 @@
 
 import { requireAdmin } from "@/lib/admin/auth";
 
-export type StorageBucket = "gallery" | "brand" | "journey";
+type StorageBucket = "gallery" | "brand" | "journey";
 
 export async function uploadAdminFile(file: File, bucket: StorageBucket) {
   if (!file || file.size === 0) {

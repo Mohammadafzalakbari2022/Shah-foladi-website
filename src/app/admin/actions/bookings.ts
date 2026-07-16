@@ -52,3 +52,11 @@ export async function updateBookingNotes(id: string, adminNotes: string) {
   await supabase.from("booking_requests").update({ admin_notes: adminNotes }).eq("id", id);
   revalidatePath(`/admin/bookings/${id}`);
 }
+
+export async function updateBookingStatus(id: string, status: string) {
+  const { supabase } = await requireAdmin();
+  await supabase.from("booking_requests").update({ status }).eq("id", id);
+  revalidatePath(`/admin/bookings/${id}`);
+  revalidatePath("/admin/bookings");
+  revalidatePath("/admin");
+}

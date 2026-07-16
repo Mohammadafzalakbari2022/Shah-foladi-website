@@ -1,6 +1,4 @@
 import {
-  lookupProvince,
-  pointToPercent,
   provinceMapPosition,
   toViewBox,
   type ViewBounds,
@@ -47,14 +45,6 @@ export function layoutGeographicWaypoints(stops: JourneyStopPoint[]): {
 
   const bounds = countryViewBounds();
   return { waypoints, bounds };
-}
-
-/** @deprecated orientation ignored — geographic layout used on all screens */
-export function layoutRoadWaypoints(
-  stops: JourneyStopPoint[],
-  _orientation: RoadOrientation = "vertical",
-): RoadWaypoint[] {
-  return layoutGeographicWaypoints(stops).waypoints;
 }
 
 /** Catmull-Rom → cubic Bézier for smooth geographic route (no flips at stops) */
@@ -151,15 +141,4 @@ export function activeStopIndex(
 export function visitedStopIndices(activeIdx: number): number[] {
   if (activeIdx < 0) return [];
   return Array.from({ length: activeIdx }, (_, i) => i);
-}
-
-export function waypointToPercent(
-  wp: { x: number; y: number },
-  bounds: ViewBounds,
-): { left: string; top: string } {
-  return pointToPercent(wp, bounds);
-}
-
-export function isKnownProvince(name: string): boolean {
-  return lookupProvince(name) !== null;
 }

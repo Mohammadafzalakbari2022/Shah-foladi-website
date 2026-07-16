@@ -13,12 +13,22 @@ export default async function AdminOverviewPage() {
     { count: contacts },
     { count: packages },
     { count: destinations },
+    { count: hotels },
+    { count: guides },
+    { count: itineraries },
+    { count: blogPosts },
+    { count: galleryImages },
   ] = await Promise.all([
     supabase.from("booking_requests").select("*", { count: "exact", head: true }),
     supabase.from("booking_requests").select("*", { count: "exact", head: true }).eq("admin_seen", false),
     supabase.from("contact_submissions").select("*", { count: "exact", head: true }),
     supabase.from("packages").select("*", { count: "exact", head: true }),
     supabase.from("destinations").select("*", { count: "exact", head: true }),
+    supabase.from("hotels").select("*", { count: "exact", head: true }),
+    supabase.from("guides").select("*", { count: "exact", head: true }),
+    supabase.from("itineraries").select("*", { count: "exact", head: true }),
+    supabase.from("blog_posts").select("*", { count: "exact", head: true }),
+    supabase.from("gallery_images").select("*", { count: "exact", head: true }),
   ]);
 
   const stats = [
@@ -27,6 +37,11 @@ export default async function AdminOverviewPage() {
     { label: t("contactMessages"), value: contacts ?? 0, href: "/admin/contacts" },
     { label: tNav("packages"), value: packages ?? 0, href: "/admin/packages" },
     { label: tNav("destinations"), value: destinations ?? 0, href: "/admin/destinations" },
+    { label: tNav("hotels"), value: hotels ?? 0, href: "/admin/hotels" },
+    { label: tNav("guides"), value: guides ?? 0, href: "/admin/guides" },
+    { label: tNav("itineraries"), value: itineraries ?? 0, href: "/admin/itineraries" },
+    { label: tNav("blog"), value: blogPosts ?? 0, href: "/admin/blog" },
+    { label: tNav("gallery"), value: galleryImages ?? 0, href: "/admin/gallery" },
   ];
 
   const { data: recentBookings } = await supabase
@@ -42,7 +57,7 @@ export default async function AdminOverviewPage() {
         <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {stats.map((s) => (
           <Link
             key={s.label}

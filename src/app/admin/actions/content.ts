@@ -4,16 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
 import { slugify } from "@/lib/admin/notify";
 
-const contentTables = [
-  "packages",
-  "destinations",
-  "hotels",
-  "guides",
-  "itineraries",
-  "blog_posts",
-] as const;
-
-export type ContentTable = (typeof contentTables)[number];
+export type ContentTable = "packages" | "destinations" | "hotels" | "guides" | "itineraries" | "blog_posts";
 
 export async function upsertContent(table: ContentTable, formData: FormData, id?: string) {
   const { supabase } = await requireAdmin();
@@ -44,6 +35,7 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
     duration_days: formData.get("duration_days") ? Number(formData.get("duration_days")) : null,
     latitude: formData.get("latitude") ? Number(formData.get("latitude")) : null,
     longitude: formData.get("longitude") ? Number(formData.get("longitude")) : null,
+    province_slug: String(formData.get("province_slug") ?? "") || null,
     is_published: formData.get("is_published") === "on",
     updated_at: new Date().toISOString(),
   };
@@ -66,6 +58,26 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
 
   revalidatePath(`/admin/${table.replace("_posts", "")}`);
   revalidatePath("/en");
+
+  if (table === "packages") {
+    const destJson = formData.get("package_destinations_json");
+    if (destJson) {
+      try {
+        const entries = JSON.parse(String(destJson)) as Array<{
+          destination_id: string;
+          days: number | null;
+          sort_order: number;
+        }>;
+        const packageId = id ?? ((await supabase.from("packages").select("id").eq("slug", slug).single()).data?.id);
+        if (packageId) {
+          const { setPackageDestinations } = await import("./package-destinations");
+          await setPackageDestinations(packageId, entries);
+        }
+      } catch {
+        // ignore parse errors
+      }
+    }
+  }
 }
 
 export async function deleteContent(table: ContentTable, id: string) {

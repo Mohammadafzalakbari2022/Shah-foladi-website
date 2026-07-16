@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { Menu } from "lucide-react";
 import { SocialLinks } from "./social-links";
-import { PackageDropdown, type PackagePreview } from "./package-dropdown";
+import { PackageDropdown } from "./package-dropdown";
+import type { ProvinceGroup } from "@/lib/package-groups";
 import type { SiteSettings } from "@/lib/site-settings";
 
 const DEFAULT_LOGO = "/brand/logo-source.png";
@@ -29,11 +30,11 @@ const navItems = [
 export function SiteHeader({
   logoUrl,
   settings,
-  packages = [],
+  groups = [],
 }: {
   logoUrl?: string | null;
   settings?: SiteSettings;
-  packages?: PackagePreview[];
+  groups?: ProvinceGroup[];
 }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
@@ -45,9 +46,11 @@ export function SiteHeader({
 
   const closeMenu = () => setOpen(false);
 
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     closeMenu();
   }, [pathname]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     if (!open) return;
@@ -87,7 +90,7 @@ export function SiteHeader({
         <nav className="hidden items-center gap-5 lg:flex">
           {navItems.map((item) =>
             item === "packages" ? (
-              <PackageDropdown key={item} packages={packages} />
+              <PackageDropdown key={item} groups={groups} />
             ) : (
               <Link
                 key={item}
@@ -134,7 +137,8 @@ export function SiteHeader({
             className="relative z-50 border-t border-border bg-background px-4 py-4 shadow-lg md:hidden"
           >
             <nav className="flex flex-col gap-3">
-              {navItems.map((item) => (
+              <PackageDropdown groups={groups} />
+              {navItems.filter((item) => item !== "packages").map((item) => (
                 <Link key={item} href={`/${item}`} onClick={closeMenu} className="py-1 text-base">
                   {t(`nav.${item}`)}
                 </Link>

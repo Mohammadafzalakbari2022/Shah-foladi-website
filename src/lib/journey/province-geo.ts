@@ -67,19 +67,6 @@ export type ViewBounds = {
   height: number;
 };
 
-export function computeViewBounds(
-  points: Array<{ x: number; y: number }>,
-  padding = 12,
-): ViewBounds {
-  const xs = points.map((p) => p.x);
-  const ys = points.map((p) => p.y);
-  const minX = Math.min(...xs) - padding;
-  const minY = Math.min(...ys) - padding;
-  const maxX = Math.max(...xs) + padding;
-  const maxY = Math.max(...ys) + padding;
-  return { minX, minY, width: maxX - minX, height: maxY - minY };
-}
-
 export function toViewBox(bounds: ViewBounds): string {
   return `${bounds.minX} ${bounds.minY} ${bounds.width} ${bounds.height}`;
 }

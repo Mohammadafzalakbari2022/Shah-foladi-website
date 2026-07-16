@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
-import { markBookingSeen, updateBookingNotes } from "@/app/admin/actions/bookings";
+import { markBookingSeen, updateBookingNotes, updateBookingStatus } from "@/app/admin/actions/bookings";
 import { BookingNotesForm } from "@/components/admin/booking-notes-form";
+import { BookingStatusForm } from "@/components/admin/booking-status-form";
 
 export default async function AdminBookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -15,7 +16,7 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">{booking.full_name}</h1>
-        <p className="text-sm text-muted-foreground">Auto-confirmed booking request</p>
+        <p className="text-sm text-muted-foreground">Booking request</p>
       </div>
       <dl className="grid gap-4 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2">
         <Item label="Email" value={booking.email} />
@@ -31,6 +32,7 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
           <p className="mt-2 text-sm text-muted-foreground">{booking.message}</p>
         </div>
       )}
+      <BookingStatusForm bookingId={id} currentStatus={booking.status} action={updateBookingStatus} />
       <BookingNotesForm bookingId={id} defaultNotes={booking.admin_notes ?? ""} action={updateBookingNotes} />
     </div>
   );
