@@ -31,14 +31,18 @@ const BUMP_TEX = "//unpkg.com/three-globe/example/img/earth-topology.png";
 const BG_TEX = "//unpkg.com/three-globe/example/img/night-sky.png";
 
 const FLIGHT_CITIES = [
+  { name: "New York", lat: 40.7128, lng: -74.006 },
   { name: "London", lat: 51.5074, lng: -0.1278 },
   { name: "Paris", lat: 48.8566, lng: 2.3522 },
   { name: "Berlin", lat: 52.52, lng: 13.405 },
   { name: "Istanbul", lat: 41.0082, lng: 28.9784 },
-  { name: "Rome", lat: 41.9028, lng: 12.4964 },
-  { name: "Amsterdam", lat: 52.3676, lng: 4.9041 },
-  { name: "Madrid", lat: 40.4168, lng: -3.7038 },
-  { name: "Warsaw", lat: 52.2297, lng: 21.0122 },
+  { name: "Dubai", lat: 25.2048, lng: 55.2708 },
+  { name: "Delhi", lat: 28.7041, lng: 77.1025 },
+  { name: "Tokyo", lat: 35.6762, lng: 139.6503 },
+  { name: "Beijing", lat: 39.9042, lng: 116.4074 },
+  { name: "Nairobi", lat: -1.2921, lng: 36.8219 },
+  { name: "São Paulo", lat: -23.5505, lng: -46.6333 },
+  { name: "Sydney", lat: -33.8688, lng: 151.2093 },
 ];
 
 const KABUL = { lat: 34.5553, lng: 69.2075 };
@@ -78,6 +82,14 @@ function easeInOut(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
+function bearingTo(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = Math.PI / 180;
+  const dLng = (lng2 - lng1) * R;
+  const y = Math.sin(dLng) * Math.cos(lat2 * R);
+  const x = Math.cos(lat1 * R) * Math.sin(lat2 * R) - Math.sin(lat1 * R) * Math.cos(lat2 * R) * Math.cos(dLng);
+  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+}
+
 /* ══════════════════════════════════════════════════════════════
    PHASE 1 — 3-D Globe with flight arcs + planes
    ══════════════════════════════════════════════════════════════ */
@@ -89,6 +101,7 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
   const [GlobeComp, setGlobeComp] = useState<React.ComponentType<Record<string, unknown>> | null>(null);
   const [planeLats, setPlaneLats] = useState<number[]>(FLIGHT_CITIES.map((c) => c.lat));
   const [planeLngs, setPlaneLngs] = useState<number[]>(FLIGHT_CITIES.map((c) => c.lng));
+  const [planeBearings, setPlaneBearings] = useState<number[]>(FLIGHT_CITIES.map(() => 0));
   const [planeVis, setPlaneVis] = useState<boolean[]>(FLIGHT_CITIES.map(() => false));
   const [arcs, setArcs] = useState<Array<{
     startLat: number; startLng: number; endLat: number; endLng: number;
@@ -111,7 +124,7 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const g = globeRef.current as any;
     if (g) {
-      g.pointOfView({ lat: 20, lng: 40, altitude: 1.8 }, 0);
+      g.pointOfView({ lat: 15, lng: 30, altitude: 2.2 }, 0);
     }
   }, []);
 
@@ -133,7 +146,7 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
           },
         ]);
         setPlaneVis((prev) => { const n = [...prev]; n[i] = true; return n; });
-      }, i * 400);
+      }, i * 250);
     });
 
     function tick() {
@@ -142,22 +155,27 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
 
       const newLats: number[] = [];
       const newLngs: number[] = [];
+      const newBearings: number[] = [];
       FLIGHT_CITIES.forEach((city, i) => {
-        const delay = i * 0.06;
+        const delay = i * 0.04;
         const ct = Math.max(0, Math.min(1, (t - delay) / (1 - delay)));
         const e = easeInOut(ct);
-        newLats.push(city.lat + (KABUL.lat - city.lat) * e);
-        newLngs.push(city.lng + (KABUL.lng - city.lng) * e);
+        const lat = city.lat + (KABUL.lat - city.lat) * e;
+        const lng = city.lng + (KABUL.lng - city.lng) * e;
+        newLats.push(lat);
+        newLngs.push(lng);
+        newBearings.push(bearingTo(lat, lng, KABUL.lat, KABUL.lng));
       });
       setPlaneLats(newLats);
       setPlaneLngs(newLngs);
+      setPlaneBearings(newBearings);
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const g = globeRef.current as any;
       if (g) {
-        const camLat = 20 + (KABUL.lat - 20) * easeInOut(Math.min(t * 1.2, 1));
-        const camLng = 40 + (KABUL.lng - 40) * easeInOut(Math.min(t * 1.2, 1));
-        const alt = 1.8 - 0.8 * easeInOut(Math.min(t * 1.5, 1));
+        const camLat = 15 + (KABUL.lat - 15) * easeInOut(Math.min(t * 1.2, 1));
+        const camLng = 30 + (KABUL.lng - 30) * easeInOut(Math.min(t * 1.2, 1));
+        const alt = 2.2 - 1.0 * easeInOut(Math.min(t * 1.5, 1));
         g.pointOfView({ lat: camLat, lng: camLng, altitude: alt }, 0);
       }
 
@@ -177,7 +195,7 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
   if (!GlobeComp) return null;
 
   const planeData = FLIGHT_CITIES.map((c, i) => ({
-    lat: planeLats[i], lng: planeLngs[i], visible: planeVis[i], idx: i,
+    lat: planeLats[i], lng: planeLngs[i], bearing: planeBearings[i], visible: planeVis[i], idx: i,
   }));
 
   return (
@@ -211,12 +229,12 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
       htmlElementsData={planeData.filter((p) => p.visible)}
       htmlLat="lat"
       htmlLng="lng"
-      htmlElement={(d: { idx: number }) => {
+      htmlElement={(d: { idx: number; bearing: number }) => {
         const el = document.createElement("div");
-        el.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        el.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#fbbf24" stroke="#fff" stroke-width="0.5"/>
         </svg>`;
-        el.style.cssText = "filter: drop-shadow(0 0 6px rgba(251,191,36,0.8)); transition: opacity 0.3s;";
+        el.style.cssText = `filter: drop-shadow(0 0 8px rgba(251,191,36,0.9)); transform: rotate(${d.bearing}deg); transform-origin: center center;`;
         return el;
       }}
       pointsData={arcs.map((a) => ({ lat: a.endLat, lng: a.endLng }))}
@@ -630,7 +648,7 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
           {/* ── 3D canvas area ── */}
           <div
             className="relative mx-auto w-full shrink-0 max-w-[min(100%,42rem)] lg:max-w-4xl"
-            style={{ height: "min(50vh, 420px)", width: "100%" }}
+            style={{ height: "min(60vh, 480px)", width: "100%" }}
           >
             {/* globe phase */}
             {(phase === "globe" || phase === "zoom") && (
