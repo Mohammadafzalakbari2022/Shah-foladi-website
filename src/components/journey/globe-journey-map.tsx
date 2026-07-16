@@ -7,7 +7,6 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/config";
 import { localizedField } from "@/lib/content";
 import { lookupProvince, provinceSlug } from "@/lib/journey/province-geo";
-import { AFGHANISTAN_OUTLINE_PATH, MAP_GEO_BOUNDS, MAP_WIDTH } from "@/lib/journey/afghanistan-outline";
 
 type Stop = {
   id: string;
@@ -47,31 +46,9 @@ const FLIGHT_CITIES = [
 
 const KABUL = { lat: 34.5553, lng: 69.2075 };
 
-const GLOBE_FLIGHT_DURATION_MS = 3000;
-const ZOOM_DURATION_MS = 1200;
-const MAP_TRAVEL_DURATION_MS = 10000;
-
-/* ── svg path → three.js shape helper ──────────────────────── */
-
-function parseSvgPath(d: string): { x: number; y: number }[] {
-  const nums = d.replace(/[MLZmlz]/gi, " ").split(/\s+/).filter(Boolean).map(Number);
-  const pts: { x: number; y: number }[] = [];
-  for (let i = 0; i + 1 < nums.length; i += 2) {
-    if (!isNaN(nums[i]) && !isNaN(nums[i + 1])) {
-      pts.push({ x: nums[i], y: nums[i + 1] });
-    }
-  }
-  return pts;
-}
-
-/* ── lat/lng → 3-D map coords (centred at origin) ──────────── */
-
-function latLngTo3D(lat: number, lng: number, scale = 0.06) {
-  const { lngMin, lngMax, latMin, latMax } = MAP_GEO_BOUNDS;
-  const nx = ((lng - lngMin) / (lngMax - lngMin)) * MAP_WIDTH;
-  const ny = ((latMax - lat) / (latMax - latMin)) * 100;
-  return { x: (nx - MAP_WIDTH / 2) * scale, z: (ny - 50) * scale };
-}
+const FLIGHT_MS = 3000;
+const ZOOM_MS = 2000;
+const EXPLORE_MS = 10000;
 
 /* ── easing ─────────────────────────────────────────────────── */
 
@@ -80,110 +57,209 @@ function easeInOut(t: number) {
 }
 
 /* ══════════════════════════════════════════════════════════════
-   PHASE 1 — 3-D Globe with flight arcs + planes
+   Single globe component — flights → zoom → explore
+   All on the same react-globe.gl instance so it feels like
+   one continuous zoom from space into Afghanistan.
    ══════════════════════════════════════════════════════════════ */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
+function JourneyGlobe({ geoStops, onActiveChange, onDone }: {
+  geoStops: Array<Stop & { lat: number; lng: number }>;
+  onActiveChange: (i: number) => void;
+  onDone: () => void;
+}) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const globeRef = useRef<any>(null);
-  const [GlobeComp, setGlobeComp] = useState<React.ComponentType<Record<string, unknown>> | null>(null);
-  const [planeLats, setPlaneLats] = useState<number[]>(FLIGHT_CITIES.map((c) => c.lat));
-  const [planeLngs, setPlaneLngs] = useState<number[]>(FLIGHT_CITIES.map((c) => c.lng));
-  const [planeVis, setPlaneVis] = useState<boolean[]>(FLIGHT_CITIES.map(() => false));
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [GlobeComp, setGlobeComp] = useState<React.ComponentType<any> | null>(null);
+  const [isReady, setIsReady] = useState(false);
+
   const [arcs, setArcs] = useState<Array<{
     startLat: number; startLng: number; endLat: number; endLng: number;
     color: string[]; dashLen: number; dashGap: number;
   }>>([]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [elements, setElements] = useState<any[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [points, setPoints] = useState<any[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [labels, setLabels] = useState<any[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [paths, setPaths] = useState<any[]>([]);
+
   const rafRef = useRef(0);
+  const phaseRef = useRef<"idle" | "flights" | "zoom" | "explore" | "done">("idle");
   const startRef = useRef(0);
-  const onPhaseCompleteRef = useRef(onPhaseComplete);
-  onPhaseCompleteRef.current = onPhaseComplete;
+  const activeIdxRef = useRef(-1);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
+  const onActiveChangeRef = useRef(onActiveChange);
+  onActiveChangeRef.current = onActiveChange;
+  const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  const [isGlobeReady, setIsGlobeReady] = useState(false);
-
-  // dynamic import
   useEffect(() => {
-    import("react-globe.gl").then((m) => setGlobeComp(() => (m.default ?? m) as React.ComponentType<Record<string, unknown>>)).catch((err) => {
-      console.error("[GlobeFlights] react-globe.gl import failed:", err);
+    import("react-globe.gl").then((m) =>
+      setGlobeComp(() => (m.default ?? m) as React.ComponentType<Record<string, unknown>>),
+    ).catch((err) => {
+      console.error("[JourneyGlobe] react-globe.gl import failed:", err);
     });
   }, []);
 
   const onGlobeReady = useCallback(() => {
-    setIsGlobeReady(true);
+    setIsReady(true);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const g = globeRef.current as any;
-    if (g) {
-      g.pointOfView({ lat: 15, lng: 30, altitude: 2.2 }, 0);
-    }
+    if (g) g.pointOfView({ lat: 15, lng: 30, altitude: 2.2 }, 0);
   }, []);
 
-  // start flights once globe is ready
   useEffect(() => {
-    if (!isGlobeReady) return;
-    startRef.current = performance.now();
+    if (!isReady || !GlobeComp) return;
 
-    // stagger arc appearances
+    phaseRef.current = "flights";
+    startRef.current = performance.now();
+    activeIdxRef.current = -1;
+
     FLIGHT_CITIES.forEach((_, i) => {
-      setTimeout(() => {
+      const id = setTimeout(() => {
         setArcs((prev) => [
           ...prev,
           {
             startLat: FLIGHT_CITIES[i].lat, startLng: FLIGHT_CITIES[i].lng,
             endLat: KABUL.lat, endLng: KABUL.lng,
-            color: ["#2dd4bf", "#fbbf24"],
-            dashLen: 0.4, dashGap: 0.15,
+            color: ["#2dd4bf", "#fbbf24"], dashLen: 0.4, dashGap: 0.15,
           },
         ]);
-        setPlaneVis((prev) => { const n = [...prev]; n[i] = true; return n; });
-      }, i * 100);
+        setElements((prev) => [
+          ...prev,
+          { lat: FLIGHT_CITIES[i].lat, lng: FLIGHT_CITIES[i].lng, type: "plane", idx: i },
+        ]);
+      }, i * 80);
+      timeoutsRef.current.push(id);
     });
 
     function tick() {
-      const elapsed = performance.now() - startRef.current;
-      const t = Math.min(elapsed / GLOBE_FLIGHT_DURATION_MS, 1);
-
-      const newLats: number[] = [];
-      const newLngs: number[] = [];
-      FLIGHT_CITIES.forEach((city, i) => {
-        const delay = i * 0.04;
-        const ct = Math.max(0, Math.min(1, (t - delay) / (1 - delay)));
-        const e = easeInOut(ct);
-        newLats.push(city.lat + (KABUL.lat - city.lat) * e);
-        newLngs.push(city.lng + (KABUL.lng - city.lng) * e);
-      });
-      setPlaneLats(newLats);
-      setPlaneLngs(newLngs);
-
+      const now = performance.now();
+      const elapsed = now - startRef.current;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const g = globeRef.current as any;
-      if (g) {
-        const camLat = 15 + (KABUL.lat - 15) * easeInOut(Math.min(t * 1.2, 1));
-        const camLng = 30 + (KABUL.lng - 30) * easeInOut(Math.min(t * 1.2, 1));
-        const alt = 2.2 - 1.0 * easeInOut(Math.min(t * 1.5, 1));
-        g.pointOfView({ lat: camLat, lng: camLng, altitude: alt }, 0);
+      const phase = phaseRef.current;
+
+      if (phase === "flights") {
+        const t = Math.min(elapsed / FLIGHT_MS, 1);
+
+        setElements(
+          FLIGHT_CITIES.map((c, i) => {
+            const delay = i * 0.04;
+            const ct = Math.max(0, Math.min(1, (t - delay) / (1 - delay)));
+            const e = easeInOut(ct);
+            return {
+              lat: c.lat + (KABUL.lat - c.lat) * e,
+              lng: c.lng + (KABUL.lng - c.lng) * e,
+              type: "plane", idx: i,
+            };
+          }),
+        );
+
+        if (g) {
+          const camLat = 15 + (KABUL.lat - 15) * easeInOut(Math.min(t * 1.2, 1));
+          const camLng = 30 + (KABUL.lng - 30) * easeInOut(Math.min(t * 1.2, 1));
+          const alt = 2.2 - 1.0 * easeInOut(Math.min(t * 1.5, 1));
+          g.pointOfView({ lat: camLat, lng: camLng, altitude: alt }, 0);
+        }
+
+        if (t >= 1) {
+          phaseRef.current = "zoom";
+          startRef.current = now;
+          setArcs([]);
+          setElements([]);
+        }
+      } else if (phase === "zoom") {
+        const t = Math.min(elapsed / ZOOM_MS, 1);
+
+        if (g) {
+          const alt = 1.2 - 0.6 * easeInOut(t);
+          g.pointOfView({ lat: KABUL.lat, lng: KABUL.lng, altitude: alt }, 0);
+        }
+
+        if (t >= 1) {
+          phaseRef.current = "explore";
+          startRef.current = now;
+
+          setPoints(
+            geoStops.map((s, i) => ({
+              lat: s.lat, lng: s.lng,
+              color: i === 0 ? "#22c55e" : i === geoStops.length - 1 ? "#ef4444" : "#fbbf24",
+              size: 0.1,
+            })),
+          );
+          setLabels(
+            geoStops.map((s) => ({ lat: s.lat, lng: s.lng, text: s.province_name })),
+          );
+          setPaths(
+            geoStops.slice(0, -1).map((s, i) => ({
+              startLat: s.lat, startLng: s.lng,
+              endLat: geoStops[i + 1].lat, endLng: geoStops[i + 1].lng,
+              color: "#2dd4bf",
+            })),
+          );
+        }
+      } else if (phase === "explore") {
+        const t = Math.min(elapsed / EXPLORE_MS, 1);
+
+        const totalSeg = geoStops.length - 1;
+        const rawIdx = t * totalSeg;
+        const segIdx = Math.min(Math.floor(rawIdx), totalSeg - 1);
+        const segT = rawIdx - segIdx;
+
+        const from = geoStops[segIdx];
+        const to = geoStops[Math.min(segIdx + 1, geoStops.length - 1)];
+        const vLat = from.lat + (to.lat - from.lat) * segT;
+        const vLng = from.lng + (to.lng - from.lng) * segT;
+        const angle = Math.atan2(to.lng - from.lng, to.lat - from.lat);
+
+        setElements([{ lat: vLat, lng: vLng, type: "van", angle }]);
+
+        if (g) {
+          g.pointOfView({ lat: vLat, lng: vLng, altitude: 0.5 }, 0);
+        }
+
+        if (segIdx !== activeIdxRef.current) {
+          activeIdxRef.current = segIdx;
+          onActiveChangeRef.current(segIdx);
+
+          setPoints((prev) =>
+            prev.map((p, i) => ({
+              ...p,
+              color: i === segIdx ? "#22c55e" : i === 0 ? "#22c55e" : i === geoStops.length - 1 ? "#ef4444" : "#fbbf24",
+              size: i === segIdx ? 0.15 : 0.1,
+            })),
+          );
+        }
+
+        if (t >= 1) {
+          phaseRef.current = "done";
+          const id = setTimeout(() => onDoneRef.current(), 1200);
+          timeoutsRef.current.push(id);
+        }
       }
 
-      if (t < 1) {
+      if (phase !== "idle" && phase !== "done") {
         rafRef.current = requestAnimationFrame(tick);
-      } else {
-        setTimeout(() => onPhaseCompleteRef.current(), 400);
       }
     }
+
     rafRef.current = requestAnimationFrame(tick);
 
-    return () => cancelAnimationFrame(rafRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isGlobeReady]);
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      timeoutsRef.current.forEach(clearTimeout);
+      timeoutsRef.current = [];
+    };
+  }, [isReady, GlobeComp, geoStops]);
 
   if (!GlobeComp) return null;
 
-  const planeData = FLIGHT_CITIES.map((c, i) => ({
-    lat: planeLats[i], lng: planeLngs[i], visible: planeVis[i], idx: i,
-  }));
-
   return (
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     <GlobeComp
       ref={globeRef}
       globeImageUrl={EARTH_TEX}
@@ -210,294 +286,77 @@ function GlobeFlights({ onPhaseComplete }: { onPhaseComplete: () => void }) {
       arcStroke={0.2}
       arcCurveResolution={64}
       arcsTransitionDuration={300}
-      htmlElementsData={planeData.filter((p) => p.visible)}
+      htmlElementsData={elements}
       htmlLat="lat"
       htmlLng="lng"
-      htmlElement={() => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      htmlElement={(d: any) => {
         const el = document.createElement("div");
-        el.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#fbbf24" stroke="#fff" stroke-width="0.5"/>
-        </svg>`;
-        el.style.cssText = "filter: drop-shadow(0 0 8px rgba(251,191,36,0.9)); pointer-events: none;";
+        if (d.type === "van") {
+          el.innerHTML = `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="12" width="20" height="12" rx="3" fill="#0ea5e9" stroke="#fff" stroke-width="1"/>
+            <rect x="6" y="6" width="12" height="8" rx="2" fill="#7dd3fc" stroke="#fff" stroke-width="0.8"/>
+            <circle cx="9" cy="26" r="2.5" fill="#1e293b" stroke="#475569" stroke-width="0.5"/>
+            <circle cx="19" cy="26" r="2.5" fill="#1e293b" stroke="#475569" stroke-width="0.5"/>
+            <rect x="24" y="14" width="5" height="4" rx="1" fill="#fef08a"/>
+          </svg>`;
+          el.style.cssText = `filter: drop-shadow(0 0 10px rgba(14,165,233,0.9)); transform: rotate(${d.angle ?? 0}rad);`;
+        } else {
+          el.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 00-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#fbbf24" stroke="#fff" stroke-width="0.5"/>
+          </svg>`;
+          el.style.cssText = "filter: drop-shadow(0 0 8px rgba(251,191,36,0.9)); pointer-events: none;";
+        }
         return el;
       }}
-      pointsData={arcs.map((a) => ({ lat: a.endLat, lng: a.endLng }))}
+      pointsData={points}
       pointLat="lat"
       pointLng="lng"
-      pointColor={() => "#2dd4bf"}
-      pointAltitude={0.01}
-      pointRadius={0.25}
-      pointsTransitionDuration={0}
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      pointColor={(d: any) => d.color}
+      pointAltitude={0.015}
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      pointRadius={(d: any) => d.size ?? 0.1}
+      pointsTransitionDuration={500}
+      labelsData={labels}
+      labelLat="lat"
+      labelLng="lng"
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      labelText={(d: any) => d.text}
+      labelSize={1.2}
+      labelColor={() => "#ffffff"}
+      labelResolution={2}
+      labelAltitude={0.02}
+      labelIncludeDot={true}
+      labelDotRadius={0.05}
+      pathsData={paths}
+      pathStartLat="startLat"
+      pathStartLng="startLng"
+      pathEndLat="endLat"
+      pathEndLng="endLng"
+      pathColor="color"
+      pathStroke={0.3}
+      pathAltitude={0.01}
+      pathDashLength={0.2}
+      pathDashGap={0.1}
+      pathDashAnimateTime={2000}
+      pathTransitionDuration={300}
     />
   );
 }
 
 /* ══════════════════════════════════════════════════════════════
-   PHASE 2 — 3-D Afghanistan Map + Van
-   ══════════════════════════════════════════════════════════════ */
-
-function AfghanistanMap3D({
-  geoStops,
-  activeIdx,
-  onActiveChange,
-  onDone,
-}: {
-  geoStops: Array<Stop & { lat: number; lng: number }>;
-  activeIdx: number;
-  onActiveChange: (i: number) => void;
-  onDone: () => void;
-}) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const sceneRef = useRef<any>(null);
-  const rafRef = useRef(0);
-  const startRef = useRef(0);
-  const lastNotifiedRef = useRef(-1);
-  const resizeCleanupRef = useRef<(() => void) | null>(null);
-  const onDoneRef = useRef(onDone);
-  onDoneRef.current = onDone;
-  const onActiveChangeRef = useRef(onActiveChange);
-  onActiveChangeRef.current = onActiveChange;
-
-  useEffect(() => {
-    if (!containerRef.current || geoStops.length < 2) {
-      console.log("[AfghanistanMap3D] skipped — container:", !!containerRef.current, "stops:", geoStops.length);
-      return;
-    }
-    const container = containerRef.current;
-    console.log("[AfghanistanMap3D] mounting — container:", container.clientWidth, "x", container.clientHeight);
-
-    let disposed = false;
-
-    import("three").then((THREE) => {
-      if (disposed) return;
-
-      const w = container.clientWidth || 400;
-      const h = container.clientHeight || 300;
-
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x0c1220);
-
-      const camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 100);
-      camera.position.set(0, 6, 5);
-      camera.lookAt(0, 0, 0);
-
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-      renderer.setSize(w, h);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      container.appendChild(renderer.domElement);
-
-      // lights
-      scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-      const dir = new THREE.DirectionalLight(0xffffff, 0.8);
-      dir.position.set(5, 8, 3);
-      scene.add(dir);
-
-      // ── Afghanistan terrain ──
-      const outlinePts = parseSvgPath(AFGHANISTAN_OUTLINE_PATH);
-      const shape = new THREE.Shape();
-      const sc = 0.06;
-      shape.moveTo((outlinePts[0].x - MAP_WIDTH / 2) * sc, (outlinePts[0].y - 50) * sc);
-      for (let i = 1; i < outlinePts.length; i++) {
-        shape.lineTo((outlinePts[i].x - MAP_WIDTH / 2) * sc, (outlinePts[i].y - 50) * sc);
-      }
-      shape.closePath();
-
-      const terrainGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.15, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
-      const terrainMat = new THREE.MeshStandardMaterial({ color: 0x1a5c3a, roughness: 0.85, metalness: 0.05 });
-      const terrain = new THREE.Mesh(terrainGeo, terrainMat);
-      terrain.rotation.x = -Math.PI / 2;
-      terrain.position.y = -0.08;
-      scene.add(terrain);
-
-      // border outline
-      const borderPts = outlinePts.map((p) => new THREE.Vector3((p.x - MAP_WIDTH / 2) * sc, 0.08, (p.y - 50) * sc));
-      borderPts.push(borderPts[0].clone());
-      const borderGeo = new THREE.BufferGeometry().setFromPoints(borderPts);
-      const borderLine = new THREE.Line(borderGeo, new THREE.LineBasicMaterial({ color: 0x5eead4, linewidth: 1 }));
-      scene.add(borderLine);
-
-      // ── route ──
-      const routePoints = geoStops.map((s) => latLngTo3D(s.lat, s.lng, sc));
-      if (routePoints.length >= 2) {
-        const curve = new THREE.CatmullRomCurve3(
-          routePoints.map((p) => new THREE.Vector3(p.x, 0.16, p.z)),
-          false, "centripetal", 0.5,
-        );
-        const tubeGeo = new THREE.TubeGeometry(curve, 128, 0.03, 8, false);
-        const tubeMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x2dd4bf, emissiveIntensity: 0.3, roughness: 0.4 });
-        scene.add(new THREE.Mesh(tubeGeo, tubeMat));
-      }
-
-      // ── province markers ──
-      const markers: ReturnType<typeof createMarker>[] = [];
-      function createMarker(pos: { x: number; z: number }, color: number) {
-        const geo = new THREE.ConeGeometry(0.08, 0.25, 12);
-        const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.5, roughness: 0.3 });
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.position.set(pos.x, 0.25, pos.z);
-        scene.add(mesh);
-
-        // glow ring
-        const ringGeo = new THREE.RingGeometry(0.1, 0.16, 32);
-        const ringMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.4, side: THREE.DoubleSide });
-        const ring = new THREE.Mesh(ringGeo, ringMat);
-        ring.rotation.x = -Math.PI / 2;
-        ring.position.set(pos.x, 0.09, pos.z);
-        scene.add(ring);
-
-        return { mesh, ring };
-      }
-
-      routePoints.forEach((p, i) => {
-        markers.push(createMarker(p, i === 0 ? 0x22c55e : i === routePoints.length - 1 ? 0xef4444 : 0xfbbf24));
-      });
-
-      // ── van ──
-      const vanGroup = new THREE.Group();
-      const bodyGeo = new THREE.BoxGeometry(0.18, 0.1, 0.1);
-      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.3, metalness: 0.4 });
-      const body = new THREE.Mesh(bodyGeo, bodyMat);
-      body.position.y = 0.12;
-      vanGroup.add(body);
-
-      const cabinGeo = new THREE.BoxGeometry(0.1, 0.07, 0.09);
-      const cabinMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.2, metalness: 0.3 });
-      const cabin = new THREE.Mesh(cabinGeo, cabinMat);
-      cabin.position.set(-0.02, 0.2, 0);
-      vanGroup.add(cabin);
-
-      // wheels
-      const wheelGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.02, 12);
-      const wheelMat = new THREE.MeshStandardMaterial({ color: 0x333333 });
-      [[-0.05, 0, 0.06], [-0.05, 0, -0.06], [0.05, 0, 0.06], [0.05, 0, -0.06]].forEach(([x, y, z]) => {
-        const w = new THREE.Mesh(wheelGeo, wheelMat);
-        w.rotation.x = Math.PI / 2;
-        w.position.set(x, y + 0.04, z);
-        vanGroup.add(w);
-      });
-
-      // headlight
-      const lightGeo = new THREE.SphereGeometry(0.015, 8, 8);
-      const lightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-      const hl = new THREE.Mesh(lightGeo, lightMat);
-      hl.position.set(0.1, 0.12, 0);
-      vanGroup.add(hl);
-
-      vanGroup.position.set(routePoints[0].x, 0.16, routePoints[0].z);
-      scene.add(vanGroup);
-
-      sceneRef.current = { THREE, scene, camera, renderer, vanGroup, routePoints, markers };
-      startRef.current = performance.now();
-      console.log("[AfghanistanMap3D] scene created, starting animation");
-
-      // ── animation loop ──
-      function animate() {
-        const ctx = sceneRef.current;
-        if (!ctx) return;
-        const elapsed = performance.now() - startRef.current;
-        const t = Math.min(elapsed / MAP_TRAVEL_DURATION_MS, 1);
-
-        // move van along route
-        const totalSegments = ctx.routePoints.length - 1;
-        const rawIdx = t * totalSegments;
-        const segIdx = Math.min(Math.floor(rawIdx), totalSegments - 1);
-        const segT = rawIdx - segIdx;
-
-        const from = ctx.routePoints[segIdx];
-        const to = ctx.routePoints[Math.min(segIdx + 1, ctx.routePoints.length - 1)];
-        const vx = from.x + (to.x - from.x) * segT;
-        const vz = from.z + (to.z - from.z) * segT;
-        ctx.vanGroup.position.set(vx, 0.16, vz);
-
-        // face direction
-        const angle = Math.atan2(to.z - from.z, to.x - from.x);
-        ctx.vanGroup.rotation.y = -angle + Math.PI / 2;
-
-        // bounce
-        ctx.vanGroup.position.y = 0.16 + Math.sin(performance.now() * 0.008) * 0.008;
-
-        // camera follow
-        ctx.camera.position.set(vx * 0.7, 5 + Math.sin(t * Math.PI) * 0.5, vz * 0.7 + 4.5);
-        ctx.camera.lookAt(vx, 0, vz);
-
-        // pulse active marker
-        ctx.markers.forEach((m: { ring: { material: { opacity: number } }; mesh: { scale: { setScalar: (s: number) => void } } }, i: number) => {
-          const isActive = i === segIdx;
-          m.ring.material.opacity = isActive ? 0.8 : 0.3;
-          m.mesh.scale.setScalar(isActive ? 1.3 + Math.sin(performance.now() * 0.005) * 0.15 : 1);
-        });
-
-        // notify active stop only when it changes
-        if (segIdx !== lastNotifiedRef.current) {
-          lastNotifiedRef.current = segIdx;
-          onActiveChangeRef.current(segIdx);
-        }
-
-        ctx.renderer.render(ctx.scene, ctx.camera);
-        rafRef.current = requestAnimationFrame(animate);
-      }
-      rafRef.current = requestAnimationFrame(animate);
-
-      // resize handler — attach here so cleanup in useEffect return works
-      function onResize() {
-        const c = sceneRef.current;
-        if (!c || !container.clientWidth) return;
-        const w2 = container.clientWidth;
-        const h2 = container.clientHeight;
-        c.camera.aspect = w2 / h2;
-        c.camera.updateProjectionMatrix();
-        c.renderer.setSize(w2, h2);
-      }
-      window.addEventListener("resize", onResize);
-
-      // store cleanup for useEffect return
-      resizeCleanupRef.current = () => window.removeEventListener("resize", onResize);
-    }).catch((err) => {
-      console.error("[AfghanistanMap3D] Three.js import failed:", err);
-    });
-
-    return () => {
-      disposed = true;
-      cancelAnimationFrame(rafRef.current);
-      resizeCleanupRef.current?.();
-      const ctx = sceneRef.current;
-      if (ctx) {
-        ctx.renderer.dispose();
-        ctx.renderer.domElement.remove();
-        sceneRef.current = null;
-      }
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geoStops.length]);
-
-  // trigger done when animation completes
-  useEffect(() => {
-    if (activeIdx >= geoStops.length - 1) {
-      const t = setTimeout(() => onDoneRef.current(), 1200);
-      return () => clearTimeout(t);
-    }
-  }, [activeIdx, geoStops.length]);
-
-  return <div ref={containerRef} className="h-full w-full" />;
-}
-
-/* ══════════════════════════════════════════════════════════════
-   MAIN ORCHESTRATOR
+   ORCHESTRATOR — section, info card, celebration
    ══════════════════════════════════════════════════════════════ */
 
 export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
   const t = useTranslations("journey");
   const locale = useLocale() as Locale;
   const sectionRef = useRef<HTMLDivElement>(null);
-  const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  const [phase, setPhase] = useState<"idle" | "globe" | "zoom" | "map" | "done">("idle");
+  const [active, setActive] = useState<"idle" | "active" | "done">("idle");
   const [activeIdx, setActiveIdx] = useState(-1);
   const [showCelebration, setShowCelebration] = useState(false);
-
-  const phaseRef = useRef(phase);
-  phaseRef.current = phase;
 
   const sorted = useMemo(() => [...stops].sort((a, b) => a.sort_order - b.sort_order), [stops]);
   const stopsKey = sorted.map((s) => s.id).join(",");
@@ -509,44 +368,33 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
     });
   }, [sorted]);
 
-  const active = activeIdx >= 0 ? sorted[activeIdx] : null;
+  const currentStop = activeIdx >= 0 ? sorted[activeIdx] : null;
 
-  const stopTitle = (stop: Stop) => localizedField(stop, locale, "title");
+  const stopTitle = (stop: Stop) => localizedField(stop, locale, "title") || stop.province_name;
   const stopDescription = (stop: Stop) => localizedField(stop, locale, "description") || null;
 
-  const clearAllTimeouts = useCallback(() => {
-    timeoutsRef.current.forEach(clearTimeout);
-    timeoutsRef.current = [];
-  }, []);
-
-  const handleGlobeComplete = useCallback(() => {
-    console.log("[Journey] globe flights complete → zoom");
-    setPhase("zoom");
-    const t1 = setTimeout(() => {
-      console.log("[Journey] zoom complete → map");
-      setPhase("map");
-    }, ZOOM_DURATION_MS);
-    timeoutsRef.current.push(t1);
-  }, []);
-
-  const handleMapDone = useCallback(() => {
-    setShowCelebration(true);
-    setPhase("done");
-  }, []);
-
-  const handleMapActive = useCallback((i: number) => {
+  const handleActiveChange = useCallback((i: number) => {
     setActiveIdx(i);
   }, []);
 
-  // start on scroll — use low threshold so section barely visible triggers start
+  const handleDone = useCallback(() => {
+    setShowCelebration(true);
+    setActive("done");
+  }, []);
+
   useEffect(() => {
     if (!sectionRef.current || sorted.length < 2) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const cur = phaseRef.current;
-        if (entry.isIntersecting && cur === "idle") {
-          setPhase("globe");
+        if (entry.isIntersecting) {
+          setActive("active");
+          setActiveIdx(-1);
+          setShowCelebration(false);
+        } else {
+          setActive("idle");
+          setActiveIdx(-1);
+          setShowCelebration(false);
         }
       },
       { threshold: 0.05 },
@@ -556,49 +404,12 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stopsKey, sorted.length]);
 
-  // restart when scrolled far away (only when fully out of view)
-  useEffect(() => {
-    if (!sectionRef.current || sorted.length < 2) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const cur = phaseRef.current;
-        if (!entry.isIntersecting && cur !== "idle" && cur !== "globe" && cur !== "zoom" && cur !== "map") {
-          clearAllTimeouts();
-          setPhase("idle");
-          setActiveIdx(-1);
-          setShowCelebration(false);
-        }
-      },
-      { threshold: 0 },
-    );
-    observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stopsKey, sorted.length]);
-
-  useEffect(() => {
-    return () => clearAllTimeouts();
-  }, [clearAllTimeouts]);
-
   if (sorted.length < 2) return null;
 
   return (
     <section ref={sectionRef} className="relative w-full">
       <div className="relative w-full overflow-hidden bg-slate-950" style={{ height: "min(85vh, 700px)" }}>
 
-        {/* ── background image (fades in during map phase) ── */}
-        <div className="absolute inset-0">
-          {active && active.image_url && (phase === "map" || phase === "done") ? (
-            <div key={active.id} className="absolute inset-0 journey-ken-burns overflow-hidden transition-opacity duration-1000">
-              <Image src={active.image_url} alt="" fill className="object-cover" sizes="100vw" priority />
-            </div>
-          ) : null}
-          <div className="absolute inset-0 bg-black/25" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
-        </div>
-
-        {/* ── celebration confetti ── */}
         {showCelebration && (
           <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden" aria-hidden>
             {Array.from({ length: 24 }).map((_, i) => (
@@ -622,30 +433,28 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
           </div>
         )}
 
-        {/* ── content overlay ── */}
         <div className="relative z-10 flex h-full w-full flex-col items-center justify-center px-3 py-3 sm:px-6 sm:py-4">
-          {/* header */}
           <div className="mb-2 flex w-full max-w-[min(100%,42rem)] shrink-0 flex-col items-start lg:max-w-4xl">
             <p className="w-full text-center text-[10px] uppercase tracking-[0.35em] text-teal-300/90 sm:text-xs">{t("mapLabel")}</p>
             <h2 className="mt-1 w-full text-center text-base font-semibold text-white drop-shadow-lg sm:text-2xl lg:text-3xl">
               {t("title")}
             </h2>
 
-            {active ? (
+            {currentStop ? (
               <Link
                 key={activeIdx}
-                href={`/provinces/${provinceSlug(active.province_name)}`}
+                href={`/provinces/${provinceSlug(currentStop.province_name)}`}
                 className="journey-stop-reveal mt-3 flex max-w-[220px] items-center gap-2 rounded-xl border border-white/25 bg-black/50 p-2 backdrop-blur-md transition hover:border-teal-300/70 hover:bg-black/65 sm:max-w-[240px] sm:p-2.5"
               >
-                {active.image_url && (
+                {currentStop.image_url && (
                   <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-teal-300/70 sm:h-11 sm:w-11">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={active.image_url} alt={active.province_name} className="h-full w-full object-cover" />
+                    <img src={currentStop.image_url} alt={currentStop.province_name} className="h-full w-full object-cover" />
                   </div>
                 )}
                 <div className="min-w-0 text-start">
                   <p className="text-[8px] uppercase tracking-widest text-teal-300 sm:text-[9px]">{t("nowVisiting")}</p>
-                  <p className="truncate text-xs font-semibold text-white sm:text-sm">{active.province_name}</p>
+                  <p className="truncate text-xs font-semibold text-white sm:text-sm">{currentStop.province_name}</p>
                   <p className="text-[8px] text-white/55 sm:text-[9px]">{t("tapDetails")}</p>
                 </div>
               </Link>
@@ -654,50 +463,34 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
             )}
           </div>
 
-          {/* ── 3D canvas area ── */}
           <div
             className="relative mx-auto w-full shrink-0 max-w-[min(100%,42rem)] lg:max-w-4xl"
             style={{ height: "min(60vh, 480px)", width: "100%" }}
           >
-            {/* globe phase */}
-            {(phase === "globe" || phase === "zoom") && (
-              <div
-                className="absolute inset-0 transition-opacity duration-1000"
-                style={{ opacity: phase === "zoom" ? 0 : 1 }}
-              >
-                <GlobeFlights onPhaseComplete={handleGlobeComplete} />
-              </div>
-            )}
-
-            {/* map phase */}
-            {(phase === "map" || phase === "done") && (
-              <div className="absolute inset-0 transition-opacity duration-1000" style={{ opacity: 1 }}>
-                <AfghanistanMap3D
-                  geoStops={geoStops}
-                  activeIdx={activeIdx}
-                  onActiveChange={handleMapActive}
-                  onDone={handleMapDone}
-                />
-              </div>
+            {active === "active" && (
+              <JourneyGlobe
+                geoStops={geoStops}
+                onActiveChange={handleActiveChange}
+                onDone={handleDone}
+              />
             )}
           </div>
 
-          {/* ── stop info ── */}
           <div className="mt-2 max-w-lg shrink-0 px-2 text-center sm:mt-3">
-            {active && (phase === "map" || phase === "done") ? (
+            {currentStop && (active === "active" || active === "done") ? (
               <div key={activeIdx} className="journey-stop-reveal transition-opacity duration-500">
-                <h3 className="text-base font-semibold text-white drop-shadow-md sm:text-xl">{stopTitle(active)}</h3>
-                {stopDescription(active) && (
-                  <p className="mt-1.5 text-xs leading-relaxed text-white/85 sm:mt-2 sm:text-sm">{stopDescription(active)}</p>
+                <h3 className="text-base font-semibold text-white drop-shadow-md sm:text-xl">{stopTitle(currentStop)}</h3>
+                {stopDescription(currentStop) && (
+                  <p className="mt-1.5 text-xs leading-relaxed text-white/85 sm:mt-2 sm:text-sm">{stopDescription(currentStop)}</p>
                 )}
                 <Link
-                  href={`/provinces/${provinceSlug(active.province_name)}`}
+                  href={`/provinces/${provinceSlug(currentStop.province_name)}`}
                   className="mt-3 inline-flex rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20 sm:text-sm"
                 >
-                  {t("explore", { province: active.province_name })}
+                  {t("explore", { province: currentStop.province_name })}
                 </Link>
               </div>
-            ) : phase === "globe" ? (
+            ) : active === "idle" ? (
               <p className="text-xs text-white/60 sm:text-sm">{t("scrollHint")}</p>
             ) : null}
           </div>
