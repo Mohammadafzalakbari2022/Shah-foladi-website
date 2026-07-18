@@ -358,11 +358,17 @@ export async function upsertGalleryImage(formData: FormData, id?: string): Promi
   if (imageUrl) payload.image_url = imageUrl;
 
   if (id) {
-    const { error } = await supabase.from("gallery_images").update(payload).eq("id", id);
+    const { data: updated, error } = await supabase
+      .from("gallery_images")
+      .update(payload)
+      .eq("id", id)
+      .select("id");
     if (error) return actionFail(error.message);
+    if (!updated?.length) return actionFail("Update failed — image not found or permission denied.");
   } else {
-    const { error } = await supabase.from("gallery_images").insert(payload);
+    const { data: inserted, error } = await supabase.from("gallery_images").insert(payload).select("id");
     if (error) return actionFail(error.message);
+    if (!inserted?.length) return actionFail("Insert failed — permission denied.");
   }
   revalidatePath("/admin/gallery");
   revalidatePath("/");
@@ -374,8 +380,40 @@ export async function upsertGalleryImage(formData: FormData, id?: string): Promi
 
 export async function deleteGalleryImage(id: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
-  const { error } = await supabase.from("gallery_images").delete().eq("id", id);
+
+  const { data: existing, error: fetchError } = await supabase
+    .from("gallery_images")
+    .select("id, image_url")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (fetchError) return actionFail(fetchError.message);
+  if (!existing) return actionFail("Image not found or you do not have permission to delete it.");
+
+  const { data: deleted, error } = await supabase
+    .from("gallery_images")
+    .delete()
+    .eq("id", id)
+    .select("id");
+
   if (error) return actionFail(error.message);
+  if (!deleted?.length) {
+    return actionFail("Delete failed — no rows removed. Check admin permissions.");
+  }
+
+  // Best-effort storage cleanup for Supabase-hosted gallery files
+  const imageUrl = existing.image_url as string | null;
+  if (imageUrl) {
+    const marker = "/storage/v1/object/public/gallery/";
+    const idx = imageUrl.indexOf(marker);
+    if (idx !== -1) {
+      const path = decodeURIComponent(imageUrl.slice(idx + marker.length).split("?")[0] ?? "");
+      if (path) {
+        await supabase.storage.from("gallery").remove([path]);
+      }
+    }
+  }
+
   revalidatePath("/admin/gallery");
   revalidatePath("/");
   revalidatePath("/en/gallery");

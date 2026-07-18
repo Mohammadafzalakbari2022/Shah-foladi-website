@@ -16,8 +16,10 @@ import type { NavTourItem } from "@/components/package-dropdown";
 import type { CatalogItem } from "@/lib/catalog-search";
 import { OrganizationJsonLd } from "@/components/organization-json-ld";
 import { WebsiteJsonLd } from "@/components/website-json-ld";
+import { GlassLookRoot } from "@/components/glass-look-root";
 import { Analytics } from "@vercel/analytics/react";
 import { buildMetadata, htmlLang } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -175,27 +177,37 @@ export default async function LocaleLayout({
       dir={rtl ? "rtl" : "ltr"}
       lang={htmlLang(locale as Locale)}
       style={cssVars}
-      className="flex min-h-screen flex-col"
+      className={cn("flex min-h-screen flex-col", settings.glass_look_enabled && "glass-look")}
+      data-glass={settings.glass_look_enabled ? "on" : "off"}
     >
       <style dangerouslySetInnerHTML={{ __html: `:root{${rootColorCss}}` }} />
+      {settings.glass_look_enabled ? (
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `document.documentElement.classList.add("glass-look");document.documentElement.dataset.glass="on";`,
+          }}
+        />
+      ) : null}
       <NextIntlClientProvider messages={messages}>
         <LocaleDirection />
         <ServiceWorkerUpdater />
         <ThemeProvider>
-          <AppBackGuard />
-          <SiteHeader
-            logoUrl={settings.logo_url}
-            packages={navPackages}
-            upcoming={navUpcoming}
-            destinations={navDestinations}
-            catalog={headerCatalog}
-          />
-          <main className="flex-1 pb-20">{children}</main>
-          <SiteFooterClient settings={settings} />
-          <WhatsAppFloat whatsapp={settings.whatsapp ?? "+93700000000"} />
-          <Analytics />
-          <WebsiteJsonLd />
-          <OrganizationJsonLd />
+          <GlassLookRoot enabled={Boolean(settings.glass_look_enabled)}>
+            <AppBackGuard />
+            <SiteHeader
+              logoUrl={settings.logo_url}
+              packages={navPackages}
+              upcoming={navUpcoming}
+              destinations={navDestinations}
+              catalog={headerCatalog}
+            />
+            <main className="flex-1 pb-20">{children}</main>
+            <SiteFooterClient settings={settings} />
+            <WhatsAppFloat whatsapp={settings.whatsapp ?? "+93700000000"} />
+            <Analytics />
+            <WebsiteJsonLd />
+            <OrganizationJsonLd />
+          </GlassLookRoot>
         </ThemeProvider>
       </NextIntlClientProvider>
     </div>

@@ -87,6 +87,7 @@ export async function updateSiteSettings(formData: FormData): Promise<ActionResu
     payment_instructions_dari: String(formData.get("payment_instructions_dari") ?? "") || null,
     payment_instructions_pashto: String(formData.get("payment_instructions_pashto") ?? "") || null,
     payment_whatsapp_note_en: String(formData.get("payment_whatsapp_note_en") ?? "") || null,
+    glass_look_enabled: formData.get("glass_look_enabled") === "on",
     updated_at: new Date().toISOString(),
   };
 

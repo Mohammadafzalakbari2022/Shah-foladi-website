@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 import { upsertGalleryImage, deleteGalleryImage } from "@/app/admin/actions/content";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
+import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { useAdminFeedback } from "@/components/admin/admin-feedback";
 
 type GalleryItem = {
@@ -52,63 +53,80 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
         </button>
       </form>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => (
-          <form
-            key={item.id}
-            action={(fd) => {
-              startTransition(async () => {
-                const ok = await feedback.run(() => upsertGalleryImage(fd, item.id), {
-                  successMessage: "Gallery image updated",
-                });
-                if (ok) router.refresh();
-              });
-            }}
-            encType="multipart/form-data"
-            className="rounded-xl border border-border bg-card p-4"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={item.image_url} alt={item.title_en ?? ""} className="aspect-video w-full rounded-lg object-cover" />
-            <div className="mt-3 grid gap-2">
-              <input name="title_en" defaultValue={item.title_en ?? ""} placeholder={t("titlePlaceholder")} className="rounded-lg border border-border px-3 py-2 text-sm" />
-              <input name="location_tag" defaultValue={item.location_tag ?? ""} placeholder="Location tag" className="rounded-lg border border-border px-3 py-2 text-sm" />
-              <ImageUploadField label="Replace image" defaultUrl={item.image_url} hint="Upload a new file to replace this image." />
-              <input name="sort_order" type="number" defaultValue={item.sort_order} className="rounded-lg border border-border px-3 py-2 text-sm" />
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="is_published" defaultChecked={item.is_published} /> {tc("published")}
-              </label>
-              <div className="flex gap-3">
-                <button type="submit" className="rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground">
+      {items.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+          No gallery images yet. Upload one above.
+        </p>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item) => (
+            <div key={item.id} className="rounded-xl border border-border bg-card p-4">
+              <form
+                action={(fd) => {
+                  startTransition(async () => {
+                    const ok = await feedback.run(() => upsertGalleryImage(fd, item.id), {
+                      successMessage: "Gallery image updated",
+                    });
+                    if (ok) router.refresh();
+                  });
+                }}
+                encType="multipart/form-data"
+                className="grid gap-2"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={item.image_url}
+                  alt={item.title_en ?? ""}
+                  className="aspect-video w-full rounded-lg object-cover"
+                />
+                <input
+                  name="title_en"
+                  defaultValue={item.title_en ?? ""}
+                  placeholder={t("titlePlaceholder")}
+                  className="rounded-lg border border-border px-3 py-2 text-sm"
+                />
+                <input
+                  name="location_tag"
+                  defaultValue={item.location_tag ?? ""}
+                  placeholder="Location tag"
+                  className="rounded-lg border border-border px-3 py-2 text-sm"
+                />
+                <ImageUploadField
+                  label="Replace image"
+                  defaultUrl={item.image_url}
+                  hint="Upload a new file to replace this image."
+                />
+                <input
+                  name="sort_order"
+                  type="number"
+                  defaultValue={item.sort_order}
+                  className="rounded-lg border border-border px-3 py-2 text-sm"
+                />
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="is_published" defaultChecked={item.is_published} />{" "}
+                  {tc("published")}
+                </label>
+                <button
+                  type="submit"
+                  className="w-fit rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground"
+                >
                   {tc("save")}
                 </button>
-                <button
-                  type="button"
-                  className="text-sm text-red-600"
-                  onClick={() => {
-                    startTransition(async () => {
-                      const confirmed = await feedback.confirm({
-                        title: "Delete image?",
-                        message: tc("confirmDeleteImage"),
-                        confirmLabel: tc("delete"),
-                        cancelLabel: "Cancel",
-                        danger: true,
-                      });
-                      if (!confirmed) return;
-                      const ok = await feedback.run(() => deleteGalleryImage(item.id), {
-                        successMessage: "Image deleted",
-                        errorMessage: "Could not delete",
-                      });
-                      if (ok) router.refresh();
-                    });
-                  }}
-                >
-                  {tc("delete")}
-                </button>
+              </form>
+              <div className="mt-3 border-t border-border pt-3">
+                <AdminDeleteButton
+                  label={tc("delete")}
+                  confirmTitle="Delete image?"
+                  confirmMessage={tc("confirmDeleteImage")}
+                  confirmLabel={tc("delete")}
+                  successMessage="Image deleted"
+                  action={() => deleteGalleryImage(item.id)}
+                />
               </div>
             </div>
-          </form>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

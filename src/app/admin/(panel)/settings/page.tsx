@@ -92,6 +92,20 @@ export default async function AdminSettingsPage() {
         />
         <p className="text-xs text-muted-foreground">{t("colorsHint")}</p>
 
+        <h2 className="pt-4 font-medium">{t("appearance")}</h2>
+        <label className="flex items-start gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm">
+          <input
+            type="checkbox"
+            name="glass_look_enabled"
+            defaultChecked={Boolean(s.glass_look_enabled)}
+            className="mt-1"
+          />
+          <span>
+            <span className="block font-medium">{t("glassLook")}</span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">{t("glassLookHint")}</span>
+          </span>
+        </label>
+
         <h2 className="pt-4 font-medium">{t("social")}</h2>
         <p className="text-xs text-muted-foreground">
           Paste full profile URLs. TikTok and YouTube appear in the footer, contact page, and homepage whenever a URL is set.

@@ -21,13 +21,26 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   const t = await getTranslations();
 
-  let items = placeholderGallery;
+  let items: Array<{
+    image_url: string;
+    title_en?: string | null;
+    title_dari?: string | null;
+    title_pashto?: string | null;
+    location_tag?: string | null;
+  }> = [];
+  let loadedFromDb = false;
   try {
     const supabase = await createClient();
     const { data } = await supabase.from("gallery_images").select("*").eq("is_published", true).order("sort_order");
-    if (data?.length) items = data;
+    loadedFromDb = true;
+    items = data ?? [];
   } catch {
-    // placeholders
+    items = placeholderGallery;
+  }
+
+  // Only use placeholders when the database is unreachable — never mask a real empty gallery
+  if (!loadedFromDb && items.length === 0) {
+    items = placeholderGallery;
   }
 
   return (
@@ -37,14 +50,29 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
         <h1 className="mb-3 text-4xl font-semibold tracking-tight">{t("pages.gallery")}</h1>
         <p className="mb-10 max-w-2xl text-muted-foreground">{t("pages.galleryDesc")}</p>
       </ScrollReveal>
-      <GalleryBrowser
-        allLabel={t("search.all")}
-        items={items.map((item) => ({
-          image_url: item.image_url!,
-          title: localizedField(item, locale, "title") || null,
-          location_tag: "location_tag" in item ? (item.location_tag as string | null) : null,
-        }))}
-      />
+      {loadedFromDb && items.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-border px-6 py-16 text-center text-muted-foreground">
+          {t("pages.galleryEmpty")}
+        </p>
+      ) : (
+        <GalleryBrowser
+          allLabel={t("search.all")}
+          items={items.map((item) => ({
+            image_url: item.image_url!,
+            title:
+              localizedField(
+                {
+                  title_en: item.title_en ?? undefined,
+                  title_dari: item.title_dari,
+                  title_pashto: item.title_pashto,
+                },
+                locale,
+                "title",
+              ) || null,
+            location_tag: item.location_tag ?? null,
+          }))}
+        />
+      )}
     </div>
   );
 }

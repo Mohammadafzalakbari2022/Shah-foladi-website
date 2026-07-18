@@ -42,6 +42,7 @@ export type SiteSettings = {
   about_teaser_pashto: string | null;
   why_us: Array<{ title: string; body: string }> | null;
   testimonials: Array<{ quote: string; name: string; country?: string; avatar_url?: string }> | null;
+  glass_look_enabled: boolean;
 } & PaymentSettings;
 
 const defaults: SiteSettings = {
@@ -71,6 +72,7 @@ const defaults: SiteSettings = {
   about_teaser_pashto: null,
   why_us: null,
   testimonials: null,
+  glass_look_enabled: false,
   payment_bank_name: null,
   payment_account_name: null,
   payment_account_number: null,
@@ -97,6 +99,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
       primary_color: brandPrimary(data.primary_color),
       secondary_color: brandSecondary(data.secondary_color),
       accent_color: brandAccent(data.accent_color),
+      glass_look_enabled: Boolean(data.glass_look_enabled),
       payment_currency: data.payment_currency || defaults.payment_currency,
     };
   } catch {

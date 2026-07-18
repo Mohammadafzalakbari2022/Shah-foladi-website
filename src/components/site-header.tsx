@@ -49,20 +49,28 @@ function BrandMark({
     <Link
       href="/"
       onClick={onClick}
-      className="inline-flex items-center justify-center"
+      className="inline-flex flex-col items-center justify-center gap-1"
       aria-label={t("brand")}
     >
       <Image
         src={logo}
         alt={t("brand")}
-        width={compact ? 340 : 400}
-        height={compact ? 340 : 400}
+        width={compact ? 300 : 360}
+        height={compact ? 300 : 360}
         className={cn(
           "w-auto object-contain object-center",
-          compact ? "h-[8rem]" : "h-[10rem]",
+          compact ? "h-[6.5rem]" : "h-[8rem]",
         )}
         priority
       />
+      <span
+        className={cn(
+          "rounded-md bg-[color-mix(in_srgb,var(--primary)_88%,#2a2a2a)] px-2 py-0.5 text-center font-semibold uppercase leading-tight tracking-[0.12em] text-primary-foreground shadow-sm",
+          compact ? "max-w-[11.5rem] text-[8px]" : "max-w-[14rem] text-[9px] xl:text-[10px]",
+        )}
+      >
+        {t("tagline")}
+      </span>
     </Link>
   );
 }
@@ -171,8 +179,8 @@ export function SiteHeader({
         headerHidden && !open ? "-translate-y-full" : "translate-y-0",
       )}
     >
-      {/* Desktop — Peace Hope centered logo + search under brand */}
-      <div className="mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 pt-5 pb-3.5 lg:grid lg:px-6">
+      {/* Desktop — centered logo + tagline + search (Book inside search pill) */}
+      <div className="mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 pt-4 pb-3 lg:grid lg:px-6">
         <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
           <Link href="/" className={navLinkClass(pathname === "/" || pathname === "")}>
             {t("nav.home")}
@@ -184,9 +192,21 @@ export function SiteHeader({
           </Link>
         </nav>
 
-        <div className="mx-3 flex w-[340px] flex-col items-center gap-3 xl:w-[380px]">
+        <div className="mx-3 flex w-[360px] flex-col items-center gap-2 xl:w-[400px]">
           <BrandMark logo={logo} />
-          <HeaderSearch catalog={catalog} className="w-full" compact />
+          <HeaderSearch
+            catalog={catalog}
+            className="w-full"
+            compact
+            trailing={
+              <Link
+                href="/book"
+                className="btn-primary rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap"
+              >
+                {t("nav.book")}
+              </Link>
+            }
+          />
         </div>
 
         <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-1">
@@ -232,33 +252,39 @@ export function SiteHeader({
             {t("nav.contact")}
           </Link>
           <LocaleSwitcher current={locale} />
-          <Link href="/book" className="btn-primary rounded-full px-4 py-2 text-sm font-medium">
-            {t("nav.book")}
-          </Link>
         </div>
       </div>
 
-      {/* Mobile top bar — logo + search */}
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-3 pt-4 pb-3 lg:hidden">
-        <div className="flex items-center justify-between gap-3">
-          <button
-            ref={toggleRef}
-            type="button"
-            className="rounded-lg p-1.5 transition hover:bg-muted"
-            aria-label={t("nav.menu")}
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-
+      {/* Mobile — logo + tagline, then one-line burger | search | Book */}
+      <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-3 pt-3 pb-3 lg:hidden">
+        <div className="flex justify-center">
           <BrandMark logo={logo} compact onClick={closeMenu} />
-
-          <Link href="/book" className="btn-primary rounded-full px-3 py-1.5 text-xs font-medium">
-            {t("nav.book")}
-          </Link>
         </div>
-        <HeaderSearch catalog={catalog} className="w-full" compact />
+        <HeaderSearch
+          catalog={catalog}
+          className="w-full"
+          compact
+          leading={
+            <button
+              ref={toggleRef}
+              type="button"
+              className="rounded-full p-1.5 transition hover:bg-muted"
+              aria-label={t("nav.menu")}
+              aria-expanded={open}
+              onClick={() => setOpen((v) => !v)}
+            >
+              {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          }
+          trailing={
+            <Link
+              href="/book"
+              className="btn-primary rounded-full px-3 py-1 text-[11px] font-medium whitespace-nowrap"
+            >
+              {t("nav.book")}
+            </Link>
+          }
+        />
       </div>
 
       {open && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Search, X } from "lucide-react";
@@ -18,10 +18,16 @@ export function HeaderSearch({
   catalog,
   className,
   compact = false,
+  leading,
+  trailing,
 }: {
   catalog: CatalogItem[];
   className?: string;
   compact?: boolean;
+  /** e.g. hamburger menu — rendered inside the pill on the start side */
+  leading?: ReactNode;
+  /** e.g. Book CTA — rendered inside the pill on the end side */
+  trailing?: ReactNode;
 }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
@@ -57,10 +63,11 @@ export function HeaderSearch({
           goToPackages();
         }}
         className={cn(
-          "flex items-center gap-2 rounded-full border border-border/80 bg-background/90",
-          compact ? "px-2 py-1" : "px-3 py-2",
+          "flex items-center gap-1.5 rounded-full border border-border/80 bg-background/90",
+          compact ? "px-1.5 py-1" : "px-2 py-1.5",
         )}
       >
+        {leading ? <div className="shrink-0">{leading}</div> : null}
         <Search className={cn("shrink-0 text-muted-foreground", compact ? "h-3.5 w-3.5" : "h-4 w-4")} />
         <input
           value={query}
@@ -86,6 +93,7 @@ export function HeaderSearch({
             <X className="h-3.5 w-3.5" />
           </button>
         ) : null}
+        {trailing ? <div className="shrink-0">{trailing}</div> : null}
       </form>
 
       {open && query.trim() && (

@@ -245,6 +245,7 @@
     "blog": "Travel journal",
     "gallery": "Gallery",
     "galleryDesc": "Moments from the road — landscapes, cities, and journeys across Afghanistan.",
+    "galleryEmpty": "No gallery photos published yet.",
     "services": "Our services",
     "servicesDesc": "Safe, curated travel experiences — from cultural journeys to mountain adventures.",
     "team": "Our team",
@@ -422,7 +423,10 @@
       "accentColor": "Accent color",
       "restoreDefaults": "Load defaults",
       "restoreDefaultsNow": "Restore & apply now",
-      "colorsHint": "Primary = buttons and links. Secondary = prices, badges, and supporting accents. Accent = header tint and soft backgrounds. Use Restore & apply now to instantly return to the Shah Foladi defaults."
+      "colorsHint": "Primary = buttons and links. Secondary = prices, badges, and supporting accents. Accent = header tint and soft backgrounds. Use Restore & apply now to instantly return to the Shah Foladi defaults.",
+      "appearance": "Appearance",
+      "glassLook": "Glassy look",
+      "glassLookHint": "When enabled, the public website uses frosted glass surfaces (iPhone-style blur and translucency). When off, the current solid look is kept."
     },
     "login": {
       "title": "Admin login",
