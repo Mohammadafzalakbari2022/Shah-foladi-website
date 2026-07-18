@@ -15,7 +15,14 @@
     "book": "رزرو",
     "menu": "مینو خلاص کړئ",
     "viewAllPackages": "ټول بستې وګورئ",
-    "noDestinations": "تر اوسه موخې نشته"
+    "noDestinations": "تر اوسه موخې نشته",
+    "tours": "Tours",
+    "upcomingTours": "Upcoming Tours",
+    "services": "Our Services",
+    "articles": "Articles",
+    "aboutUs": "About Us",
+    "team": "Our Team",
+    "faq": "FAQ"
   },
   "hero": {
     "title": "افغانستان په باور او ښکلا ومومئ",
@@ -29,7 +36,18 @@
     "whyUs": "ولې شاه فولادی",
     "whyUsDesc": "محلي تجربه، ښکلی وړاندې کول او دقیق خدمت له غوښتنې تر سفر پورې.",
     "ctaTitle": "د سفر پلان لپاره چمتو یاست؟",
-    "ctaDesc": "د رزرو غوښتنه واستوئ ترڅو زموږ ټیم موجودي او راتلونکي ګامونه تایید کړي."
+    "ctaDesc": "د رزرو غوښتنه واستوئ ترڅو زموږ ټیم موجودي او راتلونکي ګامونه تایید کړي.",
+    "morePackages": "Contact for more packages →",
+    "aboutTeaser": "About Shah Foladi",
+    "readMore": "Read more →",
+    "reviewsTitle": "Reviews from our clients",
+    "reviewsDesc": "See what travelers say about journeys with Shah Foladi.",
+    "servicesPreview": "Shah Foladi services",
+    "servicesPreviewDesc": "Tours that show landscapes and give insight into local life and community.",
+    "allServices": "All services →",
+    "galleryPreview": "Shah Foladi gallery",
+    "testimonials": "What clients think of Shah Foladi",
+    "bookToday": "Book a tour today"
   },
   "features": {
     "expertGuides": "مسلکي لارښودان",
@@ -37,7 +55,11 @@
     "curatedStays": "غوره اقامت",
     "curatedStaysDesc": "د باور وړ هوټلونه او لاجونه د راحتیا او موقعیت لپاره.",
     "personalSupport": "شخصي ملاتړ",
-    "personalSupportDesc": "هره رزرو غوښتنه زموږ ټیم بیاکتنه او تاییدوي."
+    "personalSupportDesc": "هره رزرو غوښتنه زموږ ټیم بیاکتنه او تاییدوي.",
+    "safetyComfort": "Safety and comfort",
+    "safetyComfortDesc": "Carefully planned routes, vetted stays, and attentive on-ground support.",
+    "authentic": "Authentic experiences",
+    "authenticDesc": "Real hospitality, markets, landscapes, and everyday Afghan life."
   },
   "footer": {
     "rights": "ټول حقوق خوندي دي.",
@@ -61,7 +83,9 @@
     "error": "تېروتنه رامنځته شوه. بیا هڅه وکړئ.",
     "back": "بیرته",
     "location": "موقعیت",
-    "afghanistan": "افغانستان"
+    "afghanistan": "افغانستان",
+    "bookNow": "Book now",
+    "nights": "nights"
   },
   "booking": {
     "title": "د رزرو غوښتنه",
@@ -104,7 +128,16 @@
     "guides": "لارښودان",
     "itineraries": "سفر پلانونه",
     "blog": "سفر مجله",
-    "gallery": "ګالري"
+    "gallery": "ګالري",
+    "services": "Our services",
+    "servicesDesc": "Safe, curated travel experiences — from cultural journeys to mountain adventures.",
+    "team": "Our team",
+    "teamDesc": "Local people who plan, guide, and support your journey across Afghanistan.",
+    "faq": "Frequently asked questions",
+    "faqDesc": "Find answers quickly and explore with confidence.",
+    "upcomingTours": "Upcoming tours",
+    "upcomingToursDesc": "Dated group departures you can join, or ask us about a private alternative.",
+    "highlights": "Highlights"
   },
   "journey": {
     "mapLabel": "د افغانستان نقشه لاره",
@@ -142,7 +175,6 @@
       "bookings": "رزروونه",
       "contacts": "اړیکې",
       "agreements": "تړونونه",
-      "journey": "د سفر نقشه",
       "packages": "بستې",
       "destinations": "منزلونه",
       "hotels": "هوټلونه",
@@ -150,7 +182,11 @@
       "itineraries": "سفر پلانونه",
       "blog": "بلاګ",
       "gallery": "ګالري",
-      "settings": "تنظیمات"
+      "settings": "تنظیمات",
+      "upcomingTours": "Upcoming tours",
+      "services": "Services",
+      "team": "Team",
+      "faqs": "FAQs"
     },
     "header": {
       "signedInAs": "ننوتلی په توګه",
@@ -295,5 +331,18 @@
       "contentDari": "منځپانګه دری",
       "contentPashto": "منځپانګه پښتو"
     }
+  },
+  "packageDetail": {
+    "tourItinerary": "Tour itinerary",
+    "upcomingGroups": "Upcoming group tours",
+    "upcomingGroupsDesc": "Prefer a shared departure? Check our upcoming dates or contact us for availability.",
+    "importantNotes": "Important notes",
+    "whoFor": "Who this trip is for",
+    "travelStyle": "Travel style",
+    "included": "What’s included",
+    "notIncluded": "What’s not included",
+    "itinerary": "Day-by-day itinerary",
+    "day": "Day",
+    "overnight": "Overnight"
   }
 }

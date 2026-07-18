@@ -1,13 +1,5 @@
-import { renderListPage } from "@/lib/list-page";
-import { placeholderHotels } from "@/lib/content";
-import type { Locale } from "@/i18n/config";
+import { redirect } from "next/navigation";
 
-export default function HotelsPage({ params }: { params: Promise<{ locale: Locale }> }) {
-  return renderListPage({
-    params,
-    table: "hotels",
-    titleKey: "pages.hotels",
-    basePath: "/hotels",
-    fallback: placeholderHotels,
-  });
+export default function HotelsRedirectPage() {
+  redirect("/destinations");
 }

@@ -19,6 +19,12 @@ export default async function AdminSettingsPage() {
         <Input label={t("telegramUrl")} name="telegram_url" defaultValue={s.telegram_url ?? ""} />
         <Input label={t("notificationEmail")} name="notification_email" defaultValue={s.notification_email ?? ""} />
         <Input label={t("addressEn")} name="address_en" defaultValue={s.address_en ?? ""} />
+        <label className="grid gap-1 text-sm">
+          <span>About teaser (EN)</span>
+          <textarea name="about_teaser_en" defaultValue={s.about_teaser_en ?? ""} rows={4} className="rounded-lg border border-border bg-background px-3 py-2" />
+        </label>
+        <Input label="TripAdvisor URL" name="tripadvisor_url" defaultValue={s.tripadvisor_url ?? ""} />
+        <Input label="Google reviews URL" name="google_reviews_url" defaultValue={s.google_reviews_url ?? ""} />
 
         <h2 className="pt-4 font-medium">{t("branding")}</h2>
         <label className="grid gap-1 text-sm">

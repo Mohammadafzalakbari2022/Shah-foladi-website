@@ -10,6 +10,10 @@ const titleKeys: Partial<Record<ContentTable, string>> = {
   guides: "guides",
   itineraries: "itineraries",
   blog_posts: "blog",
+  services: "services",
+  team_members: "team",
+  faqs: "faqs",
+  tour_departures: "upcomingTours",
 };
 
 type Props = {
@@ -43,8 +47,12 @@ export async function AdminContentList({ table, adminPath, nameField }: Props) {
             className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4 transition hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
           >
             <div>
-              <p className="font-medium">{nameField ? item.name_en : item.title_en}</p>
-              <p className="text-xs text-muted-foreground">{item.slug}</p>
+              <p className="font-medium">
+                {nameField
+                  ? item.name_en ?? item.name
+                  : item.title_en ?? item.question_en ?? item.name}
+              </p>
+              <p className="text-xs text-muted-foreground">{item.slug ?? item.category}</p>
             </div>
             <span className="text-xs">{item.is_published ? t("common.published") : t("common.draft")}</span>
           </Link>

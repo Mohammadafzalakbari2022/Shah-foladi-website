@@ -27,7 +27,7 @@ type LocalizedRecord = {
 export function localizedField<T extends LocalizedRecord>(
   item: T,
   locale: Locale,
-  field: "title" | "summary" | "description" | "name" | "bio" | "excerpt" | "content",
+  field: "title" | "summary" | "description" | "name" | "bio" | "excerpt" | "content" | "body",
 ) {
   const enKey = `${field}_en` as keyof T;
   const dariKey = `${field}_dari` as keyof T;

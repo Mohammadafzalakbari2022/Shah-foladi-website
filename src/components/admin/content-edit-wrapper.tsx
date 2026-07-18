@@ -13,7 +13,7 @@ export async function AdminContentEdit({
   adminPath: string;
   id?: string;
   nameField?: boolean;
-  extraFields?: ("price" | "location" | "languages" | "days" | "excerpt" | "content" | "province")[];
+  extraFields?: ("price" | "location" | "languages" | "days" | "excerpt" | "content" | "province" | "faq" | "departure" | "packageExtra")[];
 }) {
   let item: Record<string, unknown> | null = null;
   let packageDestEntries: Array<{

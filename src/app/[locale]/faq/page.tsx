@@ -1,0 +1,65 @@
+import { setRequestLocale, getTranslations } from "next-intl/server";
+import { createClient } from "@/lib/supabase/server";
+import { ScrollReveal } from "@/components/scroll-reveal";
+import type { Locale } from "@/i18n/config";
+
+export default async function FaqPage({ params }: { params: Promise<{ locale: Locale }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations();
+
+  let faqs: Array<Record<string, unknown>> = [];
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.from("faqs").select("*").eq("is_published", true).order("sort_order");
+    faqs = data ?? [];
+  } catch {
+    faqs = [];
+  }
+
+  const byCategory = faqs.reduce<Record<string, Array<Record<string, unknown>>>>((acc, faq) => {
+    const key = String(faq.category ?? "general");
+    acc[key] = acc[key] ?? [];
+    acc[key].push(faq);
+    return acc;
+  }, {});
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-16 md:px-6">
+      <ScrollReveal>
+        <h1 className="text-4xl font-semibold tracking-tight">{t("pages.faq")}</h1>
+        <p className="mt-4 text-muted-foreground">{t("pages.faqDesc")}</p>
+      </ScrollReveal>
+
+      <div className="mt-12 space-y-10">
+        {Object.entries(byCategory).map(([category, items]) => (
+          <section key={category}>
+            <h2 className="mb-4 text-xl font-semibold capitalize">{category.replaceAll("_", " ")}</h2>
+            <div className="space-y-3">
+              {items.map((faq) => {
+                const q = String(
+                  (locale === "dari" && faq.question_dari) ||
+                    (locale === "ps" && faq.question_pashto) ||
+                    faq.question_en ||
+                    "",
+                );
+                const a = String(
+                  (locale === "dari" && faq.answer_dari) ||
+                    (locale === "ps" && faq.answer_pashto) ||
+                    faq.answer_en ||
+                    "",
+                );
+                return (
+                  <details key={String(faq.id)} className="rounded-2xl border border-border bg-card px-5 py-4">
+                    <summary className="cursor-pointer font-medium">{q}</summary>
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a}</p>
+                  </details>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

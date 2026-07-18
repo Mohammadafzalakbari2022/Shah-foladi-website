@@ -1,4 +1,4 @@
-import { AFGHAN_PROVINCES } from "@/lib/journey/province-geo";
+import { AFGHAN_PROVINCES } from "@/lib/provinces";
 
 export type PackageWithDestinations = {
   id: string;

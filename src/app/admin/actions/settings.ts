@@ -30,6 +30,9 @@ export async function updateSiteSettings(formData: FormData) {
     social_x: String(formData.get("social_x") ?? "") || null,
     social_youtube: String(formData.get("social_youtube") ?? "") || null,
     social_linkedin: String(formData.get("social_linkedin") ?? "") || null,
+    tripadvisor_url: String(formData.get("tripadvisor_url") ?? "") || null,
+    google_reviews_url: String(formData.get("google_reviews_url") ?? "") || null,
+    about_teaser_en: String(formData.get("about_teaser_en") ?? "") || null,
     address_en: String(formData.get("address_en") ?? ""),
     updated_at: new Date().toISOString(),
   };

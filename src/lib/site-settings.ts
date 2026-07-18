@@ -20,6 +20,13 @@ export type SiteSettings = {
   social_x: string | null;
   social_youtube: string | null;
   social_linkedin: string | null;
+  tripadvisor_url: string | null;
+  google_reviews_url: string | null;
+  about_teaser_en: string | null;
+  about_teaser_dari: string | null;
+  about_teaser_pashto: string | null;
+  why_us: Array<{ title: string; body: string }> | null;
+  testimonials: Array<{ quote: string; name: string; country?: string }> | null;
 };
 
 const defaults: SiteSettings = {
@@ -42,6 +49,13 @@ const defaults: SiteSettings = {
   social_x: null,
   social_youtube: null,
   social_linkedin: null,
+  tripadvisor_url: null,
+  google_reviews_url: null,
+  about_teaser_en: null,
+  about_teaser_dari: null,
+  about_teaser_pashto: null,
+  why_us: null,
+  testimonials: null,
 };
 
 export async function getSiteSettings(): Promise<SiteSettings> {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ContentTable } from "@/app/admin/actions/content";
-import { AFGHAN_PROVINCES } from "@/lib/journey/province-geo";
+import { AFGHAN_PROVINCES } from "@/lib/provinces";
 
 type Props = {
   table: ContentTable;
@@ -47,17 +47,37 @@ export function ContentEditForm({
       </div>
 
       <div className="grid gap-4 rounded-2xl border border-border bg-card p-6">
-        <Field label={t("slug")} name="slug" defaultValue={String(item?.slug ?? "")} />
         {nameField ? (
+          table === "team_members" ? (
+            <>
+              <Field label="Name" name="name" defaultValue={String(item?.name ?? "")} required />
+              <Field label="Role (EN)" name="role_en" defaultValue={String(item?.role_en ?? "")} />
+              <Field label="Role (Dari)" name="role_dari" defaultValue={String(item?.role_dari ?? "")} />
+              <Field label="Role (Pashto)" name="role_pashto" defaultValue={String(item?.role_pashto ?? "")} />
+              <TextArea label={t("bioEn")} name="bio_en" defaultValue={String(item?.bio_en ?? "")} />
+              <Field label="Sort order" name="sort_order" type="number" defaultValue={String(item?.sort_order ?? 0)} />
+            </>
+          ) : (
+            <>
+              <Field label={t("nameEn")} name="name_en" defaultValue={String(item?.name_en ?? "")} required />
+              <Field label={t("nameDari")} name="name_dari" defaultValue={String(item?.name_dari ?? "")} />
+              <Field label={t("namePashto")} name="name_pashto" defaultValue={String(item?.name_pashto ?? "")} />
+              <TextArea label={t("bioEn")} name="bio_en" defaultValue={String(item?.bio_en ?? "")} />
+              <Field label={t("languages")} name="languages" defaultValue={String(item?.languages ?? "")} />
+            </>
+          )
+        ) : extraFields.includes("faq") ? (
           <>
-            <Field label={t("nameEn")} name="name_en" defaultValue={String(item?.name_en ?? "")} required />
-            <Field label={t("nameDari")} name="name_dari" defaultValue={String(item?.name_dari ?? "")} />
-            <Field label={t("namePashto")} name="name_pashto" defaultValue={String(item?.name_pashto ?? "")} />
-            <TextArea label={t("bioEn")} name="bio_en" defaultValue={String(item?.bio_en ?? "")} />
-            <Field label={t("languages")} name="languages" defaultValue={String(item?.languages ?? "")} />
+            <Field label="Category" name="category" defaultValue={String(item?.category ?? "general")} />
+            <TextArea label="Question (EN)" name="question_en" defaultValue={String(item?.question_en ?? "")} required />
+            <TextArea label="Answer (EN)" name="answer_en" defaultValue={String(item?.answer_en ?? "")} required />
+            <Field label="Sort order" name="sort_order" type="number" defaultValue={String(item?.sort_order ?? 0)} />
           </>
         ) : (
           <>
+            {table !== "faqs" && (
+              <Field label={t("slug")} name="slug" defaultValue={String(item?.slug ?? "")} />
+            )}
             <Field label={t("titleEn")} name="title_en" defaultValue={String(item?.title_en ?? "")} required />
             <Field label={t("titleDari")} name="title_dari" defaultValue={String(item?.title_dari ?? "")} />
             <Field label={t("titlePashto")} name="title_pashto" defaultValue={String(item?.title_pashto ?? "")} />
@@ -73,6 +93,33 @@ export function ContentEditForm({
           <>
             <Field label={t("priceFrom")} name="price_from" type="number" defaultValue={String(item?.price_from ?? "")} />
             <Field label={t("durationDays")} name="duration_days" type="number" defaultValue={String(item?.duration_days ?? "")} />
+          </>
+        )}
+        {extraFields.includes("packageExtra") && (
+          <>
+            <Field label="Route label" name="route_label" defaultValue={String(item?.route_label ?? "")} />
+            <TextArea label="Audience (EN)" name="audience_en" defaultValue={String(item?.audience_en ?? "")} />
+            <TextArea label="Important notes (EN)" name="important_notes_en" defaultValue={String(item?.important_notes_en ?? "")} />
+            <TextArea
+              label="Includes (one per line)"
+              name="includes_text"
+              defaultValue={Array.isArray(item?.includes) ? (item?.includes as string[]).join("\n") : ""}
+            />
+            <TextArea
+              label="Excludes (one per line)"
+              name="excludes_text"
+              defaultValue={Array.isArray(item?.excludes) ? (item?.excludes as string[]).join("\n") : ""}
+            />
+          </>
+        )}
+        {extraFields.includes("departure") && (
+          <>
+            <Field label="Start date" name="start_date" type="date" defaultValue={String(item?.start_date ?? "")} />
+            <Field label="End date" name="end_date" type="date" defaultValue={String(item?.end_date ?? "")} />
+            <Field label="Nights" name="nights" type="number" defaultValue={String(item?.nights ?? "")} />
+            <Field label="Days" name="days" type="number" defaultValue={String(item?.days ?? "")} />
+            <Field label="Badge" name="badge" defaultValue={String(item?.badge ?? "")} />
+            <Field label="Sort order" name="sort_order" type="number" defaultValue={String(item?.sort_order ?? 0)} />
           </>
         )}
         {extraFields.includes("province") && (
@@ -113,7 +160,9 @@ export function ContentEditForm({
             rows={8}
           />
         )}
-        <Field label={t("imageUrl")} name="image_url" defaultValue={String(item?.image_url ?? "")} />
+        {table !== "faqs" && (
+          <Field label={t("imageUrl")} name="image_url" defaultValue={String(item?.image_url ?? "")} />
+        )}
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="is_published" defaultChecked={Boolean(item?.is_published ?? true)} />
           {tc("published")}
@@ -175,11 +224,13 @@ function TextArea({
   name,
   defaultValue,
   rows = 4,
+  required,
 }: {
   label: string;
   name: string;
   defaultValue?: string;
   rows?: number;
+  required?: boolean;
 }) {
   return (
     <label className="grid gap-1 text-sm">
@@ -188,6 +239,7 @@ function TextArea({
         name={name}
         rows={rows}
         defaultValue={defaultValue}
+        required={required}
         className="rounded-lg border border-border bg-background px-3 py-2"
       />
     </label>

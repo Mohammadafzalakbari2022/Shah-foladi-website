@@ -4,11 +4,12 @@ import { Link } from "@/i18n/navigation";
 import { ContentCard } from "@/components/content-card";
 import { localizedField, placeholderPackages } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
+import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
 import type { LucideIcon } from "lucide-react";
-import { Compass, MapPinned, ShieldCheck } from "lucide-react";
-import { GlobeMapLoader } from "@/components/journey/globe-map-loader";
+import { Compass, HeartHandshake, MapPinned, ShieldCheck } from "lucide-react";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import Image from "next/image";
 
 const HERO_FALLBACK_IMAGES = [
   "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600",
@@ -16,6 +17,19 @@ const HERO_FALLBACK_IMAGES = [
   "https://images.unsplash.com/photo-1476514525535-07fb3bf4b417?w=1600",
   "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1600",
 ];
+
+type ServiceRow = {
+  slug: string;
+  title_en: string;
+  title_dari?: string | null;
+  title_pashto?: string | null;
+  summary_en?: string | null;
+  summary_dari?: string | null;
+  summary_pashto?: string | null;
+  image_url?: string | null;
+};
+
+type GalleryRow = { image_url: string; title_en?: string | null; location_tag?: string | null };
 
 export default async function HomePage({
   params,
@@ -25,51 +39,61 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
+  const settings = await getSiteSettings();
 
   let packages = placeholderPackages;
   let heroImages = HERO_FALLBACK_IMAGES;
-  let journeyStops: Array<{
-    id: string;
-    province_name: string;
-    title_en: string;
-    description_en: string | null;
-    image_url: string | null;
-    map_x: number;
-    map_y: number;
-    sort_order: number;
-  }> = [];
+  let services: ServiceRow[] = [];
+  let gallery: GalleryRow[] = [];
 
   try {
     const supabase = await createClient();
-    const { data } = await supabase.from("packages").select("*").eq("is_published", true).limit(6);
+    const { data } = await supabase
+      .from("packages")
+      .select("*")
+      .eq("is_published", true)
+      .order("duration_days")
+      .limit(6);
     if (data?.length) packages = data;
 
-    const { data: gallery } = await supabase
+    const { data: galleryData } = await supabase
       .from("gallery_images")
-      .select("image_url")
+      .select("image_url, title_en, location_tag")
       .eq("is_published", true)
       .order("sort_order")
-      .limit(6);
-    const galleryUrls = (gallery ?? []).map((g) => g.image_url).filter(Boolean) as string[];
+      .limit(8);
+    gallery = (galleryData ?? []).filter((g) => g.image_url) as GalleryRow[];
+    const galleryUrls = gallery.map((g) => g.image_url);
     if (galleryUrls.length >= 2) heroImages = galleryUrls;
 
-    const { data: route } = await supabase
-      .from("journey_routes")
-      .select("id")
-      .eq("is_active", true)
+    const { data: serviceData } = await supabase
+      .from("services")
+      .select("slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url")
       .eq("is_published", true)
-      .maybeSingle();
-    if (route) {
-      const { data: stops } = await supabase
-        .from("journey_stops")
-        .select("*")
-        .eq("route_id", route.id)
-        .order("sort_order");
-      if (stops?.length) journeyStops = stops;
-    }
+      .order("sort_order")
+      .limit(4);
+    services = (serviceData ?? []) as ServiceRow[];
   } catch {
-    // fallback placeholders
+    // placeholders
   }
+
+  const aboutTeaser =
+    (locale === "dari" && settings.about_teaser_dari) ||
+    (locale === "ps" && settings.about_teaser_pashto) ||
+    settings.about_teaser_en ||
+    t("about.body");
+
+  const whyUs = Array.isArray(settings.why_us) && settings.why_us.length
+    ? settings.why_us
+    : [
+        { title: t("features.expertGuides"), body: t("features.expertGuidesDesc") },
+        { title: t("features.safetyComfort"), body: t("features.safetyComfortDesc") },
+        { title: t("features.authentic"), body: t("features.authenticDesc") },
+        { title: t("features.personalSupport"), body: t("features.personalSupportDesc") },
+      ];
+
+  const testimonials = Array.isArray(settings.testimonials) ? settings.testimonials : [];
+  const whyIcons: LucideIcon[] = [Compass, ShieldCheck, MapPinned, HeartHandshake];
 
   return (
     <div>
@@ -89,13 +113,16 @@ export default async function HomePage({
         </div>
       </HeroCarousel>
 
-      {journeyStops.length >= 2 && <GlobeMapLoader stops={journeyStops} />}
-
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
         <ScrollReveal>
-          <div className="mb-10 max-w-2xl">
-            <h2 className="text-3xl font-semibold tracking-tight">{t("sections.featuredPackages")}</h2>
-            <p className="mt-3 text-muted-foreground">{t("sections.featuredPackagesDesc")}</p>
+          <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <h2 className="text-3xl font-semibold tracking-tight">{t("sections.featuredPackages")}</h2>
+              <p className="mt-3 text-muted-foreground">{t("sections.featuredPackagesDesc")}</p>
+            </div>
+            <Link href="/packages" className="text-sm font-medium text-primary hover:underline">
+              {t("sections.morePackages")}
+            </Link>
           </div>
         </ScrollReveal>
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -106,8 +133,12 @@ export default async function HomePage({
                 title={localizedField(item, locale, "title")}
                 summary={localizedField(item, locale, "summary")}
                 imageUrl={item.image_url}
-                meta={`${t("common.from")} $${item.price_from} · ${item.duration_days} ${t("common.days")}`}
-                cta={t("common.learnMore")}
+                meta={
+                  ("route_label" in item && item.route_label
+                    ? String(item.route_label)
+                    : `${t("common.from")} $${item.price_from} · ${item.duration_days} ${t("common.days")}`) as string
+                }
+                cta={t("common.bookNow")}
               />
             </ScrollReveal>
           ))}
@@ -115,26 +146,131 @@ export default async function HomePage({
       </section>
 
       <section className="bg-muted/30 py-16">
-        <div className="mx-auto max-w-7xl px-4 md:px-6">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-2 md:px-6">
           <ScrollReveal>
-            <div className="mb-10 max-w-2xl">
-              <h2 className="text-3xl font-semibold tracking-tight">{t("sections.whyUs")}</h2>
-              <p className="mt-3 text-muted-foreground">{t("sections.whyUsDesc")}</p>
+            <h2 className="text-3xl font-semibold tracking-tight">{t("sections.aboutTeaser")}</h2>
+            <p className="mt-4 text-muted-foreground leading-relaxed">{aboutTeaser}</p>
+            <Link href="/about" className="mt-6 inline-flex text-sm font-medium text-primary hover:underline">
+              {t("sections.readMore")}
+            </Link>
+          </ScrollReveal>
+          <ScrollReveal delay={100}>
+            <div className="rounded-[2rem] border border-border bg-card p-8">
+              <h3 className="text-xl font-semibold">{t("sections.reviewsTitle")}</h3>
+              <p className="mt-3 text-sm text-muted-foreground">{t("sections.reviewsDesc")}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                {settings.tripadvisor_url && (
+                  <a href={settings.tripadvisor_url} target="_blank" rel="noreferrer" className="rounded-full border border-border px-4 py-2 text-sm hover:bg-muted">
+                    TripAdvisor
+                  </a>
+                )}
+                {settings.google_reviews_url && (
+                  <a href={settings.google_reviews_url} target="_blank" rel="noreferrer" className="rounded-full border border-border px-4 py-2 text-sm hover:bg-muted">
+                    Google
+                  </a>
+                )}
+                {!settings.tripadvisor_url && !settings.google_reviews_url && (
+                  <Link href="/contact" className="rounded-full border border-border px-4 py-2 text-sm hover:bg-muted">
+                    {t("nav.contact")}
+                  </Link>
+                )}
+              </div>
             </div>
           </ScrollReveal>
-          <div className="grid gap-6 md:grid-cols-3">
-            <ScrollReveal delay={0}>
-              <Feature icon={Compass} title={t("features.expertGuides")} body={t("features.expertGuidesDesc")} />
-            </ScrollReveal>
-            <ScrollReveal delay={100}>
-              <Feature icon={MapPinned} title={t("features.curatedStays")} body={t("features.curatedStaysDesc")} />
-            </ScrollReveal>
-            <ScrollReveal delay={200}>
-              <Feature icon={ShieldCheck} title={t("features.personalSupport")} body={t("features.personalSupportDesc")} />
-            </ScrollReveal>
-          </div>
         </div>
       </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+        <ScrollReveal>
+          <div className="mb-10 max-w-2xl">
+            <h2 className="text-3xl font-semibold tracking-tight">{t("sections.whyUs")}</h2>
+            <p className="mt-3 text-muted-foreground">{t("sections.whyUsDesc")}</p>
+          </div>
+        </ScrollReveal>
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          {whyUs.slice(0, 4).map((item, i) => {
+            const Icon = whyIcons[i % whyIcons.length];
+            return (
+              <ScrollReveal key={`${item.title}-${i}`} delay={i * 80}>
+                <Feature icon={Icon} title={item.title} body={item.body} />
+              </ScrollReveal>
+            );
+          })}
+        </div>
+      </section>
+
+      {services.length > 0 && (
+        <section className="bg-muted/30 py-16">
+          <div className="mx-auto max-w-7xl px-4 md:px-6">
+            <ScrollReveal>
+              <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h2 className="text-3xl font-semibold tracking-tight">{t("sections.servicesPreview")}</h2>
+                  <p className="mt-3 max-w-2xl text-muted-foreground">{t("sections.servicesPreviewDesc")}</p>
+                </div>
+                <Link href="/services" className="text-sm font-medium text-primary hover:underline">
+                  {t("sections.allServices")}
+                </Link>
+              </div>
+            </ScrollReveal>
+            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+              {services.map((item, i) => (
+                <ScrollReveal key={item.slug} delay={i * 60}>
+                  <div className="rounded-3xl border border-border bg-card p-6">
+                    <h3 className="text-lg font-semibold">{localizedField(item, locale, "title")}</h3>
+                    <p className="mt-2 text-sm text-muted-foreground">{localizedField(item, locale, "summary")}</p>
+                  </div>
+                </ScrollReveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {gallery.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+          <ScrollReveal>
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+              <h2 className="text-3xl font-semibold tracking-tight">{t("sections.galleryPreview")}</h2>
+              <Link href="/gallery" className="text-sm font-medium text-primary hover:underline">
+                {t("nav.gallery")}
+              </Link>
+            </div>
+          </ScrollReveal>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {gallery.slice(0, 8).map((img, i) => (
+              <ScrollReveal key={`${img.image_url}-${i}`} delay={i * 40} variant="scale">
+                <div className="relative aspect-square overflow-hidden rounded-2xl">
+                  <Image src={img.image_url} alt={img.title_en || "Gallery"} fill className="object-cover" />
+                </div>
+              </ScrollReveal>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {testimonials.length > 0 && (
+        <section className="bg-muted/30 py-16">
+          <div className="mx-auto max-w-7xl px-4 md:px-6">
+            <ScrollReveal>
+              <h2 className="mb-10 text-3xl font-semibold tracking-tight">{t("sections.testimonials")}</h2>
+            </ScrollReveal>
+            <div className="grid gap-6 md:grid-cols-2">
+              {testimonials.map((item, i) => (
+                <ScrollReveal key={`${item.name}-${i}`} delay={i * 80}>
+                  <blockquote className="rounded-3xl border border-border bg-card p-6">
+                    <p className="text-muted-foreground leading-relaxed">&ldquo;{item.quote}&rdquo;</p>
+                    <footer className="mt-4 text-sm font-medium">
+                      {item.name}
+                      {item.country ? `, ${item.country}` : ""}
+                    </footer>
+                  </blockquote>
+                </ScrollReveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
         <ScrollReveal>
@@ -142,7 +278,7 @@ export default async function HomePage({
             <h2 className="text-3xl font-semibold tracking-tight">{t("sections.ctaTitle")}</h2>
             <p className="mt-4 max-w-2xl text-primary-foreground/85">{t("sections.ctaDesc")}</p>
             <Link href="/book" className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-medium text-black">
-              {t("nav.book")}
+              {t("sections.bookToday")}
             </Link>
           </div>
         </ScrollReveal>
