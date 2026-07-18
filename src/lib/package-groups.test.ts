@@ -88,14 +88,15 @@ describe("groupPackagesByProvince", () => {
     expect(groups[0].destinations).toHaveLength(0);
   });
 
-  it("deduplicates destinations across provinces", () => {
+  it("sorts destinations by days ascending with nulls last", () => {
     const packages = [
-      mkPkg("a", "kabul", [{ destSlug: "bamyan" }]),
-      mkPkg("b", "herat", [{ destSlug: "bamyan" }]),
+      mkPkg("a", "kabul", [
+        { destSlug: "late", days: 5 },
+        { destSlug: "early", days: 2 },
+        { destSlug: "unset", days: null },
+      ]),
     ];
     const groups = groupPackagesByProvince(packages);
-    expect(groups).toHaveLength(2);
-    expect(groups[0].destinations).toHaveLength(1);
-    expect(groups[1].destinations).toHaveLength(1);
+    expect(groups[0].destinations.map((d) => d.slug)).toEqual(["early", "late", "unset"]);
   });
 });

@@ -266,18 +266,18 @@
       "activeRoute": "مسیر سفر فعال",
       "publishedHomepage": "منتشر در صفحه اصلی",
       "activeRouteCheckbox": "مسیر فعال",
-      "provincesScroll": "{count} ولایت · ~{scroll}vh اسکرول ({perLeg}vh هر بخش، مرتب‌شده)",
+      "provincesScroll": "{count} ولایت در سفر کره زمین · مرتب‌شده بر اساس ترتیب",
       "saveRoute": "ذخیره مسیر",
       "addStop": "افزودن توقف ولایت",
       "provincePlaceholder": "ولایت (مثلاً کابل)",
       "titlePlaceholder": "عنوان نمایشی انگلیسی",
-      "imagePlaceholder": "آدرس تصویر ولایت (هنگام رسیدن ماشین)",
+      "imagePlaceholder": "آدرس تصویر ولایت (هنگام رسیدن ون)",
       "orderPlaceholder": "ترتیب",
       "mobileOffset": "جابجایی موبایل (چپ/راست %)",
       "desktopOffset": "جابجایی دسکتاپ (بالا/پایین %)",
-      "routeHint": "مسیر نقشه افغانستان را دنبال می‌کند. ترتیب را برای توالی سفر A→B→C تنظیم کنید. از نام‌های شناخته‌شده ولایت برای قرارگیری صحیح استفاده کنید.",
+      "routeHint": "توقف‌ها روی کره سه‌بعدی بر اساس نام ولایت قرار می‌گیرند. ترتیب را برای توالی سفر A→B→C تنظیم کنید.",
       "addStopButton": "افزودن توقف",
-      "offsetInfo": "جابجایی موبایل {x}% · دسکتاپ {y}%"
+      "offsetInfo": "ترتیب {order}"
     },
     "gallery": {
       "titlePlaceholder": "عنوان",

@@ -266,18 +266,18 @@
       "activeRoute": "Active journey route",
       "publishedHomepage": "Published on homepage",
       "activeRouteCheckbox": "Active route",
-      "provincesScroll": "{count} provinces · ~{scroll}vh scroll ({perLeg}vh per leg, sorted by order)",
+      "provincesScroll": "{count} provinces on the globe journey · sorted by order",
       "saveRoute": "Save route",
       "addStop": "Add province stop",
       "provincePlaceholder": "Province (e.g. Kabul)",
       "titlePlaceholder": "Display title EN",
-      "imagePlaceholder": "Province image URL (shown when car arrives)",
+      "imagePlaceholder": "Province image URL (shown when van arrives)",
       "orderPlaceholder": "Order",
       "mobileOffset": "Mobile offset (left/right %)",
       "desktopOffset": "Desktop offset (up/down %)",
-      "routeHint": "Route follows the Afghanistan country map. Set sort order for A→B→C travel sequence. Use known province names for correct map placement.",
+      "routeHint": "Stops are placed on the 3D globe by province name. Set sort order for A→B→C travel sequence.",
       "addStopButton": "Add stop",
-      "offsetInfo": "Offset mobile {x}% · desktop {y}%"
+      "offsetInfo": "Order {order}"
     },
     "gallery": {
       "titlePlaceholder": "Title",

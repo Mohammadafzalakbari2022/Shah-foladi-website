@@ -266,18 +266,18 @@
       "activeRoute": "فعاله د سفر لاره",
       "publishedHomepage": "په کور پاڼه خپور",
       "activeRouteCheckbox": "فعاله لاره",
-      "provincesScroll": "{count} ولایتونه · ~{scroll}vh سکرول ({perLeg}vh هر برخه، مرتب)",
+      "provincesScroll": "{count} ولایتونه په نړۍواله سفر کې · د ترتیب له مخې",
       "saveRoute": "لاره خوندي کړئ",
       "addStop": "ولایت تمځای زیات کړئ",
       "provincePlaceholder": "ولایت (لکه کابل)",
       "titlePlaceholder": "د ښودلو سرلیک انګلیسي",
-      "imagePlaceholder": "د ولایت انځور پته (کله چې موټر ورسیږي)",
+      "imagePlaceholder": "د ولایت انځور پته (کله چې وین ورسیږي)",
       "orderPlaceholder": "ترتیب",
       "mobileOffset": "موبایل جابجایی (چپ/راست %)",
       "desktopOffset": "ډیسکټاپ جابجایی (پورته/ښکته %)",
-      "routeHint": "لاره د افغانستان د هیواد نقشه تعقیبوي. د A→B→C سفر لپاره ترتیب وټاکئ. د سم ځای لپاره پیژندل شوي ولایت نومونه وکاروئ.",
+      "routeHint": "تمځایونه په درې اړخیزه کره باندې د ولایت نوم سره ځای پرځای کیږي. د A→B→C سفر لپاره ترتیب وټاکئ.",
       "addStopButton": "تمځای زیات کړئ",
-      "offsetInfo": "موبایل جابجایی {x}% · ډیسکټاپ {y}%"
+      "offsetInfo": "ترتیب {order}"
     },
     "gallery": {
       "titlePlaceholder": "سرلیک",

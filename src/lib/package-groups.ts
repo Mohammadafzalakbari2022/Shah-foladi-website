@@ -71,7 +71,7 @@ export function groupPackagesByProvince(packages: PackageWithDestinations[]): Pr
   const groups: ProvinceGroup[] = [];
   for (const [slug, destMap] of provinceMap) {
     const destinations = Array.from(destMap.values());
-    destinations.sort((a, b) => a.days ?? Infinity - (b.days ?? Infinity));
+    destinations.sort((a, b) => (a.days ?? Infinity) - (b.days ?? Infinity));
     groups.push({
       provinceSlug: slug,
       provinceName: PROVINCE_NAMES.get(slug) ?? slug,

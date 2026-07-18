@@ -248,6 +248,21 @@ function JourneyGlobe({ geoStops, onActiveChange, onDone }: {
 
         if (t >= 1) {
           phaseRef.current = "done";
+          const lastIdx = geoStops.length - 1;
+          const last = geoStops[lastIdx];
+          if (last) {
+            activeIdxRef.current = lastIdx;
+            onActiveChangeRef.current(lastIdx);
+            setElements([{ lat: last.lat, lng: last.lng, type: "van", angle: 0 }]);
+            setPoints((prev) =>
+              prev.map((p, i) => ({
+                ...p,
+                color: i === lastIdx ? "#ffffff" : i === 0 ? "#22c55e" : "#fbbf24",
+                size: i === lastIdx ? 0.12 : 0.08,
+              })),
+            );
+            if (g) g.pointOfView({ lat: last.lat, lng: last.lng, altitude: EXPLORE_ALT }, 0);
+          }
           const id = setTimeout(() => onDoneRef.current(), 1200);
           timeoutsRef.current.push(id);
         }
@@ -395,9 +410,7 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setActive("active");
-          setActiveIdx(-1);
-          setShowCelebration(false);
+          setActive((prev) => (prev === "idle" ? "active" : prev));
         } else {
           setActive("idle");
           setActiveIdx(-1);
@@ -408,7 +421,6 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
     );
     observer.observe(sectionRef.current);
     return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stopsKey, sorted.length]);
 
   if (sorted.length < 2) return null;
@@ -474,8 +486,9 @@ export function GlobeJourneyMap({ stops }: { stops: Stop[] }) {
             className="relative mx-auto w-full shrink-0 max-w-[min(100%,42rem)] lg:max-w-4xl"
             style={{ height: "min(60vh, 480px)", width: "100%" }}
           >
-            {active === "active" && (
+            {(active === "active" || active === "done") && (
               <JourneyGlobe
+                key={stopsKey}
                 geoStops={geoStops}
                 onActiveChange={handleActiveChange}
                 onDone={handleDone}
