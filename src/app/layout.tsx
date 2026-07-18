@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
+import { getSiteUrl } from "@/lib/seo";
+import { BRAND_COLORS } from "@/lib/brand";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -7,15 +9,15 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shah-foladi-website.vercel.app";
+const siteUrl = getSiteUrl();
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#cb9274" },
-    { media: "(prefers-color-scheme: dark)", color: "#cb9274" },
+    { media: "(prefers-color-scheme: light)", color: BRAND_COLORS.primary },
+    { media: "(prefers-color-scheme: dark)", color: BRAND_COLORS.primary },
   ],
   colorScheme: "light",
 };
@@ -40,6 +42,7 @@ export const metadata: Metadata = {
     "Wakhan tour",
     "Kabul travel",
     "Explore Afghanistan",
+    "Afghanistan tour guide",
   ],
   manifest: "/manifest.webmanifest",
   icons: {
@@ -73,10 +76,10 @@ export const metadata: Metadata = {
       "Local Afghanistan tours with curated packages, destinations, and trusted on-ground support.",
     images: [
       {
-        url: "/brand/logo-transparent.png",
-        width: 1024,
-        height: 1024,
-        alt: "Shah Foladi Travel logo",
+        url: "/media/peace-hope/hero/bamyan-highlands.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Afghanistan highlands — Shah Foladi Travel",
       },
     ],
   },
@@ -85,7 +88,7 @@ export const metadata: Metadata = {
     title: "Shah Foladi Travel | Explore Afghanistan",
     description:
       "Local Afghanistan tours with curated packages, destinations, and trusted on-ground support.",
-    images: ["/brand/logo-transparent.png"],
+    images: ["/media/peace-hope/hero/bamyan-highlands.jpg"],
   },
   robots: {
     index: true,
@@ -99,13 +102,18 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: siteUrl,
+    canonical: `${siteUrl}/en`,
     languages: {
       en: `${siteUrl}/en`,
       fa: `${siteUrl}/dari`,
       ps: `${siteUrl}/ps`,
+      "x-default": `${siteUrl}/en`,
     },
   },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+  },
+  category: "travel",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

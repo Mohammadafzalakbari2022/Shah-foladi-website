@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getSiteSettings } from "@/lib/site-settings";
+import { brandAccent, brandPrimary, brandSecondary } from "@/lib/colors";
+import { BRAND_COLORS } from "@/lib/brand";
 
 function parseJsonLines(raw: string) {
   return raw
@@ -52,9 +54,9 @@ export async function updateSiteSettings(formData: FormData) {
     email: String(formData.get("email") ?? ""),
     telegram_url: String(formData.get("telegram_url") ?? "") || null,
     notification_email: String(formData.get("notification_email") ?? "") || null,
-    primary_color: String(formData.get("primary_color") ?? "#cb9274"),
-    secondary_color: String(formData.get("secondary_color") ?? "#a8755a"),
-    accent_color: String(formData.get("accent_color") ?? "#e0d7c9"),
+    primary_color: brandPrimary(String(formData.get("primary_color") ?? BRAND_COLORS.primary)),
+    secondary_color: brandSecondary(String(formData.get("secondary_color") ?? BRAND_COLORS.secondary)),
+    accent_color: brandAccent(String(formData.get("accent_color") ?? BRAND_COLORS.accent)),
     logo_url: logoUrl,
     social_tiktok: String(formData.get("social_tiktok") ?? "") || null,
     social_instagram: String(formData.get("social_instagram") ?? "") || null,
@@ -88,8 +90,9 @@ export async function updateSiteSettings(formData: FormData) {
   await supabase.from("site_settings").update(payload).eq("id", 1);
   revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
-  revalidatePath("/en/about");
-  revalidatePath("/en/book");
+  for (const locale of ["en", "dari", "ps"]) {
+    revalidatePath(`/${locale}`, "layout");
+  }
 }
 
 export async function updateLegalDocument(docType: string, formData: FormData) {

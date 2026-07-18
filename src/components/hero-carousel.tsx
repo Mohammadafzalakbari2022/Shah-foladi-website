@@ -106,7 +106,8 @@ export function HeroCarousel({
 
   return (
     <section
-      className="relative overflow-hidden"
+      // Fixed height so changing slide copy never shifts the page up/down
+      className="relative h-[68svh] min-h-[420px] max-h-[720px] overflow-hidden"
       onMouseEnter={() => {
         paused.current = true;
       }}
@@ -139,7 +140,7 @@ export function HeroCarousel({
           {items.map((item, i) => (
             <div
               key={`${item.image_url}-${i}`}
-              className="relative h-full w-full min-w-full shrink-0"
+              className="relative h-full w-full min-w-full shrink-0 overflow-hidden"
               aria-hidden={i !== index}
             >
               <Image
@@ -147,7 +148,8 @@ export function HeroCarousel({
                 alt={pickTitle(item, locale)}
                 fill
                 priority={i === 0}
-                className="object-cover"
+                // Fixed frame + cover crop (top/bottom) so different image ratios never resize the page
+                className="object-cover object-center scale-[1.06]"
                 sizes="100vw"
               />
             </div>
@@ -198,14 +200,19 @@ export function HeroCarousel({
         </>
       )}
 
-      <div className="relative z-10">
+      {/* Absolutely centered copy — height independent of text length */}
+      <div className="absolute inset-0 z-10 flex items-center justify-center px-4 md:px-6">
         <div
           key={index}
-          className="mx-auto flex max-w-7xl flex-col items-center px-4 py-28 text-center text-white md:px-6 md:py-36"
+          className="mx-auto w-full max-w-7xl text-center text-white"
           style={{ animation: "heroCopySnap 280ms ease-out" }}
         >
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">{title}</h1>
-          {subtitle ? <p className="mt-6 max-w-2xl text-lg text-white/90">{subtitle}</p> : null}
+          <h1 className="mx-auto max-w-3xl text-balance text-4xl font-semibold tracking-tight md:text-6xl">
+            {title}
+          </h1>
+          <p className="mx-auto mt-5 min-h-[3.25rem] max-w-2xl text-balance text-lg text-white/90 md:min-h-[3.5rem]">
+            {subtitle || "\u00a0"}
+          </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href={primaryHref} className="btn-ghost-hero rounded-[3px] px-6 py-3 text-sm font-medium md:text-base">
               {primaryLabel}

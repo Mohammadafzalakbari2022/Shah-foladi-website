@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import "../globals.css";
 import { Geist } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
@@ -9,6 +10,11 @@ const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false, nocache: true },
+  title: "Admin | Shah Foladi",
+};
 
 export default async function AdminRootLayout({ children }: { children: React.ReactNode }) {
   const locale = (await getLocale()) as Locale;

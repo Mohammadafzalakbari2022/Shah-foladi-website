@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -5,6 +6,15 @@ import { GalleryBrowser } from "@/components/gallery-browser";
 import { localizedField, placeholderGallery } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/i18n/config";
+import { staticPageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  return staticPageMetadata(params, "/gallery", "galleryTitle", "galleryDescription");
+}
 
 export default async function GalleryPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;

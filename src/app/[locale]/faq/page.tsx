@@ -1,8 +1,19 @@
+import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import type { Locale } from "@/i18n/config";
+import { staticPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  return staticPageMetadata(params, "/faq", "faqTitle", "faqDescription");
+}
 
 export default async function FaqPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
@@ -25,8 +36,40 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: Lo
     return acc;
   }, {});
 
+  const faqEntities = faqs
+    .map((faq) => {
+      const q = String(
+        (locale === "dari" && faq.question_dari) ||
+          (locale === "ps" && faq.question_pashto) ||
+          faq.question_en ||
+          "",
+      );
+      const a = String(
+        (locale === "dari" && faq.answer_dari) ||
+          (locale === "ps" && faq.answer_pashto) ||
+          faq.answer_en ||
+          "",
+      );
+      if (!q || !a) return null;
+      return {
+        "@type": "Question",
+        name: q,
+        acceptedAnswer: { "@type": "Answer", text: a },
+      };
+    })
+    .filter(Boolean);
+
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 md:px-6">
+      {faqEntities.length > 0 ? (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqEntities,
+          }}
+        />
+      ) : null}
       <Breadcrumbs items={[{ label: t("nav.home"), href: "/" }, { label: t("pages.faq") }]} />
       <ScrollReveal>
         <h1 className="text-4xl font-semibold tracking-tight">{t("pages.faq")}</h1>

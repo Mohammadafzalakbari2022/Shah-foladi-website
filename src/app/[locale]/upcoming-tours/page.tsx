@@ -1,9 +1,19 @@
+import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { UpcomingToursBrowser } from "@/components/upcoming-tours-browser";
 import type { CatalogItem } from "@/lib/catalog-search";
 import type { Locale } from "@/i18n/config";
+import { staticPageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  return staticPageMetadata(params, "/upcoming-tours", "upcomingTitle", "upcomingDescription");
+}
 
 export default async function UpcomingToursPage({
   params,

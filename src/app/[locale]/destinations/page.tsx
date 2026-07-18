@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { CatalogBrowser } from "@/components/catalog-browser";
 import { ScrollReveal } from "@/components/scroll-reveal";
@@ -6,6 +7,15 @@ import { createClient } from "@/lib/supabase/server";
 import { placeholderDestinations } from "@/lib/content";
 import type { CatalogItem } from "@/lib/catalog-search";
 import type { Locale } from "@/i18n/config";
+import { staticPageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  return staticPageMetadata(params, "/destinations", "destinationsTitle", "destinationsDescription");
+}
 
 export default async function DestinationsPage({
   params,

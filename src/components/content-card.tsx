@@ -29,38 +29,34 @@ export function ContentCard({
   const [src, setSrc] = useState(imageUrl || FALLBACK_IMAGE);
 
   return (
-    <article
+    <Link
+      href={href}
+      aria-label={title}
       className={cn(
-        "group overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-md",
+        "group block overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
         className,
       )}
     >
-      <Link
-        href={href}
-        className="media-zoom media-overlay relative block aspect-[16/10] bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        aria-label={title}
-      >
-        <Image
-          src={src}
-          alt={title}
-          fill
-          className="object-cover"
-          sizes="(max-width: 768px) 100vw, 33vw"
-          onError={() => setSrc(FALLBACK_IMAGE)}
-        />
-      </Link>
-      <div className="space-y-3 p-6">
-        {meta && <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{meta}</p>}
-        <h3 className="text-xl font-semibold tracking-tight">
-          <Link href={href} className="transition hover:text-primary">
-            {title}
-          </Link>
-        </h3>
-        {summary && <p className="text-sm leading-relaxed text-muted-foreground">{summary}</p>}
-        <Link href={href} className="inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline">
-          {cta}
-        </Link>
-      </div>
-    </article>
+      <article>
+        <div className="media-zoom media-overlay relative aspect-[16/10] bg-muted">
+          <Image
+            src={src}
+            alt={title}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 33vw"
+            onError={() => setSrc(FALLBACK_IMAGE)}
+          />
+        </div>
+        <div className="space-y-3 p-6">
+          {meta && <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{meta}</p>}
+          <h3 className="text-xl font-semibold tracking-tight transition group-hover:text-primary">{title}</h3>
+          {summary && <p className="text-sm leading-relaxed text-muted-foreground">{summary}</p>}
+          <span className="inline-flex text-sm font-medium text-primary underline-offset-4 group-hover:underline">
+            {cta}
+          </span>
+        </div>
+      </article>
+    </Link>
   );
 }

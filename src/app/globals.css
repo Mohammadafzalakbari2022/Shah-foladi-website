@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Peace Hope–matched palette (light-only site) */
+/* Peace Hope–matched palette — keep in sync with src/lib/brand.ts (BRAND_COLORS) */
 :root {
   --background: #ffffff;
   --foreground: #333333;
@@ -8,10 +8,16 @@
   --muted: #e0d7c9;
   --muted-foreground: #666666;
   --border: #e5e0d8;
-  --primary: var(--primary-custom, #cb9274);
+  /* Defaults = current brand; Admin → Settings overrides at runtime via :root injection */
+  --primary: #cb9274;
   --primary-foreground: #ffffff;
-  --secondary-custom: #a8755a;
-  --accent-custom: #e0d7c9;
+  --secondary: #a8755a;
+  --secondary-foreground: #ffffff;
+  --accent: #e0d7c9;
+  --accent-foreground: #333333;
+  --primary-custom: var(--primary);
+  --secondary-custom: var(--secondary);
+  --accent-custom: var(--accent);
 }
 
 @theme inline {
@@ -23,6 +29,10 @@
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --font-sans: var(--font-geist-sans);
 }
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { BookingForm } from "@/components/booking-form";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { OfflinePaymentInfo } from "@/components/offline-payment-info";
@@ -5,6 +6,15 @@ import { getBookingOffers } from "@/lib/booking-offers-server";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { staticPageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  return staticPageMetadata(params, "/book", "bookTitle", "bookDescription");
+}
 
 export default async function BookPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;

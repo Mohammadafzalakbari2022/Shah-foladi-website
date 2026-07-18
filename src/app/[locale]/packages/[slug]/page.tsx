@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -10,6 +11,8 @@ import { getBookingOffers } from "@/lib/booking-offers-server";
 import { offerSelectValue } from "@/lib/booking-offers";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
+import { absoluteUrl, buildMetadata, getSiteUrl } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 
 type PackageDay = {
   day_number: number;
@@ -25,6 +28,47 @@ type PackageDay = {
 function asStringArray(value: unknown): string[] {
   if (Array.isArray(value)) return value.map(String).filter(Boolean);
   return [];
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: Locale; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  setRequestLocale(locale);
+
+  let item = placeholderPackages.find((p) => p.slug === slug) as Record<string, unknown> | undefined;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.from("packages").select("*").eq("slug", slug).maybeSingle();
+    if (data) item = data;
+  } catch {
+    // fallback
+  }
+
+  if (!item) {
+    return buildMetadata({
+      locale,
+      path: `/packages/${slug}`,
+      title: "Tour package",
+      description: "Afghanistan tour package with Shah Foladi Travel.",
+    });
+  }
+
+  const title = localizedField(item as never, locale, "title");
+  const description =
+    localizedField(item as never, locale, "summary") ||
+    localizedField(item as never, locale, "description") ||
+    title;
+
+  return buildMetadata({
+    locale,
+    path: `/packages/${slug}`,
+    title,
+    description: String(description).slice(0, 160),
+    image: typeof item.image_url === "string" ? item.image_url : null,
+  });
 }
 
 export default async function PackageDetailPage({
@@ -80,13 +124,47 @@ export default async function PackageDetailPage({
       "",
   );
 
+  const title = localizedField(item as never, locale, "title");
+  const summary =
+    localizedField(item as never, locale, "description") ||
+    localizedField(item as never, locale, "summary");
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 md:px-6">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "TouristTrip",
+          name: title,
+          description: summary,
+          url: absoluteUrl(locale, `/packages/${slug}`),
+          image:
+            typeof item.image_url === "string" && item.image_url
+              ? item.image_url.startsWith("http")
+                ? item.image_url
+                : `${getSiteUrl()}${item.image_url}`
+              : undefined,
+          provider: {
+            "@type": "TravelAgency",
+            name: "Shah Foladi Travel",
+            url: getSiteUrl(),
+          },
+          offers:
+            item.price_from != null
+              ? {
+                  "@type": "Offer",
+                  price: item.price_from,
+                  priceCurrency: "USD",
+                  url: absoluteUrl(locale, `/packages/${slug}`),
+                }
+              : undefined,
+        }}
+      />
       <Breadcrumbs
         items={[
           { label: t("nav.home"), href: "/" },
           { label: t("pages.packages"), href: "/packages" },
-          { label: localizedField(item as never, locale, "title") },
+          { label: title },
         ]}
       />
       {typeof item.image_url === "string" && item.image_url && (

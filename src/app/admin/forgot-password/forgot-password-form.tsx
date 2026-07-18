@@ -39,16 +39,23 @@ export function ForgotPasswordForm() {
     setStep("verify");
   }
 
+  const passwordsMismatch = Boolean(confirm) && password !== confirm;
+  const canSubmitVerify =
+    code.length === 6 && password.length >= 8 && confirm.length >= 8 && !passwordsMismatch;
+
   async function onVerify(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
     setError("");
     setMessage("");
     if (password !== confirm) {
-      setLoading(false);
-      setError("Passwords do not match.");
+      setError("Passwords do not match. Fix them before continuing.");
       return;
     }
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    setLoading(true);
     const result = await confirmAdminPasswordReset({ email, code, password });
     setLoading(false);
     if (!result.ok) {
@@ -139,16 +146,24 @@ export function ForgotPasswordForm() {
                 required
                 minLength={8}
                 value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                className="rounded-xl border border-border px-3 py-2"
+                onChange={(e) => {
+                  setConfirm(e.target.value);
+                  if (error === "Passwords do not match. Fix them before continuing.") setError("");
+                }}
+                className={`rounded-xl border px-3 py-2 ${
+                  passwordsMismatch ? "border-red-500" : "border-border"
+                }`}
                 autoComplete="new-password"
               />
             </label>
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {passwordsMismatch && (
+              <p className="text-sm text-red-600">Passwords do not match. Fix them before continuing.</p>
+            )}
+            {error && !passwordsMismatch && <p className="text-sm text-red-600">{error}</p>}
             {message && <p className="text-sm text-emerald-700">{message}</p>}
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !canSubmitVerify}
               className="w-full rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground disabled:opacity-60"
             >
               {loading ? "Updating…" : "Update password"}

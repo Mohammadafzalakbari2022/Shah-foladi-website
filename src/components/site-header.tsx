@@ -49,24 +49,26 @@ function BrandMark({
     <Link
       href="/"
       onClick={onClick}
-      className="flex flex-col items-center justify-center leading-none text-center"
+      className={cn(
+        "flex flex-col items-center justify-center text-center leading-none",
+        compact ? "gap-2.5" : "gap-3",
+      )}
     >
       <Image
         src={logo}
         alt={t("brand")}
-        width={compact ? 180 : 220}
-        height={compact ? 180 : 220}
+        width={compact ? 220 : 260}
+        height={compact ? 220 : 260}
         className={cn(
           "w-auto object-contain object-center",
-          // Crop transparent padding in the logo asset so the mark reads larger in less header height
-          compact ? "h-14 scale-[1.35]" : "h-[4.25rem] scale-[1.4]",
+          compact ? "h-[5rem]" : "h-[6.25rem]",
         )}
         priority
       />
       <span
         className={cn(
-          "font-semibold leading-none tracking-wide text-foreground",
-          compact ? "-mt-1 text-[10px]" : "-mt-1.5 text-xs",
+          "font-semibold tracking-wide text-foreground",
+          compact ? "text-[11px] leading-tight" : "text-[13px] leading-tight",
         )}
       >
         {t("footer.agencyLine")}
@@ -180,13 +182,13 @@ export function SiteHeader({
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 border-b border-border/70 bg-[rgba(224,215,201,0.96)] backdrop-blur transition-transform duration-300 ease-out",
+        "sticky top-0 z-50 border-b border-border/70 bg-[color-mix(in_srgb,var(--accent)_96%,transparent)] backdrop-blur transition-transform duration-300 ease-out",
         headerHidden && !open ? "-translate-y-full" : "translate-y-0",
       )}
     >
       {/* Desktop — Peace Hope centered logo + search under brand */}
-      <div className="mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-1 px-3 py-0 lg:grid lg:px-5">
-        <nav className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+      <div className="mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 pt-5 pb-3.5 lg:grid lg:px-6">
+        <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
           <Link href="/" className={navLinkClass(pathname === "/" || pathname === "")}>
             {t("nav.home")}
           </Link>
@@ -197,12 +199,12 @@ export function SiteHeader({
           </Link>
         </nav>
 
-        <div className="mx-1 flex w-[340px] flex-col items-center gap-0 xl:w-[380px]">
+        <div className="mx-3 flex w-[340px] flex-col items-center gap-4 xl:w-[380px]">
           <BrandMark logo={logo} />
           <HeaderSearch catalog={catalog} className="w-full" compact />
         </div>
 
-        <div className="flex flex-wrap items-center justify-start gap-x-3 gap-y-1">
+        <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-1">
           <div className="relative">
             <button
               type="button"
@@ -252,12 +254,12 @@ export function SiteHeader({
       </div>
 
       {/* Mobile top bar — logo + agency name + search */}
-      <div className="mx-auto flex max-w-7xl flex-col gap-0 px-2.5 py-0 lg:hidden">
-        <div className="flex items-center justify-between gap-1.5">
+      <div className="mx-auto flex max-w-7xl flex-col gap-3.5 px-3 pt-4 pb-3 lg:hidden">
+        <div className="flex items-center justify-between gap-3">
           <button
             ref={toggleRef}
             type="button"
-            className="rounded-lg p-1 transition hover:bg-muted"
+            className="rounded-lg p-1.5 transition hover:bg-muted"
             aria-label={t("nav.menu")}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -267,11 +269,11 @@ export function SiteHeader({
 
           <BrandMark logo={logo} compact onClick={closeMenu} />
 
-          <Link href="/book" className="btn-primary rounded-full px-2.5 py-1 text-[11px] font-medium">
+          <Link href="/book" className="btn-primary rounded-full px-3 py-1.5 text-xs font-medium">
             {t("nav.book")}
           </Link>
         </div>
-        <HeaderSearch catalog={catalog} className="w-full pb-1" compact />
+        <HeaderSearch catalog={catalog} className="w-full" compact />
       </div>
 
       {open && (

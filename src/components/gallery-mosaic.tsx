@@ -66,8 +66,8 @@ function MosaicTile({
   const [src, setSrc] = useState(item.image_url || FALLBACK);
   const label = item.title || item.location_tag || "Gallery";
   const className = cn(
-    "media-zoom group relative overflow-hidden rounded-xl bg-muted",
-    href && "block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+    "media-zoom group relative h-full min-h-0 w-full overflow-hidden rounded-xl bg-muted",
+    href && "block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
     span,
   );
 

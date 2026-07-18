@@ -8,7 +8,15 @@ import { createClient } from "@/lib/supabase/server";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
 import type { LucideIcon } from "lucide-react";
-import { Compass, HeartHandshake, Images, MapPinned, ShieldCheck } from "lucide-react";
+import {
+  Compass,
+  HeartHandshake,
+  Images,
+  MapPinned,
+  MessageSquareQuote,
+  ShieldCheck,
+  Star,
+} from "lucide-react";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { SocialLinks } from "@/components/social-links";
 import { GalleryMosaic } from "@/components/gallery-mosaic";
@@ -214,15 +222,15 @@ export default async function HomePage({
       </section>
 
       <section className="bg-muted/30 py-16">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-2 md:px-6">
+        <div className="mx-auto max-w-7xl px-4 md:px-6">
           <ScrollReveal>
-            <div className="flex items-start gap-4">
+            <div className="flex max-w-3xl items-start gap-5">
               <Image
                 src="/brand/logo-transparent.png"
                 alt={t("brand")}
-                width={112}
-                height={112}
-                className="h-20 w-20 shrink-0 object-contain sm:h-24 sm:w-24"
+                width={128}
+                height={128}
+                className="h-24 w-24 shrink-0 object-contain sm:h-28 sm:w-28"
               />
               <div className="min-w-0">
                 <h2 className="text-3xl font-semibold tracking-tight">{t("sections.aboutTeaser")}</h2>
@@ -233,32 +241,15 @@ export default async function HomePage({
               </div>
             </div>
           </ScrollReveal>
-          <ScrollReveal delay={100}>
-            <div className="rounded-[2rem] border border-border bg-card p-8">
-              <h3 className="text-xl font-semibold">{t("sections.reviewsTitle")}</h3>
-              <p className="mt-3 text-sm text-muted-foreground">{t("sections.reviewsDesc")}</p>
-              {(settings.tripadvisor_url || settings.google_reviews_url) && (
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {settings.tripadvisor_url && (
-                    <a href={settings.tripadvisor_url} target="_blank" rel="noreferrer" className="rounded-full border border-border px-4 py-2 text-sm hover:bg-muted">
-                      TripAdvisor
-                    </a>
-                  )}
-                  {settings.google_reviews_url && (
-                    <a href={settings.google_reviews_url} target="_blank" rel="noreferrer" className="rounded-full border border-border px-4 py-2 text-sm hover:bg-muted">
-                      Google
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
-          </ScrollReveal>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
         <ScrollReveal>
           <div className="mb-10 max-w-2xl">
+            <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+              <ShieldCheck className="h-5 w-5" aria-hidden />
+            </div>
             <h2 className="text-3xl font-semibold tracking-tight">{t("sections.whyUs")}</h2>
             <p className="mt-3 text-muted-foreground">{t("sections.whyUsDesc")}</p>
           </div>
@@ -336,12 +327,18 @@ export default async function HomePage({
         <section className="bg-muted/30 py-16">
           <div className="mx-auto max-w-7xl px-4 md:px-6">
             <ScrollReveal>
-              <h2 className="mb-10 text-3xl font-semibold tracking-tight">{t("sections.testimonials")}</h2>
+              <div className="mb-10">
+                <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                  <MessageSquareQuote className="h-5 w-5" aria-hidden />
+                </div>
+                <h2 className="text-3xl font-semibold tracking-tight">{t("sections.testimonials")}</h2>
+              </div>
             </ScrollReveal>
             <div className="grid gap-6 md:grid-cols-2">
               {visitorReviews.map((item, i) => (
                 <ScrollReveal key={item.id} delay={i * 60}>
                   <blockquote className="rounded-3xl border border-border bg-card p-6">
+                    <MessageSquareQuote className="mb-3 h-5 w-5 text-primary/50" aria-hidden />
                     <div className="flex items-center gap-3">
                       <ReviewAvatar name={item.full_name} />
                       <footer className="min-w-0 flex-1">
@@ -362,6 +359,7 @@ export default async function HomePage({
                 testimonials.map((item, i) => (
                   <ScrollReveal key={`${item.name}-${i}`} delay={i * 80}>
                     <blockquote className="rounded-3xl border border-border bg-card p-6">
+                      <MessageSquareQuote className="mb-3 h-5 w-5 text-primary/50" aria-hidden />
                       <div className="flex items-center gap-3">
                         <ReviewAvatar name={item.name} avatarUrl={item.avatar_url} />
                         <footer className="text-sm font-medium">
@@ -383,6 +381,9 @@ export default async function HomePage({
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-start">
           <ScrollReveal>
+            <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+              <Star className="h-5 w-5" aria-hidden />
+            </div>
             <h2 className="text-3xl font-semibold tracking-tight">{t("reviews.sectionTitle")}</h2>
             <p className="mt-3 max-w-xl text-muted-foreground">{t("reviews.sectionSubtitle")}</p>
           </ScrollReveal>
@@ -468,7 +469,9 @@ function Feature({
 }) {
   return (
     <div className="rounded-3xl border border-border bg-card p-6">
-      <Icon className="mb-4 h-6 w-6 text-primary" />
+      <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+        <Icon className="h-6 w-6" aria-hidden />
+      </span>
       <h3 className="text-lg font-semibold">{title}</h3>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
     </div>

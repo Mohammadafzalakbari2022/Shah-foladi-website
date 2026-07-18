@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooterClient } from "@/components/site-footer-client";
@@ -8,31 +8,45 @@ import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LocaleDirection } from "@/components/locale-direction";
 import { ServiceWorkerUpdater } from "@/components/service-worker-updater";
+import { AppBackGuard } from "@/components/app-back-guard";
 import { isRtl, locales, type Locale } from "@/i18n/config";
 import { getSiteSettings, siteSettingsCssVars } from "@/lib/site-settings";
 import { createClient } from "@/lib/supabase/server";
 import type { NavTourItem } from "@/components/package-dropdown";
 import type { CatalogItem } from "@/lib/catalog-search";
 import { OrganizationJsonLd } from "@/components/organization-json-ld";
+import { WebsiteJsonLd } from "@/components/website-json-ld";
 import { Analytics } from "@vercel/analytics/react";
+import { buildMetadata, htmlLang } from "@/lib/seo";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
-export const metadata: Metadata = {
-  title: {
-    default: "Shah Foladi | Travel Agency & Tour Guide",
-    template: "%s | Shah Foladi",
-  },
-  description:
-    "Shah Foladi is a professional travel agency and tour guide service offering curated packages, destinations, and booking support across Afghanistan.",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "Shah Foladi",
-  },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale = (locales.includes(raw as Locale) ? raw : "en") as Locale;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "seo" });
+
+  return {
+    ...buildMetadata({
+      locale,
+      path: "",
+      title: t("homeTitle"),
+      description: t("homeDescription"),
+    }),
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "default",
+      title: "Shah Foladi",
+    },
+  };
+}
 
 export default async function LocaleLayout({
   children,
@@ -151,18 +165,24 @@ export default async function LocaleLayout({
   }
 
   const rtl = isRtl(locale as Locale);
+  // Apply brand colors on :root so Tailwind `bg-primary` / `text-primary` resolve site-wide
+  const rootColorCss = Object.entries(cssVars)
+    .map(([key, value]) => `${key}:${value}`)
+    .join(";");
 
   return (
     <div
       dir={rtl ? "rtl" : "ltr"}
-      lang={locale}
+      lang={htmlLang(locale as Locale)}
       style={cssVars}
       className="flex min-h-screen flex-col"
     >
+      <style dangerouslySetInnerHTML={{ __html: `:root{${rootColorCss}}` }} />
       <NextIntlClientProvider messages={messages}>
         <LocaleDirection />
         <ServiceWorkerUpdater />
         <ThemeProvider>
+          <AppBackGuard />
           <SiteHeader
             logoUrl={settings.logo_url}
             packages={navPackages}
@@ -174,6 +194,7 @@ export default async function LocaleLayout({
           <SiteFooterClient settings={settings} />
           <WhatsAppFloat whatsapp={settings.whatsapp ?? "+93700000000"} />
           <Analytics />
+          <WebsiteJsonLd />
           <OrganizationJsonLd />
         </ThemeProvider>
       </NextIntlClientProvider>

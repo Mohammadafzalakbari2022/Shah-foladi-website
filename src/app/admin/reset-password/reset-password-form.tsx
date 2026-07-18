@@ -23,8 +23,9 @@ export function ResetPasswordForm() {
     let cancelled = false;
 
     async function bootstrap() {
-      // Exchange PKCE code from email link if present
       const url = new URL(window.location.href);
+
+      // PKCE code from email link (?code=...)
       const code = url.searchParams.get("code");
       if (code) {
         const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
@@ -34,7 +35,26 @@ export function ResetPasswordForm() {
           return;
         }
         url.searchParams.delete("code");
-        window.history.replaceState({}, "", url.pathname);
+        window.history.replaceState({}, "", url.pathname + url.search);
+      }
+
+      // Implicit / hash recovery tokens (#access_token=...&type=recovery)
+      if (typeof window !== "undefined" && window.location.hash.includes("access_token")) {
+        const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        const access_token = hash.get("access_token");
+        const refresh_token = hash.get("refresh_token");
+        if (access_token && refresh_token) {
+          const { error: sessionError } = await supabase.auth.setSession({
+            access_token,
+            refresh_token,
+          });
+          if (sessionError && !cancelled) {
+            setError(sessionError.message);
+            setReady(true);
+            return;
+          }
+          window.history.replaceState({}, "", url.pathname);
+        }
       }
 
       const {
@@ -54,16 +74,22 @@ export function ResetPasswordForm() {
     };
   }, []);
 
+  const passwordsMismatch = Boolean(confirm) && password !== confirm;
+  const canSubmit = password.length >= 8 && confirm.length >= 8 && !passwordsMismatch && ready;
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
     setError("");
     setMessage("");
     if (password !== confirm) {
-      setLoading(false);
-      setError("Passwords do not match.");
+      setError("Passwords do not match. Fix them before continuing.");
       return;
     }
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    setLoading(true);
     const result = await updatePasswordFromRecoverySession(password);
     setLoading(false);
     if (!result.ok) {
@@ -107,16 +133,24 @@ export function ResetPasswordForm() {
                 required
                 minLength={8}
                 value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                className="rounded-xl border border-border px-3 py-2"
+                onChange={(e) => {
+                  setConfirm(e.target.value);
+                  if (error.startsWith("Passwords do not match")) setError("");
+                }}
+                className={`rounded-xl border px-3 py-2 ${
+                  passwordsMismatch ? "border-red-500" : "border-border"
+                }`}
                 autoComplete="new-password"
               />
             </label>
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {passwordsMismatch && (
+              <p className="text-sm text-red-600">Passwords do not match. Fix them before continuing.</p>
+            )}
+            {error && !passwordsMismatch && <p className="text-sm text-red-600">{error}</p>}
             {message && <p className="text-sm text-emerald-700">{message}</p>}
             <button
               type="submit"
-              disabled={loading || Boolean(error && !password)}
+              disabled={loading || !canSubmit}
               className="w-full rounded-full bg-primary px-4 py-3 text-sm font-medium text-primary-foreground disabled:opacity-60"
             >
               {loading ? "Saving…" : "Save password"}

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -6,6 +7,35 @@ import { MapEmbed } from "@/components/map-embed";
 import { localizedField, placeholderDestinations } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/i18n/config";
+import { buildMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: Locale; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  setRequestLocale(locale);
+  let item = placeholderDestinations.find((d) => d.slug === slug) as Record<string, unknown> | undefined;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.from("destinations").select("*").eq("slug", slug).maybeSingle();
+    if (data) item = data;
+  } catch {
+    // fallback
+  }
+  const title = item ? localizedField(item as never, locale, "title") : "Destination";
+  const description = item
+    ? localizedField(item as never, locale, "summary") || localizedField(item as never, locale, "description") || title
+    : "Afghanistan destination with Shah Foladi Travel.";
+  return buildMetadata({
+    locale,
+    path: `/destinations/${slug}`,
+    title,
+    description: String(description).slice(0, 160),
+    image: typeof item?.image_url === "string" ? item.image_url : null,
+  });
+}
 
 export default async function DestinationDetailPage({
   params,

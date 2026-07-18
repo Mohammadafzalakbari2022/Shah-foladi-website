@@ -23,13 +23,19 @@ function offerTitle(option: BookingOfferOption, locale: string) {
   return option.title_en;
 }
 
-function offerMeta(option: BookingOfferOption) {
-  const bits: string[] = [];
-  if (option.kind === "package" && option.duration_days) bits.push(`${option.duration_days}d`);
-  if (option.kind === "upcoming" && option.start_date) bits.push(option.start_date);
-  if (option.kind === "upcoming" && option.duration_days) bits.push(`${option.duration_days}d`);
-  if (option.price_from != null) bits.push(`from $${option.price_from}`);
-  return bits.join(" · ");
+function offerDays(option: BookingOfferOption) {
+  if (option.duration_days) return `${option.duration_days} days`;
+  return null;
+}
+
+function offerPrice(option: BookingOfferOption) {
+  if (option.price_from != null) return `From $${option.price_from}`;
+  return null;
+}
+
+function offerDate(option: BookingOfferOption) {
+  if (option.kind === "upcoming" && option.start_date) return option.start_date;
+  return null;
 }
 
 export function BookingOfferPicker({
@@ -41,7 +47,7 @@ export function BookingOfferPicker({
   const t = useTranslations("booking");
   const locale = useLocale();
   const listId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [value, setValue] = useState(defaultValue);
@@ -99,6 +105,12 @@ export function BookingOfferPicker({
     };
   }, [open]);
 
+  function hideKeyboard() {
+    searchRef.current?.blur();
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) active.blur();
+  }
+
   function select(next: string) {
     setValue(next);
     setOpen(false);
@@ -106,10 +118,10 @@ export function BookingOfferPicker({
   }
 
   const panel = open ? (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4">
+    <div className="fixed inset-0 z-[100] flex flex-col bg-muted text-foreground sm:items-center sm:justify-center sm:bg-black/45 sm:p-4">
       <button
         type="button"
-        className="absolute inset-0 bg-[#2c2419]/45"
+        className="absolute inset-0 hidden sm:block"
         aria-label="Close"
         onClick={() => setOpen(false)}
       />
@@ -117,41 +129,45 @@ export function BookingOfferPicker({
         id={listId}
         role="listbox"
         className={cn(
-          "relative z-[101] flex w-full max-w-lg flex-col overflow-hidden",
-          "rounded-t-3xl border border-[#d9cfc0] bg-[#f7f2ea] text-[#1f1a14] shadow-2xl",
-          "sm:rounded-3xl",
-          "max-h-[min(82dvh,640px)]",
+          "relative z-[101] flex h-full w-full flex-col overflow-hidden bg-muted",
+          "sm:h-[min(90dvh,720px)] sm:max-w-lg sm:rounded-3xl sm:border sm:border-border sm:bg-card sm:shadow-2xl",
         )}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-[#e4d9c8] px-4 py-3">
-          <div>
-            <p className="text-sm font-semibold text-[#1f1a14]">{t("reference")}</p>
-            <p className="text-[11px] text-[#6b5f52]">{t("referenceHint")}</p>
+        <div className="flex items-center justify-between gap-3 border-b border-black/10 bg-card px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">{t("reference")}</p>
+            <p className="truncate text-[11px] text-muted-foreground">{t("referenceHint")}</p>
           </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="rounded-full bg-white p-2 text-[#6b5f52] shadow-sm ring-1 ring-[#e4d9c8]"
+            className="rounded-full bg-muted p-2 text-muted-foreground ring-1 ring-black/10"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="border-b border-[#e4d9c8] bg-white/70 px-3 py-2.5">
-          <label className="flex items-center gap-2 rounded-2xl border border-[#e4d9c8] bg-white px-3 py-2.5">
-            <Search className="h-4 w-4 shrink-0 text-[#8a7b6a]" />
+        <div className="border-b border-black/10 bg-card px-3 py-2.5">
+          <label className="flex items-center gap-2 rounded-2xl border border-black/10 bg-muted px-3 py-2.5">
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <input
+              ref={searchRef}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t("referenceSearch")}
-              className="min-w-0 flex-1 bg-transparent text-sm text-[#1f1a14] outline-none placeholder:text-[#9a8c7c]"
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
               autoFocus
+              enterKeyHint="search"
             />
           </label>
         </div>
 
-        <div className="flex-1 overflow-y-auto overscroll-contain bg-[#f7f2ea] p-2">
+        <div
+          className="flex-1 overflow-y-auto overscroll-contain bg-muted p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:bg-card"
+          onScroll={hideKeyboard}
+          onTouchMove={hideKeyboard}
+        >
           {customMatches ? (
             <OptionRow
               selected={value === "custom"}
@@ -167,7 +183,8 @@ export function BookingOfferPicker({
                 selected={value === offerSelectValue(opt)}
                 title={offerTitle(opt, locale)}
                 code={opt.reference_code}
-                meta={offerMeta(opt)}
+                days={offerDays(opt)}
+                price={offerPrice(opt)}
                 onSelect={() => select(offerSelectValue(opt))}
               />
             ))}
@@ -180,7 +197,9 @@ export function BookingOfferPicker({
                 selected={value === offerSelectValue(opt)}
                 title={offerTitle(opt, locale)}
                 code={opt.reference_code}
-                meta={offerMeta(opt)}
+                days={offerDays(opt)}
+                price={offerPrice(opt)}
+                date={offerDate(opt)}
                 onSelect={() => select(offerSelectValue(opt))}
               />
             ))}
@@ -193,7 +212,7 @@ export function BookingOfferPicker({
                 selected={value === offerSelectValue(opt)}
                 title={offerTitle(opt, locale)}
                 code={opt.reference_code}
-                meta={offerMeta(opt)}
+                price={offerPrice(opt)}
                 onSelect={() => select(offerSelectValue(opt))}
               />
             ))}
@@ -203,15 +222,18 @@ export function BookingOfferPicker({
           filteredPackages.length === 0 &&
           filteredUpcoming.length === 0 &&
           filteredServices.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-[#6b5f52]">{t("referenceNoResults")}</p>
+            <p className="px-3 py-8 text-center text-sm text-muted-foreground">{t("referenceNoResults")}</p>
           ) : null}
         </div>
       </div>
     </div>
   ) : null;
 
+  const selectedDays = selectedOffer ? offerDays(selectedOffer) : null;
+  const selectedPrice = selectedOffer ? offerPrice(selectedOffer) : null;
+
   return (
-    <div ref={rootRef} className="relative min-w-0">
+    <div className="relative min-w-0">
       <input type="hidden" name={name} value={value} required={required} />
 
       <button
@@ -221,28 +243,39 @@ export function BookingOfferPicker({
         aria-expanded={open}
         aria-controls={listId}
         className={cn(
-          "flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-[#d9cfc0] bg-white px-3 py-3 text-start shadow-sm transition",
-          "hover:border-[#b8a48a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+          "flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-black/10 bg-card px-3 py-3 text-start shadow-sm transition",
+          "hover:border-black/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
           open && "border-primary ring-2 ring-primary/20",
         )}
       >
         <span className="min-w-0 flex-1">
           {value ? (
             <>
-              <span className="block truncate text-sm font-medium text-[#1f1a14]">{selectedLabel}</span>
-              {selectedCode ? (
-                <span className="mt-0.5 block truncate font-mono text-[11px] text-[#6b5f52]">
-                  {selectedCode}
-                  {selectedOffer && offerMeta(selectedOffer) ? ` · ${offerMeta(selectedOffer)}` : ""}
-                </span>
-              ) : null}
+              <span className="block truncate text-sm font-medium">{selectedLabel}</span>
+              <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                {selectedCode ? (
+                  <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">
+                    {selectedCode}
+                  </span>
+                ) : null}
+                {selectedDays ? (
+                  <span className="rounded-md bg-primary/15 px-1.5 py-0.5 text-[11px] font-semibold text-primary">
+                    {selectedDays}
+                  </span>
+                ) : null}
+                {selectedPrice ? (
+                  <span className="rounded-md bg-foreground px-1.5 py-0.5 text-[11px] font-semibold text-background">
+                    {selectedPrice}
+                  </span>
+                ) : null}
+              </span>
             </>
           ) : (
-            <span className="block truncate text-sm text-[#8a7b6a]">{t("referencePlaceholder")}</span>
+            <span className="block truncate text-sm text-muted-foreground">{t("referencePlaceholder")}</span>
           )}
         </span>
         <ChevronDown
-          className={cn("h-4 w-4 shrink-0 text-[#8a7b6a] transition", open && "rotate-180")}
+          className={cn("h-4 w-4 shrink-0 text-muted-foreground transition", open && "rotate-180")}
         />
       </button>
 
@@ -262,11 +295,11 @@ function Group({
   if (childArray.length === 0) return null;
 
   return (
-    <div className="mb-2">
-      <p className="px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a7b6a]">
+    <div className="mb-3">
+      <p className="px-1 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
         {label}
       </p>
-      <div className="space-y-1">{children}</div>
+      <div className="space-y-2">{children}</div>
     </div>
   );
 }
@@ -275,13 +308,17 @@ function OptionRow({
   selected,
   title,
   code,
-  meta,
+  days,
+  price,
+  date,
   onSelect,
 }: {
   selected: boolean;
   title: string;
   code?: string;
-  meta?: string;
+  days?: string | null;
+  price?: string | null;
+  date?: string | null;
   onSelect: () => void;
 }) {
   return (
@@ -291,24 +328,34 @@ function OptionRow({
       aria-selected={selected}
       onClick={onSelect}
       className={cn(
-        "flex w-full items-start gap-3 rounded-2xl border px-3 py-3 text-start transition",
-        selected
-          ? "border-primary/30 bg-white text-[#1f1a14] shadow-sm"
-          : "border-transparent bg-white/70 text-[#1f1a14] hover:border-[#e4d9c8] hover:bg-white",
+        "flex w-full items-start gap-3 rounded-2xl border border-black/10 bg-card px-3 py-3.5 text-start transition",
+        selected && "border-primary bg-primary/5 ring-1 ring-primary/30",
       )}
     >
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold leading-snug">{title}</span>
-        {(code || meta) && (
-          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#6b5f52]">
-            {code ? (
-              <span className="rounded-md bg-[#efe6d8] px-1.5 py-0.5 font-mono font-semibold text-[#3d342a]">
-                {code}
-              </span>
-            ) : null}
-            {meta ? <span>{meta}</span> : null}
-          </span>
-        )}
+        <span className="mt-2 flex flex-wrap items-center gap-1.5">
+          {code ? (
+            <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] font-semibold">
+              {code}
+            </span>
+          ) : null}
+          {days ? (
+            <span className="rounded-md bg-primary/15 px-1.5 py-0.5 text-[11px] font-semibold text-primary">
+              {days}
+            </span>
+          ) : null}
+          {price ? (
+            <span className="rounded-md bg-foreground px-1.5 py-0.5 text-[11px] font-semibold text-background">
+              {price}
+            </span>
+          ) : null}
+          {date ? (
+            <span className="rounded-md border border-black/10 bg-muted px-1.5 py-0.5 text-[11px] font-medium">
+              {date}
+            </span>
+          ) : null}
+        </span>
       </span>
       {selected ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" /> : null}
     </button>

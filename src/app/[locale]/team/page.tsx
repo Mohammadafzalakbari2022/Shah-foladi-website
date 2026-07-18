@@ -1,9 +1,19 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { localizedField } from "@/lib/content";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import type { Locale } from "@/i18n/config";
+import { staticPageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  return staticPageMetadata(params, "/team", "teamTitle", "teamDescription");
+}
 
 export default async function TeamPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;

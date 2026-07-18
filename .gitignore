@@ -38,6 +38,9 @@ yarn-error.log*
 # cursor mcp secrets
 .cursor/mcp.json
 
+# local AI tooling (may contain access tokens)
+opencode.json
+
 # vercel
 .vercel
 

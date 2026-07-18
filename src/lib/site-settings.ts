@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { BRAND_COLORS } from "@/lib/brand";
+import { brandAccent, brandPrimary, brandSecondary } from "@/lib/colors";
 
 export type PaymentSettings = {
   payment_bank_name: string | null;
@@ -51,9 +53,9 @@ const defaults: SiteSettings = {
   address_dari: "کابل، افغانستان",
   address_pashto: "کابل، افغانستان",
   logo_url: null,
-  primary_color: "#cb9274",
-  secondary_color: "#a8755a",
-  accent_color: "#e0d7c9",
+  primary_color: BRAND_COLORS.primary,
+  secondary_color: BRAND_COLORS.secondary,
+  accent_color: BRAND_COLORS.accent,
   telegram_url: null,
   notification_email: null,
   social_tiktok: null,
@@ -86,17 +88,38 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   try {
     const supabase = await createClient();
     const { data } = await supabase.from("site_settings").select("*").eq("id", 1).maybeSingle();
-    return data ? { ...defaults, ...data } : defaults;
+    if (!data) return defaults;
+
+    // Spread can overwrite defaults with null — coalesce brand colors back to Peace Hope defaults
+    return {
+      ...defaults,
+      ...data,
+      primary_color: brandPrimary(data.primary_color),
+      secondary_color: brandSecondary(data.secondary_color),
+      accent_color: brandAccent(data.accent_color),
+      payment_currency: data.payment_currency || defaults.payment_currency,
+    };
   } catch {
     return defaults;
   }
 }
 
+/**
+ * CSS variables applied site-wide. Defaults = current Peace Hope brand palette.
+ */
 export function siteSettingsCssVars(settings: SiteSettings) {
+  const primary = brandPrimary(settings.primary_color);
+  const secondary = brandSecondary(settings.secondary_color);
+  const accent = brandAccent(settings.accent_color);
+
   return {
-    "--primary-custom": settings.primary_color ?? defaults.primary_color,
-    "--secondary-custom": settings.secondary_color ?? defaults.secondary_color,
-    "--accent-custom": settings.accent_color ?? defaults.accent_color,
+    "--primary": primary,
+    "--primary-custom": primary,
+    "--secondary": secondary,
+    "--secondary-custom": secondary,
+    "--accent": accent,
+    "--accent-custom": accent,
+    "--muted": accent,
   } as Record<string, string>;
 }
 

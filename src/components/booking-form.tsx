@@ -110,7 +110,7 @@ export function BookingForm({
           <span>{t("preferredLanguage")}</span>
           <select
             name="preferred_language"
-            className="w-full min-w-0 max-w-full rounded-lg border border-[#d9cfc0] bg-white px-3 py-2.5 text-sm text-[#1f1a14] sm:rounded-xl"
+            className="w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground sm:rounded-xl"
           >
             <option value="">{t("languageAny")}</option>
             <option value="en">English</option>
