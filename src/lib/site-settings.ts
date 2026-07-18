@@ -1,5 +1,18 @@
 import { createClient } from "@/lib/supabase/server";
 
+export type PaymentSettings = {
+  payment_bank_name: string | null;
+  payment_account_name: string | null;
+  payment_account_number: string | null;
+  payment_iban: string | null;
+  payment_swift: string | null;
+  payment_currency: string | null;
+  payment_instructions_en: string | null;
+  payment_instructions_dari: string | null;
+  payment_instructions_pashto: string | null;
+  payment_whatsapp_note_en: string | null;
+};
+
 export type SiteSettings = {
   id: number;
   whatsapp: string | null;
@@ -27,7 +40,7 @@ export type SiteSettings = {
   about_teaser_pashto: string | null;
   why_us: Array<{ title: string; body: string }> | null;
   testimonials: Array<{ quote: string; name: string; country?: string; avatar_url?: string }> | null;
-};
+} & PaymentSettings;
 
 const defaults: SiteSettings = {
   id: 1,
@@ -56,6 +69,17 @@ const defaults: SiteSettings = {
   about_teaser_pashto: null,
   why_us: null,
   testimonials: null,
+  payment_bank_name: null,
+  payment_account_name: null,
+  payment_account_number: null,
+  payment_iban: null,
+  payment_swift: null,
+  payment_currency: "USD",
+  payment_instructions_en:
+    "Do not pay online on this website. After you submit a booking, confirm details with us on WhatsApp. We will verify your request, then share or confirm the bank transfer steps.",
+  payment_instructions_dari: null,
+  payment_instructions_pashto: null,
+  payment_whatsapp_note_en: "Please confirm my booking and payment details before I transfer money.",
 };
 
 export async function getSiteSettings(): Promise<SiteSettings> {
@@ -74,4 +98,10 @@ export function siteSettingsCssVars(settings: SiteSettings) {
     "--secondary-custom": settings.secondary_color ?? defaults.secondary_color,
     "--accent-custom": settings.accent_color ?? defaults.accent_color,
   } as Record<string, string>;
+}
+
+export function paymentInstructionsForLocale(settings: SiteSettings, locale: string) {
+  if (locale === "dari" && settings.payment_instructions_dari) return settings.payment_instructions_dari;
+  if (locale === "ps" && settings.payment_instructions_pashto) return settings.payment_instructions_pashto;
+  return settings.payment_instructions_en ?? defaults.payment_instructions_en ?? "";
 }

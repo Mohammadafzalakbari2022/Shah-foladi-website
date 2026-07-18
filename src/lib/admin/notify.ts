@@ -14,6 +14,8 @@ export async function notifyAdminNewBooking(payload: {
   travelDate?: string | null;
   referenceCode?: string | null;
   referenceTitle?: string | null;
+  nationality?: string | null;
+  preferredLanguage?: string | null;
   notificationEmail?: string | null;
   telegramBotToken?: string | null;
   telegramChatId?: string | null;
@@ -22,8 +24,14 @@ export async function notifyAdminNewBooking(payload: {
     payload.referenceCode || payload.referenceTitle
       ? `\nPackage/Service: ${[payload.referenceCode, payload.referenceTitle].filter(Boolean).join(" — ")}`
       : "\nPackage/Service: Custom / not specified";
+  const extras = [
+    payload.nationality ? `Nationality: ${payload.nationality}` : null,
+    payload.preferredLanguage ? `Language: ${payload.preferredLanguage}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
-  const message = `New Shah Foladi booking (auto-confirmed)\nName: ${payload.fullName}\nEmail: ${payload.email}\nPhone: ${payload.phone}\nTravel: ${payload.travelDate ?? "TBD"}${refLine}`;
+  const message = `New Shah Foladi booking (status: new)\nName: ${payload.fullName}\nEmail: ${payload.email}\nPhone: ${payload.phone}\nTravel: ${payload.travelDate ?? "TBD"}${refLine}${extras ? `\n${extras}` : ""}`;
 
   if (payload.telegramBotToken && payload.telegramChatId) {
     await fetch(`https://api.telegram.org/bot${payload.telegramBotToken}/sendMessage`, {

@@ -26,12 +26,12 @@ export async function submitBookingRequest(formData: FormData) {
       if (parsed.kind === "package") {
         const { data } = await client
           .from("packages")
-          .select("reference_code, title_en, title_dari, title_pashto")
+          .select("reference_code, title_en")
           .eq("slug", parsed.slug)
           .maybeSingle();
         referenceCode = data?.reference_code ?? null;
         referenceTitle = data?.title_en ?? parsed.slug;
-      } else {
+      } else if (parsed.kind === "service") {
         const { data } = await client
           .from("services")
           .select("reference_code, title_en")
@@ -39,6 +39,16 @@ export async function submitBookingRequest(formData: FormData) {
           .maybeSingle();
         referenceCode = data?.reference_code ?? null;
         referenceTitle = data?.title_en ?? parsed.slug;
+      } else {
+        const { data } = await client
+          .from("tour_departures")
+          .select("reference_code, title_en, start_date")
+          .eq("slug", parsed.slug)
+          .maybeSingle();
+        referenceCode = data?.reference_code ?? null;
+        referenceTitle = data
+          ? `${data.title_en}${data.start_date ? ` (${data.start_date})` : ""}`
+          : parsed.slug;
       }
     }
   } else if (rawRef === "custom") {
@@ -46,18 +56,26 @@ export async function submitBookingRequest(formData: FormData) {
     referenceTitle = "Custom / not sure yet";
   }
 
+  const fullName = String(formData.get("full_name"));
+  const email = String(formData.get("email"));
+  const phone = String(formData.get("phone"));
+  const travelDate = String(formData.get("travel_date") || "") || null;
+
   const { error } = await client.from("booking_requests").insert({
-    full_name: String(formData.get("full_name")),
-    email: String(formData.get("email")),
-    phone: String(formData.get("phone")),
-    travel_date: String(formData.get("travel_date") || "") || null,
+    full_name: fullName,
+    email,
+    phone,
+    travel_date: travelDate,
     travelers: Number(formData.get("travelers") || 1),
+    nationality: String(formData.get("nationality") || "") || null,
+    preferred_language: String(formData.get("preferred_language") || "") || null,
+    payment_notes: String(formData.get("payment_notes") || "") || null,
     reference_type: referenceType,
     reference_slug: referenceSlug,
     reference_code: referenceCode,
     reference_title: referenceTitle,
     message: String(formData.get("message") || "") || null,
-    status: "confirmed",
+    status: "new",
     admin_seen: false,
     agreement_accepted_at: new Date().toISOString(),
   });
@@ -65,18 +83,25 @@ export async function submitBookingRequest(formData: FormData) {
   if (error) return { ok: false as const, error: error.message };
 
   await notifyAdminNewBooking({
-    fullName: String(formData.get("full_name")),
-    email: String(formData.get("email")),
-    phone: String(formData.get("phone")),
-    travelDate: String(formData.get("travel_date") || "") || null,
+    fullName,
+    email,
+    phone,
+    travelDate,
     referenceCode,
     referenceTitle,
+    nationality: String(formData.get("nationality") || "") || null,
+    preferredLanguage: String(formData.get("preferred_language") || "") || null,
     notificationEmail: settings.notification_email,
     telegramBotToken: process.env.TELEGRAM_BOT_TOKEN ?? null,
     telegramChatId: process.env.TELEGRAM_CHAT_ID ?? null,
   });
 
-  return { ok: true as const };
+  return {
+    ok: true as const,
+    referenceCode,
+    referenceTitle,
+    fullName,
+  };
 }
 
 export async function markBookingSeen(id: string) {
@@ -94,6 +119,10 @@ export async function updateBookingNotes(id: string, adminNotes: string) {
 
 export async function updateBookingStatus(id: string, status: string) {
   const { supabase } = await requireAdmin();
+  const { BOOKING_STATUSES } = await import("@/lib/booking-offers");
+  if (!(BOOKING_STATUSES as readonly string[]).includes(status)) {
+    return;
+  }
   await supabase.from("booking_requests").update({ status }).eq("id", id);
   revalidatePath(`/admin/bookings/${id}`);
   revalidatePath("/admin/bookings");

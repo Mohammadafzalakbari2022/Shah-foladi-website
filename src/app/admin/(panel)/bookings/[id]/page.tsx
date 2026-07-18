@@ -23,6 +23,8 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
         <Item label="Phone" value={booking.phone} />
         <Item label="Travel date" value={booking.travel_date ?? "—"} />
         <Item label="Travelers" value={String(booking.travelers ?? 1)} />
+        <Item label="Nationality" value={booking.nationality ?? "—"} />
+        <Item label="Preferred language" value={booking.preferred_language ?? "—"} />
         <Item
           label="Reference ID"
           value={booking.reference_code ?? (booking.reference_type === "custom" ? "CUSTOM" : "—")}
@@ -31,6 +33,12 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
         <Item label="Type" value={booking.reference_type ?? "general"} />
         <Item label="Status" value={booking.status} />
       </dl>
+      {booking.payment_notes && (
+        <div className="rounded-2xl border border-border bg-card p-6">
+          <p className="text-sm font-medium">Payment notes (guest)</p>
+          <p className="mt-2 text-sm text-muted-foreground">{booking.payment_notes}</p>
+        </div>
+      )}
       {booking.message && (
         <div className="rounded-2xl border border-border bg-card p-6">
           <p className="text-sm font-medium">Message</p>

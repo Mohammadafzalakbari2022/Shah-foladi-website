@@ -187,7 +187,7 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
     ],
     tour_departures: [
       "slug", "title_en", "title_dari", "title_pashto", "summary_en", "summary_dari", "summary_pashto",
-      "start_date", "end_date", "nights", "days", "badge", "image_url", "sort_order", "is_published", "updated_at",
+      "start_date", "end_date", "nights", "days", "badge", "reference_code", "image_url", "sort_order", "is_published", "updated_at",
     ],
   };
 

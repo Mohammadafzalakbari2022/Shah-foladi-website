@@ -5,26 +5,40 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { submitBookingRequest } from "@/app/admin/actions/bookings";
 import {
+  buildBookingWhatsAppUrl,
   formatOfferLabel,
   offerSelectValue,
   type BookingOfferOption,
 } from "@/lib/booking-offers";
+import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 
 type BookingFormProps = {
-  /** Pre-select a package or service, e.g. package:slug */
   selectedValue?: string;
   offers: BookingOfferOption[];
+  whatsapp: string;
+  whatsappNote?: string | null;
 };
 
-export function BookingForm({ selectedValue = "", offers }: BookingFormProps) {
+export function BookingForm({
+  selectedValue = "",
+  offers,
+  whatsapp,
+  whatsappNote,
+}: BookingFormProps) {
   const t = useTranslations("booking");
   const tc = useTranslations("common");
   const locale = useLocale();
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const [successMeta, setSuccessMeta] = useState<{
+    referenceCode: string | null;
+    referenceTitle: string | null;
+    fullName: string;
+  } | null>(null);
 
   const packages = offers.filter((o) => o.kind === "package");
   const services = offers.filter((o) => o.kind === "service");
+  const upcoming = offers.filter((o) => o.kind === "upcoming");
 
   async function onSubmit(formData: FormData) {
     if (!formData.get("agreement")) {
@@ -39,14 +53,44 @@ export function BookingForm({ selectedValue = "", offers }: BookingFormProps) {
       setStatus("error");
       return;
     }
+    setSuccessMeta({
+      referenceCode: result.referenceCode,
+      referenceTitle: result.referenceTitle,
+      fullName: result.fullName,
+    });
     setStatus("success");
   }
 
-  if (status === "success") {
+  if (status === "success" && successMeta) {
+    const waUrl = buildBookingWhatsAppUrl({
+      whatsapp,
+      referenceCode: successMeta.referenceCode,
+      referenceTitle: successMeta.referenceTitle,
+      fullName: successMeta.fullName,
+      note: whatsappNote,
+    });
     return (
       <div className="space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900">
         <p className="font-medium">{tc("success")}</p>
         <p className="text-sm">{t("successBody")}</p>
+        {(successMeta.referenceCode || successMeta.referenceTitle) && (
+          <p className="text-sm">
+            <span className="font-medium">{t("yourReference")}: </span>
+            <span className="font-mono font-semibold">
+              {[successMeta.referenceCode, successMeta.referenceTitle].filter(Boolean).join(" — ")}
+            </span>
+          </p>
+        )}
+        <p className="text-sm">{t("whatsappNext")}</p>
+        <a
+          href={waUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-medium text-white"
+        >
+          <WhatsAppIcon className="h-5 w-5" />
+          {t("whatsappConfirm")}
+        </a>
       </div>
     );
   }
@@ -59,6 +103,17 @@ export function BookingForm({ selectedValue = "", offers }: BookingFormProps) {
         <Field label={t("phone")} name="phone" required />
         <Field label={t("travelDate")} name="travel_date" type="date" />
         <Field label={t("travelers")} name="travelers" type="number" defaultValue="1" min={1} />
+        <Field label={t("nationality")} name="nationality" placeholder={t("nationalityPlaceholder")} />
+        <label className="grid gap-2 text-sm">
+          <span>{t("preferredLanguage")}</span>
+          <select name="preferred_language" className="rounded-xl border border-border bg-background px-3 py-2">
+            <option value="">{t("languageAny")}</option>
+            <option value="en">English</option>
+            <option value="dari">Dari</option>
+            <option value="ps">Pashto</option>
+            <option value="other">{t("languageOther")}</option>
+          </select>
+        </label>
         <label className="grid gap-2 text-sm md:col-span-2">
           <span>{t("reference")}</span>
           <select
@@ -80,6 +135,15 @@ export function BookingForm({ selectedValue = "", offers }: BookingFormProps) {
                 ))}
               </optgroup>
             )}
+            {upcoming.length > 0 && (
+              <optgroup label={t("referenceUpcoming")}>
+                {upcoming.map((opt) => (
+                  <option key={offerSelectValue(opt)} value={offerSelectValue(opt)}>
+                    {formatOfferLabel(opt, locale)}
+                  </option>
+                ))}
+              </optgroup>
+            )}
             {services.length > 0 && (
               <optgroup label={t("referenceServices")}>
                 {services.map((opt) => (
@@ -94,8 +158,18 @@ export function BookingForm({ selectedValue = "", offers }: BookingFormProps) {
         </label>
       </div>
       <label className="grid gap-2 text-sm">
+        <span>{t("paymentNotes")}</span>
+        <textarea
+          name="payment_notes"
+          rows={3}
+          placeholder={t("paymentNotesPlaceholder")}
+          className="rounded-xl border border-border bg-background px-3 py-2"
+        />
+        <span className="text-xs text-muted-foreground">{t("paymentNotesHint")}</span>
+      </label>
+      <label className="grid gap-2 text-sm">
         <span>{t("message")}</span>
-        <textarea name="message" rows={5} className="rounded-xl border border-border bg-background px-3 py-2" />
+        <textarea name="message" rows={4} className="rounded-xl border border-border bg-background px-3 py-2" />
       </label>
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" name="agreement" required className="mt-1" />
@@ -126,6 +200,7 @@ function Field({
   required,
   defaultValue,
   min,
+  placeholder,
 }: {
   label: string;
   name: string;
@@ -133,6 +208,7 @@ function Field({
   required?: boolean;
   defaultValue?: string;
   min?: number;
+  placeholder?: string;
 }) {
   return (
     <label className="grid gap-2 text-sm">
@@ -143,6 +219,7 @@ function Field({
         required={required}
         defaultValue={defaultValue}
         min={min}
+        placeholder={placeholder}
         className="rounded-xl border border-border bg-background px-3 py-2"
       />
     </label>

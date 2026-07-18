@@ -149,6 +149,11 @@ export function ContentEditForm({
             <Field label="Nights" name="nights" type="number" defaultValue={String(item?.nights ?? "")} />
             <Field label="Days" name="days" type="number" defaultValue={String(item?.days ?? "")} />
             <Field label="Badge" name="badge" defaultValue={String(item?.badge ?? "")} />
+            <Field
+              label="Reference ID (e.g. UPC-001)"
+              name="reference_code"
+              defaultValue={String(item?.reference_code ?? "")}
+            />
             <Field label="Sort order" name="sort_order" type="number" defaultValue={String(item?.sort_order ?? 0)} />
           </>
         )}

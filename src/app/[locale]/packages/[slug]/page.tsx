@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getBookingOffers } from "@/lib/booking-offers-server";
 import { offerSelectValue } from "@/lib/booking-offers";
+import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
 
 type PackageDay = {
@@ -35,8 +36,9 @@ export default async function PackageDetailPage({
   setRequestLocale(locale);
   const t = await getTranslations();
   const offers = await getBookingOffers();
+  const settings = await getSiteSettings();
   const selectedValue = offers.find((o) => o.kind === "package" && o.slug === slug)
-    ? offerSelectValue({ kind: "package", slug, reference_code: "", title_en: "" })
+    ? offerSelectValue({ kind: "package", slug })
     : "";
 
   let item = placeholderPackages.find((p) => p.slug === slug) as Record<string, unknown> | undefined;
@@ -204,7 +206,12 @@ export default async function PackageDetailPage({
             {t("booking.reference")}: <span className="font-mono font-semibold text-primary">{item.reference_code}</span>
           </p>
         ) : null}
-        <BookingForm offers={offers} selectedValue={selectedValue} />
+        <BookingForm
+          offers={offers}
+          selectedValue={selectedValue}
+          whatsapp={settings.whatsapp ?? "+93700000000"}
+          whatsappNote={settings.payment_whatsapp_note_en}
+        />
       </div>
     </div>
   );

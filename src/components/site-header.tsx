@@ -13,7 +13,7 @@ import { HeaderSearch } from "./header-search";
 import type { CatalogItem } from "@/lib/catalog-search";
 
 /** Transparent master logo — overridden when Admin uploads a logo. */
-const DEFAULT_LOGO = "/brand/logo-transparent.png";
+const DEFAULT_LOGO = "/brand/logo-transparent.png?v=4";
 
 function itemTitle(item: NavTourItem, locale: Locale) {
   if (locale === "dari" && item.title_dari) return item.title_dari;
@@ -84,7 +84,9 @@ export function SiteHeader({
   const [aboutMobileOpen, setAboutMobileOpen] = useState(true);
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const logo = logoUrl || DEFAULT_LOGO;
+  const logo = !logoUrl || logoUrl.includes("/brand/logo")
+    ? DEFAULT_LOGO
+    : logoUrl;
 
   const closeMenu = () => {
     setOpen(false);

@@ -84,6 +84,41 @@ export default async function AdminSettingsPage() {
         <Input label="X (Twitter) URL" name="social_x" defaultValue={s.social_x ?? ""} />
         <Input label="LinkedIn URL" name="social_linkedin" defaultValue={s.social_linkedin ?? ""} />
 
+        <h2 className="pt-4 font-medium">Offline bank payment (not online checkout)</h2>
+        <p className="text-xs text-muted-foreground">
+          Shown on the booking page. Guests must confirm on WhatsApp before transferring. No card payment is processed on the website.
+        </p>
+        <Input label="Bank name" name="payment_bank_name" defaultValue={s.payment_bank_name ?? ""} />
+        <Input label="Account name" name="payment_account_name" defaultValue={s.payment_account_name ?? ""} />
+        <Input label="Account number" name="payment_account_number" defaultValue={s.payment_account_number ?? ""} />
+        <Input label="IBAN" name="payment_iban" defaultValue={s.payment_iban ?? ""} />
+        <Input label="SWIFT / BIC" name="payment_swift" defaultValue={s.payment_swift ?? ""} />
+        <Input label="Currency" name="payment_currency" defaultValue={s.payment_currency ?? "USD"} />
+        <TextArea
+          label="Payment instructions (EN)"
+          name="payment_instructions_en"
+          defaultValue={s.payment_instructions_en ?? ""}
+          rows={4}
+        />
+        <TextArea
+          label="Payment instructions (Dari)"
+          name="payment_instructions_dari"
+          defaultValue={s.payment_instructions_dari ?? ""}
+          rows={3}
+        />
+        <TextArea
+          label="Payment instructions (Pashto)"
+          name="payment_instructions_pashto"
+          defaultValue={s.payment_instructions_pashto ?? ""}
+          rows={3}
+        />
+        <TextArea
+          label="WhatsApp prefilled note (after booking submit)"
+          name="payment_whatsapp_note_en"
+          defaultValue={s.payment_whatsapp_note_en ?? ""}
+          rows={3}
+        />
+
         <button type="submit" className="mt-4 w-fit rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">
           {t("save")}
         </button>

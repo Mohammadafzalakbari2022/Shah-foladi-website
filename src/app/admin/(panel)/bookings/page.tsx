@@ -1,7 +1,27 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { AdminDataTable, AdminPageHeader } from "@/components/admin/admin-ui";
+import { BOOKING_STATUSES, type BookingStatus } from "@/lib/booking-offers";
 import { getTranslations } from "next-intl/server";
+import { cn } from "@/lib/utils";
+
+const STATUS_STYLES: Record<BookingStatus, string> = {
+  new: "bg-amber-100 text-amber-900",
+  contacted: "bg-sky-100 text-sky-900",
+  quoted: "bg-violet-100 text-violet-900",
+  confirmed: "bg-emerald-100 text-emerald-900",
+  traveling: "bg-teal-100 text-teal-900",
+};
+
+function statusLabel(
+  status: string,
+  t: (key: string) => string,
+) {
+  if ((BOOKING_STATUSES as readonly string[]).includes(status)) {
+    return t(`statuses.${status}`);
+  }
+  return status;
+}
 
 export default async function AdminBookingsPage() {
   const { supabase } = await requireAdmin();
@@ -19,35 +39,40 @@ export default async function AdminBookingsPage() {
         headers={[t("guest"), t("contact"), t("reference"), t("travelDate"), t("status"), t("seen")]}
         emptyMessage={t("empty")}
       >
-        {(bookings ?? []).map((b) => (
-          <tr key={b.id} className="hover:bg-muted/40">
-            <td className="px-4 py-3">
-              <Link href={`/admin/bookings/${b.id}`} className="font-medium text-primary hover:underline">
-                {b.full_name}
-              </Link>
-            </td>
-            <td className="px-4 py-3 text-muted-foreground">{b.email}</td>
-            <td className="px-4 py-3">
-              <span className="font-mono text-xs font-semibold text-primary">
-                {b.reference_code ?? (b.reference_type === "custom" ? "CUSTOM" : "—")}
-              </span>
-              {b.reference_title ? (
-                <span className="mt-0.5 block text-xs text-muted-foreground">{b.reference_title}</span>
-              ) : null}
-            </td>
-            <td className="px-4 py-3">{b.travel_date ?? "—"}</td>
-            <td className="px-4 py-3">
-              <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
-                {b.status}
-              </span>
-            </td>
-            <td className="px-4 py-3">
-              <span className={b.admin_seen ? "text-muted-foreground" : "font-medium text-amber-600"}>
-                {b.admin_seen ? tc("seen") : tc("newBadge")}
-              </span>
-            </td>
-          </tr>
-        ))}
+        {(bookings ?? []).map((b) => {
+          const status = String(b.status ?? "new");
+          const style =
+            STATUS_STYLES[status as BookingStatus] ?? "bg-muted text-muted-foreground";
+          return (
+            <tr key={b.id} className="hover:bg-muted/40">
+              <td className="px-4 py-3">
+                <Link href={`/admin/bookings/${b.id}`} className="font-medium text-primary hover:underline">
+                  {b.full_name}
+                </Link>
+              </td>
+              <td className="px-4 py-3 text-muted-foreground">{b.email}</td>
+              <td className="px-4 py-3">
+                <span className="font-mono text-xs font-semibold text-primary">
+                  {b.reference_code ?? (b.reference_type === "custom" ? "CUSTOM" : "—")}
+                </span>
+                {b.reference_title ? (
+                  <span className="mt-0.5 block text-xs text-muted-foreground">{b.reference_title}</span>
+                ) : null}
+              </td>
+              <td className="px-4 py-3">{b.travel_date ?? "—"}</td>
+              <td className="px-4 py-3">
+                <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium", style)}>
+                  {statusLabel(status, t)}
+                </span>
+              </td>
+              <td className="px-4 py-3">
+                <span className={b.admin_seen ? "text-muted-foreground" : "font-medium text-amber-600"}>
+                  {b.admin_seen ? tc("seen") : tc("newBadge")}
+                </span>
+              </td>
+            </tr>
+          );
+        })}
       </AdminDataTable>
     </div>
   );

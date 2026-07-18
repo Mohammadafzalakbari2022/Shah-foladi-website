@@ -68,6 +68,16 @@ export async function updateSiteSettings(formData: FormData) {
     address_pashto: String(formData.get("address_pashto") ?? "") || null,
     why_us: parseWhyUs(String(formData.get("why_us_text") ?? "")),
     testimonials: parseTestimonials(String(formData.get("testimonials_text") ?? "")),
+    payment_bank_name: String(formData.get("payment_bank_name") ?? "") || null,
+    payment_account_name: String(formData.get("payment_account_name") ?? "") || null,
+    payment_account_number: String(formData.get("payment_account_number") ?? "") || null,
+    payment_iban: String(formData.get("payment_iban") ?? "") || null,
+    payment_swift: String(formData.get("payment_swift") ?? "") || null,
+    payment_currency: String(formData.get("payment_currency") ?? "USD") || "USD",
+    payment_instructions_en: String(formData.get("payment_instructions_en") ?? "") || null,
+    payment_instructions_dari: String(formData.get("payment_instructions_dari") ?? "") || null,
+    payment_instructions_pashto: String(formData.get("payment_instructions_pashto") ?? "") || null,
+    payment_whatsapp_note_en: String(formData.get("payment_whatsapp_note_en") ?? "") || null,
     updated_at: new Date().toISOString(),
   };
 
@@ -75,6 +85,7 @@ export async function updateSiteSettings(formData: FormData) {
   revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
   revalidatePath("/en/about");
+  revalidatePath("/en/book");
 }
 
 export async function updateLegalDocument(docType: string, formData: FormData) {

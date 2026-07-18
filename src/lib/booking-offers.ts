@@ -1,5 +1,7 @@
+export type BookingOfferKind = "package" | "service" | "upcoming";
+
 export type BookingOfferOption = {
-  kind: "package" | "service";
+  kind: BookingOfferKind;
   slug: string;
   reference_code: string;
   title_en: string;
@@ -7,16 +9,29 @@ export type BookingOfferOption = {
   title_pashto?: string | null;
   duration_days?: number | null;
   price_from?: number | null;
+  start_date?: string | null;
 };
 
-export function offerSelectValue(option: BookingOfferOption) {
+export const BOOKING_STATUSES = [
+  "new",
+  "contacted",
+  "quoted",
+  "confirmed",
+  "traveling",
+] as const;
+
+export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+
+export function offerSelectValue(option: Pick<BookingOfferOption, "kind" | "slug">) {
   return `${option.kind}:${option.slug}`;
 }
 
-export function parseOfferSelectValue(raw: string): { kind: "package" | "service"; slug: string } | null {
+export function parseOfferSelectValue(
+  raw: string,
+): { kind: BookingOfferKind; slug: string } | null {
   const [kind, ...rest] = raw.split(":");
   const slug = rest.join(":").trim();
-  if ((kind !== "package" && kind !== "service") || !slug) return null;
+  if ((kind !== "package" && kind !== "service" && kind !== "upcoming") || !slug) return null;
   return { kind, slug };
 }
 
@@ -25,9 +40,28 @@ export function formatOfferLabel(option: BookingOfferOption, locale: string) {
     (locale === "dari" && option.title_dari) ||
     (locale === "ps" && option.title_pashto) ||
     option.title_en;
-  const meta =
-    option.kind === "package" && option.duration_days
-      ? ` · ${option.duration_days}d`
-      : "";
+  const bits: string[] = [];
+  if (option.kind === "package" && option.duration_days) bits.push(`${option.duration_days}d`);
+  if (option.kind === "upcoming" && option.start_date) bits.push(option.start_date);
+  if (option.kind === "upcoming" && option.duration_days) bits.push(`${option.duration_days}d`);
+  const meta = bits.length ? ` · ${bits.join(" · ")}` : "";
   return `${option.reference_code} — ${title}${meta}`;
+}
+
+export function buildBookingWhatsAppUrl(opts: {
+  whatsapp: string;
+  referenceCode?: string | null;
+  referenceTitle?: string | null;
+  fullName?: string;
+  note?: string | null;
+}) {
+  const wa = opts.whatsapp.replace(/\D/g, "") || "937000000000";
+  const ref = [opts.referenceCode, opts.referenceTitle].filter(Boolean).join(" — ") || "Custom / TBD";
+  const lines = [
+    opts.note?.trim() || "Please confirm my booking and payment details before I transfer money.",
+    "",
+    `Name: ${opts.fullName || ""}`,
+    `Reference: ${ref}`,
+  ];
+  return `https://wa.me/${wa}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
