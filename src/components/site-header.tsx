@@ -12,14 +12,14 @@ import { DestinationsDropdown } from "./destinations-dropdown";
 import { HeaderSearch } from "./header-search";
 import type { CatalogItem } from "@/lib/catalog-search";
 
-/** Transparent master logo — overridden when Admin uploads a logo. */
-const DEFAULT_LOGO = "/brand/logo-transparent.png";
+/** Trimmed brand mark for header (transparent padding removed). */
+const HEADER_LOGO = "/brand/logo-header.png";
 
 function resolveLogoSrc(logoUrl?: string | null) {
-  // next/image rejects local paths with query strings unless localPatterns allow them.
-  const cleaned = logoUrl?.split("?")[0]?.trim() || "";
-  if (!cleaned || cleaned.includes("/brand/logo")) return DEFAULT_LOGO;
-  return cleaned;
+  // Header always uses the tightly cropped local mark so spacing stays correct.
+  // (Admin uploads often include large transparent padding that creates a fake gap.)
+  void logoUrl;
+  return HEADER_LOGO;
 }
 
 function itemTitle(item: NavTourItem, locale: Locale) {
@@ -35,12 +35,9 @@ function navLinkClass(active: boolean) {
   );
 }
 
-/**
- * One shared rhythm for: top padding ↔ logo ↔ tagline ↔ search.
- * Keep this tiny — same gap everywhere in the header stack.
- */
+/** Shared rhythm: top pad / BrandMark↔search / bottom pad */
 const HEADER_GAP = "gap-1";
-const HEADER_PAD_Y = "pt-0.5 pb-1";
+const HEADER_PAD_Y = "pt-2 pb-1";
 
 function BrandMark({
   logo,
@@ -56,31 +53,23 @@ function BrandMark({
     <Link
       href="/"
       onClick={onClick}
-      className={cn("inline-flex flex-col items-center justify-center", HEADER_GAP)}
+      className={cn("inline-flex flex-col items-center justify-center leading-none", HEADER_GAP)}
       aria-label={t("brand")}
     >
-      {/* Clip box shorter than the image so transparent PNG padding is cropped away */}
-      <span
+      <Image
+        src={logo}
+        alt={t("brand")}
+        width={compact ? 420 : 400}
+        height={compact ? 360 : 340}
         className={cn(
-          "relative flex w-auto items-end justify-center overflow-hidden leading-none",
-          compact ? "h-[5.25rem] w-[10.5rem] sm:h-[5.75rem] sm:w-[11.5rem]" : "h-[5rem] w-[10rem] xl:h-[5.5rem] xl:w-[11rem]",
+          "h-auto w-auto object-contain",
+          compact ? "max-h-[7.5rem] sm:max-h-[8rem]" : "max-h-[7.25rem] xl:max-h-[7.75rem]",
         )}
-      >
-        <Image
-          src={logo}
-          alt={t("brand")}
-          width={compact ? 420 : 400}
-          height={compact ? 420 : 400}
-          className={cn(
-            "absolute bottom-0 left-1/2 w-auto max-w-none -translate-x-1/2 object-contain object-bottom",
-            compact ? "h-[11.5rem] sm:h-[12.25rem]" : "h-[11rem] xl:h-[12rem]",
-          )}
-          priority
-        />
-      </span>
+        priority
+      />
       <span
         className={cn(
-          "-mt-1 rounded-md bg-[color-mix(in_srgb,var(--primary)_88%,#2a2a2a)] px-2 py-0.5 text-center font-semibold uppercase leading-none tracking-[0.12em] text-primary-foreground shadow-sm",
+          "rounded-md bg-[color-mix(in_srgb,var(--primary)_88%,#2a2a2a)] px-2 py-0.5 text-center font-semibold uppercase leading-none tracking-[0.12em] text-primary-foreground shadow-sm",
           compact ? "max-w-[13rem] text-[8px]" : "max-w-[15rem] text-[9px] xl:text-[10px]",
         )}
       >
