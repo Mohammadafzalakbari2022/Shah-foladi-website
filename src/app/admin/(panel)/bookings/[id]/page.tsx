@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
-import { markBookingSeen, updateBookingNotes, updateBookingStatus } from "@/app/admin/actions/bookings";
+import { deleteBooking, markBookingSeen, updateBookingNotes, updateBookingStatus } from "@/app/admin/actions/bookings";
 import { BookingNotesForm } from "@/components/admin/booking-notes-form";
 import { BookingStatusForm } from "@/components/admin/booking-status-form";
+import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 
 export default async function AdminBookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -12,11 +13,24 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
   if (!booking) notFound();
   if (!booking.admin_seen) await markBookingSeen(id);
 
+  async function removeBooking() {
+    "use server";
+    await deleteBooking(id);
+  }
+
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">{booking.full_name}</h1>
-        <p className="text-sm text-muted-foreground">Booking request</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">{booking.full_name}</h1>
+          <p className="text-sm text-muted-foreground">Booking request</p>
+        </div>
+        <AdminDeleteButton
+          label="Delete booking"
+          confirmMessage="Delete this booking permanently?"
+          redirectTo="/admin/bookings"
+          action={removeBooking}
+        />
       </div>
       <dl className="grid gap-4 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2">
         <Item label="Email" value={booking.email} />

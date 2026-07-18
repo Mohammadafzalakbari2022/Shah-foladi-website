@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -62,6 +63,11 @@ export function AdminLoginForm() {
           <span>{t("password")}</span>
           <input name="password" type="password" required className="rounded-xl border border-border px-3 py-2" />
         </label>
+        <div className="text-end">
+          <Link href="/admin/forgot-password" className="text-sm text-primary underline-offset-2 hover:underline">
+            {t("forgotPassword")}
+          </Link>
+        </div>
         {error && <p className="text-sm text-red-600">{error}</p>}
         <button
           type="submit"

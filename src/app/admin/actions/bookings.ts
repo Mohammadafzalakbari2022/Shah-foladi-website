@@ -128,3 +128,17 @@ export async function updateBookingStatus(id: string, status: string) {
   revalidatePath("/admin/bookings");
   revalidatePath("/admin");
 }
+
+export async function deleteBooking(id: string) {
+  const { supabase } = await requireAdmin();
+  await supabase.from("booking_requests").delete().eq("id", id);
+  revalidatePath("/admin/bookings");
+  revalidatePath("/admin");
+}
+
+export async function deleteContact(id: string) {
+  const { supabase } = await requireAdmin();
+  await supabase.from("contact_submissions").delete().eq("id", id);
+  revalidatePath("/admin/contacts");
+  revalidatePath("/admin");
+}

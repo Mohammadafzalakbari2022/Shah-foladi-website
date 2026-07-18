@@ -32,7 +32,7 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
         <input name="title_en" placeholder={t("titlePlaceholder")} className="rounded-lg border border-border px-3 py-2" />
         <input name="location_tag" placeholder="Location tag (e.g. Bamyan)" className="rounded-lg border border-border px-3 py-2" />
         <div className="sm:col-span-2">
-          <ImageUploadField label={t("uploadImage")} hint="Preferred: upload a file. URL fallback is optional." />
+          <ImageUploadField label={t("uploadImage")} hint="Upload an image file (JPEG, PNG, WebP, or GIF)." required />
         </div>
         <input name="sort_order" type="number" placeholder={t("sortOrder")} defaultValue={0} className="rounded-lg border border-border px-3 py-2" />
         <label className="flex items-center gap-2 text-sm">
@@ -59,7 +59,7 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
             <div className="mt-3 grid gap-2">
               <input name="title_en" defaultValue={item.title_en ?? ""} placeholder={t("titlePlaceholder")} className="rounded-lg border border-border px-3 py-2 text-sm" />
               <input name="location_tag" defaultValue={item.location_tag ?? ""} placeholder="Location tag" className="rounded-lg border border-border px-3 py-2 text-sm" />
-              <ImageUploadField label="Replace image" defaultUrl={item.image_url} hint="Upload or paste a new URL to replace." />
+              <ImageUploadField label="Replace image" defaultUrl={item.image_url} hint="Upload a new file to replace this image." />
               <input name="sort_order" type="number" defaultValue={item.sort_order} className="rounded-lg border border-border px-3 py-2 text-sm" />
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="is_published" defaultChecked={item.is_published} /> {tc("published")}

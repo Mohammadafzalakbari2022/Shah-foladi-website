@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getTranslations } from "next-intl/server";
+import { deleteContact } from "@/app/admin/actions/bookings";
+import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 
 export default async function AdminContactDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,18 +22,31 @@ export default async function AdminContactDetailPage({ params }: { params: Promi
     await supabase.from("contact_submissions").update({ admin_seen: true }).eq("id", id);
   }
 
+  async function removeContact() {
+    "use server";
+    await deleteContact(id);
+  }
+
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">{contact.full_name}</h1>
           <p className="text-sm text-muted-foreground">
             {new Date(contact.created_at).toLocaleString()}
           </p>
         </div>
-        <Link href="/admin/contacts" className="text-sm underline">
-          {t("backToList")}
-        </Link>
+        <div className="flex items-center gap-3">
+          <AdminDeleteButton
+            label="Delete"
+            confirmMessage="Delete this contact message permanently?"
+            redirectTo="/admin/contacts"
+            action={removeContact}
+          />
+          <Link href="/admin/contacts" className="text-sm underline">
+            {t("backToList")}
+          </Link>
+        </div>
       </div>
 
       <dl className="grid gap-4 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2">

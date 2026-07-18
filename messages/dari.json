@@ -101,6 +101,7 @@
     "iosInstallStep1": "دکمه Share را در Safari بزنید",
     "iosInstallStep2": "گزینه Add to Home Screen را انتخاب کنید",
     "iosInstallStep3": "Add را بزنید تا مثل اپ باز شود",
+    "iosOpenInSafari": "ابتدا سایت را در Safari باز کنید. نصب روی صفحه اصلی فقط در Safari کار می‌کند، نه در Chrome یا مرورگرهای داخل اپ.",
     "followUs": "ما را دنبال کنید",
     "agencyLine": "آژانس مسافرتی و راهنمای تور",
     "explore": "کاوش",
@@ -358,6 +359,7 @@
       "password": "رمز عبور",
       "signIn": "ورود",
       "signingIn": "در حال ورود...",
+      "forgotPassword": "رمز عبور را فراموش کرده‌اید؟",
       "unauthorized": "این حساب مجاز به دسترسی مدیریت نیست."
     },
     "content": {

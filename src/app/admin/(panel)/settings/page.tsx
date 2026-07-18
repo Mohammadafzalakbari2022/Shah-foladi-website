@@ -13,7 +13,7 @@ export default async function AdminSettingsPage() {
     : "";
   const testimonialsText = Array.isArray(s.testimonials)
     ? s.testimonials
-        .map((row) => [row.quote, row.name, row.country, row.avatar_url].filter(Boolean).join(" | "))
+        .map((row) => [row.quote, row.name, row.country].filter(Boolean).join(" | "))
         .join("\n")
     : "";
 
@@ -42,13 +42,13 @@ export default async function AdminSettingsPage() {
           rows={6}
         />
         <TextArea
-          label="Testimonials (one per line: Quote | Name | Country | Avatar URL optional)"
+          label="Testimonials (one per line: Quote | Name | Country)"
           name="testimonials_text"
           defaultValue={testimonialsText}
           rows={6}
         />
         <p className="text-xs text-muted-foreground">
-          Avatar URL is optional. If omitted, the site shows a letter avatar from the reviewer&apos;s name.
+          Letter avatars are generated automatically from the reviewer&apos;s name. Prefer publishing visitor reviews from Admin → Reviews.
         </p>
         <Input label="TripAdvisor URL" name="tripadvisor_url" defaultValue={s.tripadvisor_url ?? ""} />
         <Input label="Google reviews URL" name="google_reviews_url" defaultValue={s.google_reviews_url ?? ""} />
@@ -70,7 +70,6 @@ export default async function AdminSettingsPage() {
             className="rounded-lg border border-border bg-background px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1 file:text-sm file:text-primary-foreground"
           />
         </label>
-        <Input label={`${t("logoUrl")} (optional URL fallback)`} name="logo_url" defaultValue={s.logo_url ?? ""} />
         <Input label={t("primaryColor")} name="primary_color" type="color" defaultValue={s.primary_color ?? "#cb9274"} />
         <Input label={t("secondaryColor")} name="secondary_color" type="color" defaultValue={s.secondary_color ?? "#a8755a"} />
         <Input label={t("accentColor")} name="accent_color" type="color" defaultValue={s.accent_color ?? "#e0d7c9"} />

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
+import { getSiteSettings } from "@/lib/site-settings";
 
 function parseJsonLines(raw: string) {
   return raw
@@ -19,14 +20,13 @@ function parseWhyUs(raw: string) {
 }
 
 function parseTestimonials(raw: string) {
-  // Format: Quote | Name | Country | Avatar URL (optional)
+  // Format: Quote | Name | Country
   return parseJsonLines(raw).map((line) => {
     const parts = line.split("|").map((p) => p.trim());
     return {
       quote: parts[0] ?? "",
       name: parts[1] ?? "",
       country: parts[2] || undefined,
-      avatar_url: parts[3] || undefined,
     };
   }).filter((row) => row.quote && row.name);
 }
@@ -34,12 +34,16 @@ function parseTestimonials(raw: string) {
 export async function updateSiteSettings(formData: FormData) {
   const { supabase } = await requireAdmin();
 
-  let logoUrl = String(formData.get("logo_url") ?? "") || null;
+  let logoUrl: string | null = null;
   const logoFile = formData.get("logo_file");
   if (logoFile instanceof File && logoFile.size > 0) {
     const { uploadAdminFile } = await import("@/lib/admin/upload");
     const uploaded = await uploadAdminFile(logoFile, "brand");
     if (uploaded.ok) logoUrl = uploaded.url;
+  } else {
+    // Keep current logo when no new file is uploaded
+    const current = await getSiteSettings();
+    logoUrl = current.logo_url;
   }
 
   const payload = {

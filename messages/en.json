@@ -101,6 +101,7 @@
     "iosInstallStep1": "Tap the Share button in Safari",
     "iosInstallStep2": "Scroll and tap “Add to Home Screen”",
     "iosInstallStep3": "Tap Add — Shah Foladi opens like an app",
+    "iosOpenInSafari": "Open this site in Safari first. Install from Home Screen only works in Safari, not Chrome or in-app browsers.",
     "followUs": "Follow us",
     "agencyLine": "Travel Agency & Tour Guide",
     "explore": "Explore",
@@ -387,6 +388,7 @@
       "password": "Password",
       "signIn": "Sign in",
       "signingIn": "Signing in...",
+      "forgotPassword": "Forgot password?",
       "unauthorized": "This account is not authorized for admin access."
     },
     "content": {

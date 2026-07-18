@@ -6,17 +6,25 @@ import { useTranslations } from "next-intl";
 
 function isIos() {
   if (typeof navigator === "undefined") return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return (
+    /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+  );
 }
 
 function isStandalone() {
   if (typeof window === "undefined") return false;
   return (
     window.matchMedia("(display-mode: standalone)").matches ||
-    // iOS Safari
     ("standalone" in navigator && Boolean((navigator as Navigator & { standalone?: boolean }).standalone))
   );
+}
+
+function isSafari() {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  // iOS Chrome/Firefox/Edge use CriOS/FxiOS/EdgiOS — A2HS needs real Safari
+  return /safari/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
 }
 
 export function PwaInstallButton() {
@@ -25,12 +33,14 @@ export function PwaInstallButton() {
   const [androidVisible, setAndroidVisible] = useState(false);
   const [iosVisible, setIosVisible] = useState(false);
   const [showIosHelp, setShowIosHelp] = useState(false);
+  const [safariOk, setSafariOk] = useState(true);
 
   useEffect(() => {
     if (isStandalone()) return;
 
     if (isIos()) {
       setIosVisible(true);
+      setSafariOk(isSafari());
       return;
     }
 
@@ -74,8 +84,13 @@ export function PwaInstallButton() {
         {t("install")}
       </button>
       {showIosHelp && (
-        <div className="absolute bottom-full end-0 z-20 mb-2 w-72 rounded-2xl border border-border bg-background p-4 text-sm shadow-lg">
+        <div className="absolute bottom-full end-0 z-20 mb-2 w-80 rounded-2xl border border-border bg-background p-4 text-sm shadow-lg">
           <p className="font-medium">{t("iosInstallTitle")}</p>
+          {!safariOk && (
+            <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              {t("iosOpenInSafari")}
+            </p>
+          )}
           <ol className="mt-2 list-decimal space-y-1 ps-4 text-muted-foreground">
             <li>{t("iosInstallStep1")}</li>
             <li>{t("iosInstallStep2")}</li>

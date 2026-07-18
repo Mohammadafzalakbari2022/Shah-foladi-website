@@ -232,7 +232,7 @@ export function ContentEditForm({
           <ImageUploadField
             label={t("imageUrl")}
             defaultUrl={String(item?.image_url ?? "")}
-            hint="Upload from your computer (recommended), or paste an image URL."
+            hint="Upload an image from your computer (JPEG, PNG, WebP, or GIF)."
           />
         )}
 

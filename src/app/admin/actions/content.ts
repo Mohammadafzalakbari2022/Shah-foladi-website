@@ -38,14 +38,15 @@ function pick(obj: Record<string, unknown>, keys: string[]) {
 }
 
 async function resolveImageUrl(formData: FormData, existingUrl?: string | null) {
-  let imageUrl = String(formData.get("image_url") ?? "") || existingUrl || null;
   const file = formData.get("image_file");
   if (file instanceof File && file.size > 0) {
     const { uploadAdminFile } = await import("@/lib/admin/upload");
     const uploaded = await uploadAdminFile(file, "gallery");
-    if (uploaded.ok) imageUrl = uploaded.url;
+    if (uploaded.ok) return uploaded.url;
   }
-  return imageUrl;
+  // Keep existing uploaded URL when editing without a new file
+  const hidden = String(formData.get("image_url") ?? "") || null;
+  return hidden || existingUrl || null;
 }
 
 export async function upsertContent(table: ContentTable, formData: FormData, id?: string) {
@@ -109,6 +110,7 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
     answer_pashto: String(formData.get("answer_pashto") ?? "") || null,
     badge: String(formData.get("badge") ?? "") || null,
     route_label: String(formData.get("route_label") ?? "") || null,
+    reference_code: String(formData.get("reference_code") ?? "") || null,
     audience_en: String(formData.get("audience_en") ?? "") || null,
     audience_dari: String(formData.get("audience_dari") ?? "") || null,
     audience_pashto: String(formData.get("audience_pashto") ?? "") || null,
@@ -279,21 +281,30 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
         }>;
         await supabase.from("destination_attractions").delete().eq("destination_id", destinationId);
         if (attractions.length) {
-          await supabase.from("destination_attractions").insert(
-            attractions
-              .filter((a) => a.title_en?.trim())
-              .map((a, i) => ({
-                destination_id: destinationId,
-                title_en: a.title_en,
-                title_dari: a.title_dari || null,
-                title_pashto: a.title_pashto || null,
-                summary_en: a.summary_en || null,
-                summary_dari: a.summary_dari || null,
-                summary_pashto: a.summary_pashto || null,
-                image_url: a.image_url || null,
-                sort_order: a.sort_order ?? i,
-              })),
-          );
+          const { uploadAdminFile } = await import("@/lib/admin/upload");
+          const rows = [];
+          for (let i = 0; i < attractions.length; i++) {
+            const a = attractions[i];
+            if (!a.title_en?.trim()) continue;
+            let imageUrl = a.image_url || null;
+            const file = formData.get(`attraction_image_${i}`);
+            if (file instanceof File && file.size > 0) {
+              const uploaded = await uploadAdminFile(file, "gallery");
+              if (uploaded.ok) imageUrl = uploaded.url;
+            }
+            rows.push({
+              destination_id: destinationId,
+              title_en: a.title_en,
+              title_dari: a.title_dari || null,
+              title_pashto: a.title_pashto || null,
+              summary_en: a.summary_en || null,
+              summary_dari: a.summary_dari || null,
+              summary_pashto: a.summary_pashto || null,
+              image_url: imageUrl,
+              sort_order: a.sort_order ?? i,
+            });
+          }
+          if (rows.length) await supabase.from("destination_attractions").insert(rows);
         }
       } catch {
         // ignore
@@ -326,7 +337,7 @@ export async function upsertGalleryImage(formData: FormData, id?: string) {
     imageUrl = uploaded.url;
   }
 
-  if (!imageUrl && !id) return { ok: false as const, error: "Image URL or file required" };
+  if (!imageUrl && !id) return { ok: false as const, error: "Please upload an image." };
 
   const payload: Record<string, unknown> = {
     title_en: String(formData.get("title_en") ?? "") || null,
@@ -370,7 +381,7 @@ export async function upsertHeroSlide(formData: FormData, id?: string) {
 
   const slideId = id || String(formData.get("id") ?? "") || undefined;
 
-  if (!imageUrl && !slideId) return { ok: false as const, error: "Image URL or file required" };
+  if (!imageUrl && !slideId) return { ok: false as const, error: "Please upload an image." };
 
   const payload: Record<string, unknown> = {
     title_en: String(formData.get("title_en") ?? "").trim(),
@@ -398,7 +409,7 @@ export async function upsertHeroSlide(formData: FormData, id?: string) {
     }
     await supabase.from("hero_slides").update(payload).eq("id", slideId);
   } else {
-    if (!imageUrl) return { ok: false as const, error: "Image URL or file required" };
+    if (!imageUrl) return { ok: false as const, error: "Please upload an image." };
     payload.image_url = imageUrl;
     await supabase.from("hero_slides").insert(payload);
   }

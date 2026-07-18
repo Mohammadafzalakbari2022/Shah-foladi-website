@@ -39,7 +39,11 @@ export function HeroSlidesAdminClient({ items }: { items: HeroSlideAdminRow[] })
         className="grid gap-3 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2"
       >
         <h2 className="text-lg font-medium sm:col-span-2">Add hero slide</h2>
-        <ImageUploadField label="Background image" hint="Upload a wide landscape photo (recommended 1600×900+)." />
+        <ImageUploadField
+          label="Background image"
+          hint="Upload a wide landscape photo (recommended 1600×900+)."
+          required
+        />
         <input name="title_en" required placeholder="Title (EN) — e.g. Discover Bamyan" className="rounded-lg border border-border px-3 py-2 sm:col-span-2" />
         <input name="title_dari" placeholder="Title (Dari)" className="rounded-lg border border-border px-3 py-2" />
         <input name="title_pashto" placeholder="Title (Pashto)" className="rounded-lg border border-border px-3 py-2" />
@@ -78,7 +82,7 @@ export function HeroSlidesAdminClient({ items }: { items: HeroSlideAdminRow[] })
             <ImageUploadField
               label="Replace image"
               defaultUrl={item.image_url}
-              hint="Leave empty to keep the current image, or upload/paste a new one."
+              hint="Leave empty to keep the current image, or upload a new file."
             />
             <input name="title_en" required defaultValue={item.title_en} className="rounded-lg border border-border px-3 py-2 sm:col-span-2" />
             <input name="title_dari" defaultValue={item.title_dari ?? ""} placeholder="Title (Dari)" className="rounded-lg border border-border px-3 py-2" />

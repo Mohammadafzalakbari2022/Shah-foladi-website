@@ -43,8 +43,15 @@ export async function middleware(request: NextRequest) {
       return Boolean(data);
     }
 
-    if (pathname === "/admin/login") {
-      if (user && (await isAdmin(user.id))) {
+    const publicAdminPaths = new Set([
+      "/admin/login",
+      "/admin/forgot-password",
+      "/admin/reset-password",
+    ]);
+
+    if (publicAdminPaths.has(pathname)) {
+      // Allow recovery session on reset-password; only bounce logged-in admins from login/forgot
+      if (user && (await isAdmin(user.id)) && pathname !== "/admin/reset-password") {
         return NextResponse.redirect(new URL("/admin", request.url));
       }
       return response;
