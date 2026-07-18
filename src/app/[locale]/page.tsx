@@ -345,7 +345,9 @@ export default async function HomePage({
                   <div className="flex items-center gap-3">
                     <ReviewAvatar name={item.full_name} />
                     <footer className="min-w-0 flex-1">
-                      <span className="block text-sm font-medium">{item.full_name}</span>
+                      <span className="reviewer-name block text-sm font-semibold text-primary underline decoration-primary/40 underline-offset-4">
+                        {item.full_name}
+                      </span>
                       {item.country ? (
                         <span className="text-sm font-normal text-muted-foreground">{item.country}</span>
                       ) : null}
@@ -366,7 +368,9 @@ export default async function HomePage({
                     <div className="flex items-center gap-3">
                       <ReviewAvatar name={item.name} avatarUrl={item.avatar_url} />
                       <footer className="text-sm font-medium">
-                        <span className="block">{item.name}</span>
+                        <span className="reviewer-name block font-semibold text-primary underline decoration-primary/40 underline-offset-4">
+                          {item.name}
+                        </span>
                         {item.country ? (
                           <span className="font-normal text-muted-foreground">{item.country}</span>
                         ) : null}

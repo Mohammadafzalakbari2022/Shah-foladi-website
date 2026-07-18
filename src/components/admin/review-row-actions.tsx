@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState } from "react";
 import { deleteReview, setReviewPublished } from "@/app/admin/actions/reviews";
+import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { useAdminFeedback } from "@/components/admin/admin-feedback";
 
 export function ReviewRowActions({
@@ -22,7 +23,7 @@ export function ReviewRowActions({
 }) {
   const router = useRouter();
   const feedback = useAdminFeedback();
-  const [pending, startTransition] = useTransition();
+  const [pending, setPending] = useState(false);
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -30,43 +31,29 @@ export function ReviewRowActions({
         type="button"
         disabled={pending}
         className="rounded-full border border-border px-3 py-1 text-xs hover:bg-muted disabled:opacity-60"
-        onClick={() => {
-          startTransition(async () => {
+        onClick={async () => {
+          setPending(true);
+          try {
             const ok = await feedback.run(() => setReviewPublished(id, !isPublished), {
               successMessage: isPublished ? "Review unpublished" : "Review published",
             });
             if (ok) router.refresh();
-          });
+          } finally {
+            setPending(false);
+          }
         }}
       >
         {isPublished ? unpublishLabel : publishLabel}
       </button>
-      <button
-        type="button"
-        disabled={pending}
-        className="rounded-full border border-red-200 px-3 py-1 text-xs text-red-700 hover:bg-red-50 disabled:opacity-60"
-        onClick={() => {
-          startTransition(async () => {
-            const confirmed = await feedback.confirm({
-              title: "Delete review?",
-              message: "Delete this review permanently? This cannot be undone.",
-              confirmLabel: deleteLabel,
-              cancelLabel: "Cancel",
-              danger: true,
-            });
-            if (!confirmed) return;
-            const ok = await feedback.run(() => deleteReview(id), {
-              successMessage: "Review deleted",
-              errorMessage: "Could not delete",
-            });
-            if (!ok) return;
-            if (redirectToAfterDelete) router.push(redirectToAfterDelete);
-            else router.refresh();
-          });
-        }}
-      >
-        {deleteLabel}
-      </button>
+      <AdminDeleteButton
+        label={deleteLabel}
+        confirmTitle="Delete review?"
+        confirmMessage="Delete this review permanently? This cannot be undone."
+        confirmLabel={deleteLabel}
+        successMessage="Review deleted"
+        redirectTo={redirectToAfterDelete}
+        action={deleteReview.bind(null, id)}
+      />
     </div>
   );
 }

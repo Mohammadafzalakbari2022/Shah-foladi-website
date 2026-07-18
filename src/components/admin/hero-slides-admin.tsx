@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { upsertHeroSlide, deleteHeroSlide } from "@/app/admin/actions/content";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
+import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { useAdminFeedback } from "@/components/admin/admin-feedback";
 
 export type HeroSlideAdminRow = {
@@ -115,29 +116,13 @@ export function HeroSlidesAdminClient({ items }: { items: HeroSlideAdminRow[] })
               <button type="submit" className="rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground">
                 Save slide
               </button>
-              <button
-                type="button"
-                className="rounded-full border border-red-300 px-4 py-2 text-sm text-red-600"
-                onClick={() => {
-                  startTransition(async () => {
-                    const confirmed = await feedback.confirm({
-                      title: "Delete hero slide?",
-                      message: "Delete this hero slide permanently? This cannot be undone.",
-                      confirmLabel: "Delete",
-                      cancelLabel: "Cancel",
-                      danger: true,
-                    });
-                    if (!confirmed) return;
-                    const ok = await feedback.run(() => deleteHeroSlide(item.id), {
-                      successMessage: "Hero slide deleted",
-                      errorMessage: "Could not delete",
-                    });
-                    if (ok) router.refresh();
-                  });
-                }}
-              >
-                Delete
-              </button>
+              <AdminDeleteButton
+                label="Delete"
+                confirmTitle="Delete hero slide?"
+                confirmMessage="Delete this hero slide permanently? This cannot be undone."
+                successMessage="Hero slide deleted"
+                action={deleteHeroSlide.bind(null, item.id)}
+              />
             </div>
           </form>
         ))}

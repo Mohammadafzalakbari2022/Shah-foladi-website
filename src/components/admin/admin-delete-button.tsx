@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState } from "react";
 import { useAdminFeedback } from "@/components/admin/admin-feedback";
 import type { ActionResult } from "@/lib/admin/action-result";
 
@@ -24,23 +24,26 @@ export function AdminDeleteButton({
 }) {
   const router = useRouter();
   const feedback = useAdminFeedback();
-  const [pending, startTransition] = useTransition();
+  const [pending, setPending] = useState(false);
 
   return (
     <button
       type="button"
       disabled={pending}
-      onClick={() => {
-        startTransition(async () => {
-          const confirmed = await feedback.confirm({
-            title: confirmTitle,
-            message: confirmMessage,
-            confirmLabel,
-            cancelLabel: "Cancel",
-            danger: true,
-          });
-          if (!confirmed) return;
+      onClick={async () => {
+        if (pending) return;
 
+        const confirmed = await feedback.confirm({
+          title: confirmTitle,
+          message: confirmMessage,
+          confirmLabel,
+          cancelLabel: "Cancel",
+          danger: true,
+        });
+        if (!confirmed) return;
+
+        setPending(true);
+        try {
           const ok = await feedback.run(action, {
             successMessage,
             errorMessage: "Could not delete",
@@ -48,7 +51,9 @@ export function AdminDeleteButton({
           if (!ok) return;
           if (redirectTo) router.push(redirectTo);
           else router.refresh();
-        });
+        } finally {
+          setPending(false);
+        }
       }}
       className="rounded-full border border-red-200 px-4 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-60"
     >

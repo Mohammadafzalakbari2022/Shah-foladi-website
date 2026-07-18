@@ -250,25 +250,25 @@ button.btn-secondary:hover {
 /* —— Site-wide frosted glass (Admin → Settings → Glassy look) —— */
 html.glass-look,
 .glass-look {
-  --glass-fill: color-mix(in srgb, #ffffff 38%, transparent);
-  --glass-fill-strong: color-mix(in srgb, #ffffff 55%, transparent);
-  --glass-stroke: color-mix(in srgb, #ffffff 62%, rgba(180, 160, 140, 0.35));
-  --glass-blur: 40px;
-  --glass-saturate: 200%;
-  --background: color-mix(in srgb, #f3eee6 72%, transparent);
-  --card: color-mix(in srgb, #ffffff 52%, transparent);
-  --muted: color-mix(in srgb, #e0d7c9 48%, transparent);
-  --border: color-mix(in srgb, #ffffff 50%, #d9d0c4);
+  --glass-fill: color-mix(in srgb, #ffffff 28%, transparent);
+  --glass-fill-strong: color-mix(in srgb, #ffffff 42%, transparent);
+  --glass-stroke: color-mix(in srgb, #ffffff 70%, rgba(160, 140, 120, 0.28));
+  --glass-blur: 56px;
+  --glass-saturate: 220%;
+  --background: color-mix(in srgb, #f3eee6 55%, transparent);
+  --card: color-mix(in srgb, #ffffff 40%, transparent);
+  --muted: color-mix(in srgb, #e0d7c9 38%, transparent);
+  --border: color-mix(in srgb, #ffffff 58%, #cfc4b6);
 }
 
 html.glass-look body,
 body:has(.glass-look) {
-  background-color: #d9d0c2;
+  background-color: #cfc4b4;
   background-image:
-    radial-gradient(ellipse 100% 70% at 8% -5%, color-mix(in srgb, var(--primary) 40%, transparent), transparent 58%),
-    radial-gradient(ellipse 80% 55% at 100% 8%, color-mix(in srgb, var(--secondary) 32%, transparent), transparent 52%),
-    radial-gradient(ellipse 90% 60% at 50% 100%, color-mix(in srgb, #fff 55%, var(--accent)), transparent 58%),
-    linear-gradient(165deg, #efe8de 0%, #ddd3c6 42%, #ebe4da 100%);
+    radial-gradient(ellipse 110% 75% at 5% -8%, color-mix(in srgb, var(--primary) 48%, transparent), transparent 60%),
+    radial-gradient(ellipse 90% 60% at 100% 5%, color-mix(in srgb, var(--secondary) 40%, transparent), transparent 55%),
+    radial-gradient(ellipse 95% 65% at 48% 105%, color-mix(in srgb, #fff 62%, var(--accent)), transparent 60%),
+    linear-gradient(165deg, #ebe3d7 0%, #d2c6b6 40%, #e8e0d4 100%);
   background-attachment: fixed;
 }
 
@@ -303,8 +303,8 @@ html.glass-look [class*="bg-muted"],
 .glass-look .bg-background,
 .glass-look [class*="bg-muted"] {
   background-color: var(--glass-fill-strong) !important;
-  backdrop-filter: blur(28px) saturate(175%);
-  -webkit-backdrop-filter: blur(28px) saturate(175%);
+  backdrop-filter: blur(40px) saturate(190%);
+  -webkit-backdrop-filter: blur(40px) saturate(190%);
 }
 
 html.glass-look .rounded-3xl:not(.bg-primary),
@@ -314,12 +314,12 @@ html.glass-look .rounded-\[2rem\]:not(.bg-primary),
 .glass-look .rounded-2xl:not(.bg-primary),
 .glass-look .rounded-\[2rem\]:not(.bg-primary) {
   background-color: var(--glass-fill) !important;
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  backdrop-filter: blur(44px) saturate(210%);
+  -webkit-backdrop-filter: blur(44px) saturate(210%);
   border-color: var(--glass-stroke) !important;
   box-shadow:
-    0 10px 36px color-mix(in srgb, #000 7%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #fff 65%, transparent);
+    0 14px 48px color-mix(in srgb, #000 10%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 72%, transparent);
 }
 
 html.glass-look .border-border,

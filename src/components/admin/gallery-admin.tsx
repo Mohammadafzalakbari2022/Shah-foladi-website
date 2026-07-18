@@ -120,7 +120,7 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
                   confirmMessage={tc("confirmDeleteImage")}
                   confirmLabel={tc("delete")}
                   successMessage="Image deleted"
-                  action={() => deleteGalleryImage(item.id)}
+                  action={deleteGalleryImage.bind(null, item.id)}
                 />
               </div>
             </div>

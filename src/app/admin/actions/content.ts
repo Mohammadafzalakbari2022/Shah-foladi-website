@@ -381,6 +381,8 @@ export async function upsertGalleryImage(formData: FormData, id?: string): Promi
 export async function deleteGalleryImage(id: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
 
+  if (!id) return actionFail("Missing image id.");
+
   const { data: existing, error: fetchError } = await supabase
     .from("gallery_images")
     .select("id, image_url")
@@ -390,15 +392,19 @@ export async function deleteGalleryImage(id: string): Promise<ActionResult> {
   if (fetchError) return actionFail(fetchError.message);
   if (!existing) return actionFail("Image not found or you do not have permission to delete it.");
 
-  const { data: deleted, error } = await supabase
-    .from("gallery_images")
-    .delete()
-    .eq("id", id)
-    .select("id");
-
+  // Delete without RETURNING — RETURNING can fail silently under some RLS setups
+  const { error } = await supabase.from("gallery_images").delete().eq("id", id);
   if (error) return actionFail(error.message);
-  if (!deleted?.length) {
-    return actionFail("Delete failed — no rows removed. Check admin permissions.");
+
+  const { data: stillThere, error: verifyError } = await supabase
+    .from("gallery_images")
+    .select("id")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (verifyError) return actionFail(verifyError.message);
+  if (stillThere) {
+    return actionFail("Delete failed — row still present. Check admin permissions / RLS.");
   }
 
   // Best-effort storage cleanup for Supabase-hosted gallery files
@@ -409,7 +415,11 @@ export async function deleteGalleryImage(id: string): Promise<ActionResult> {
     if (idx !== -1) {
       const path = decodeURIComponent(imageUrl.slice(idx + marker.length).split("?")[0] ?? "");
       if (path) {
-        await supabase.storage.from("gallery").remove([path]);
+        try {
+          await supabase.storage.from("gallery").remove([path]);
+        } catch {
+          // Ignore storage cleanup failures — DB row is already gone
+        }
       }
     }
   }

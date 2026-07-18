@@ -7,6 +7,7 @@ import { useTransition, type ReactNode } from "react";
 import type { ContentTable } from "@/app/admin/actions/content";
 import { AFGHAN_PROVINCES } from "@/lib/provinces";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
+import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { SERVICE_ICON_OPTIONS } from "@/lib/service-icons";
 import { useAdminFeedback } from "@/components/admin/admin-feedback";
 import type { ActionResult } from "@/lib/admin/action-result";
@@ -275,32 +276,15 @@ export function ContentEditForm({
           {pending ? "Saving…" : tc("save")}
         </button>
         {id && (
-          <button
-            type="button"
-            disabled={pending}
-            className="rounded-full border border-red-300 px-6 py-2 text-sm text-red-600 disabled:opacity-60"
-            onClick={() => {
-              startTransition(async () => {
-                const confirmed = await feedback.confirm({
-                  title: "Delete this item?",
-                  message: tc("confirmDelete"),
-                  confirmLabel: tc("delete"),
-                  cancelLabel: "Cancel",
-                  danger: true,
-                });
-                if (!confirmed) return;
-                const ok = await feedback.run(() => deleteAction(table, id), {
-                  successMessage: "Deleted",
-                  errorMessage: "Could not delete",
-                });
-                if (!ok) return;
-                router.push(adminPath);
-                router.refresh();
-              });
-            }}
-          >
-            {tc("delete")}
-          </button>
+          <AdminDeleteButton
+            label={tc("delete")}
+            confirmTitle="Delete this item?"
+            confirmMessage={tc("confirmDelete")}
+            confirmLabel={tc("delete")}
+            successMessage="Deleted"
+            redirectTo={adminPath}
+            action={() => deleteAction(table, id)}
+          />
         )}
       </div>
     </form>
