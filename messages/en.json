@@ -419,7 +419,10 @@
       "uploadLogo": "Upload logo",
       "primaryColor": "Primary color",
       "secondaryColor": "Secondary color",
-      "accentColor": "Accent color"
+      "accentColor": "Accent color",
+      "restoreDefaults": "Load defaults",
+      "restoreDefaultsNow": "Restore & apply now",
+      "colorsHint": "Primary = buttons and links. Secondary = prices, badges, and supporting accents. Accent = header tint and soft backgrounds. Use Restore & apply now to instantly return to the Shah Foladi defaults."
     },
     "login": {
       "title": "Admin login",

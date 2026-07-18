@@ -264,7 +264,7 @@ export function BookingOfferPicker({
                   </span>
                 ) : null}
                 {selectedPrice ? (
-                  <span className="rounded-md bg-foreground px-1.5 py-0.5 text-[11px] font-semibold text-background">
+                  <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[11px] font-semibold text-secondary-foreground">
                     {selectedPrice}
                   </span>
                 ) : null}
@@ -346,7 +346,7 @@ function OptionRow({
             </span>
           ) : null}
           {price ? (
-            <span className="rounded-md bg-foreground px-1.5 py-0.5 text-[11px] font-semibold text-background">
+            <span className="rounded-md bg-secondary px-1.5 py-0.5 text-[11px] font-semibold text-secondary-foreground">
               {price}
             </span>
           ) : null}

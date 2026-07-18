@@ -49,7 +49,7 @@ export function ContentCard({
           />
         </div>
         <div className="space-y-3 p-6">
-          {meta && <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{meta}</p>}
+          {meta && <p className="text-xs uppercase tracking-[0.2em] text-secondary">{meta}</p>}
           <h3 className="text-xl font-semibold tracking-tight transition group-hover:text-primary">{title}</h3>
           {summary && <p className="text-sm leading-relaxed text-muted-foreground">{summary}</p>}
           <span className="inline-flex text-sm font-medium text-primary underline-offset-4 group-hover:underline">

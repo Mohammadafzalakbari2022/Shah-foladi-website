@@ -122,3 +122,26 @@ export async function updateLegalDocument(docType: string, formData: FormData): 
   revalidatePath("/en/agreements");
   return actionOk("Agreement saved");
 }
+
+/** Instantly restore Peace Hope brand palette and revalidate the public site. */
+export async function resetBrandColors(): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase
+    .from("site_settings")
+    .update({
+      primary_color: BRAND_COLORS.primary,
+      secondary_color: BRAND_COLORS.secondary,
+      accent_color: BRAND_COLORS.accent,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", 1);
+
+  if (error) return actionFail(error.message);
+
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/settings");
+  for (const locale of ["en", "dari", "ps"]) {
+    revalidatePath(`/${locale}`, "layout");
+  }
+  return actionOk("Default colors restored");
+}

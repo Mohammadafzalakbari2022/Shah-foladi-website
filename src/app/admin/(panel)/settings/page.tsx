@@ -3,8 +3,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { brandAccent, brandPrimary, brandSecondary } from "@/lib/colors";
 import { updateSiteSettings } from "@/app/admin/actions/settings";
 import { getTranslations } from "next-intl/server";
-import { ColorField } from "@/components/admin/color-field";
-import { BRAND_COLORS } from "@/lib/brand";
+import { BrandColorsEditor } from "@/components/admin/brand-colors-editor";
 import { AdminSubmitForm } from "@/components/admin/admin-submit-form";
 
 export default async function AdminSettingsPage() {
@@ -79,29 +78,19 @@ export default async function AdminSettingsPage() {
             className="rounded-lg border border-border bg-background px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1 file:text-sm file:text-primary-foreground"
           />
         </label>
-        <ColorField
-          label={t("primaryColor")}
-          name="primary_color"
-          defaultValue={brandPrimary(s.primary_color)}
-          fallback={BRAND_COLORS.primary}
+        <BrandColorsEditor
+          primary={brandPrimary(s.primary_color)}
+          secondary={brandSecondary(s.secondary_color)}
+          accent={brandAccent(s.accent_color)}
+          labels={{
+            primary: t("primaryColor"),
+            secondary: t("secondaryColor"),
+            accent: t("accentColor"),
+            restore: t("restoreDefaults"),
+            restoreNow: t("restoreDefaultsNow"),
+          }}
         />
-        <ColorField
-          label={t("secondaryColor")}
-          name="secondary_color"
-          defaultValue={brandSecondary(s.secondary_color)}
-          fallback={BRAND_COLORS.secondary}
-        />
-        <ColorField
-          label={t("accentColor")}
-          name="accent_color"
-          defaultValue={brandAccent(s.accent_color)}
-          fallback={BRAND_COLORS.accent}
-        />
-        <p className="text-xs text-muted-foreground">
-          Defaults are the current Shah Foladi palette (primary {BRAND_COLORS.primary}, secondary{" "}
-          {BRAND_COLORS.secondary}, accent {BRAND_COLORS.accent}). Primary drives buttons and links;
-          accent tints the header and muted surfaces. Save, then hard-refresh the public site.
-        </p>
+        <p className="text-xs text-muted-foreground">{t("colorsHint")}</p>
 
         <h2 className="pt-4 font-medium">{t("social")}</h2>
         <p className="text-xs text-muted-foreground">

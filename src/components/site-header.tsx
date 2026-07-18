@@ -55,11 +55,11 @@ function BrandMark({
       <Image
         src={logo}
         alt={t("brand")}
-        width={compact ? 280 : 320}
-        height={compact ? 280 : 320}
+        width={compact ? 340 : 400}
+        height={compact ? 340 : 400}
         className={cn(
           "w-auto object-contain object-center",
-          compact ? "h-[6.5rem]" : "h-[8rem]",
+          compact ? "h-[8rem]" : "h-[10rem]",
         )}
         priority
       />

@@ -184,7 +184,7 @@ export default async function PackageDetailPage({
         {localizedField(item as never, locale, "title")}
       </h1>
       {typeof item.route_label === "string" && item.route_label && (
-        <p className="mt-2 text-primary font-medium">{item.route_label}</p>
+        <p className="mt-2 text-secondary font-medium">{item.route_label}</p>
       )}
       <p className="mt-3 text-muted-foreground">
         {t("common.from")} ${String(item.price_from ?? "")} · {String(item.duration_days ?? "")} {t("common.days")}

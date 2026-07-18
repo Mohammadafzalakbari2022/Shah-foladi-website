@@ -61,7 +61,7 @@ export function UpcomingToursBrowser({
             <ScrollReveal key={tour.slug} delay={i * 60}>
               <article className="rounded-3xl border border-border bg-card p-6">
                 {tour.route_label ? (
-                  <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                  <span className="rounded-full bg-secondary/15 px-3 py-1 text-xs font-medium text-secondary">
                     {tour.route_label}
                   </span>
                 ) : null}

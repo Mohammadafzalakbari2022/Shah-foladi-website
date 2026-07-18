@@ -10,6 +10,10 @@ import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { SERVICE_ICON_OPTIONS } from "@/lib/service-icons";
 import { useAdminFeedback } from "@/components/admin/admin-feedback";
 import type { ActionResult } from "@/lib/admin/action-result";
+import { withEnglishDefault } from "@/lib/admin/translation-defaults";
+
+const TRANSLATION_HINT =
+  "Optional. Pre-filled from English when empty — replace with a real Dari/Pashto translation when ready. If left blank, the public site shows English.";
 
 type Props = {
   table: ContentTable;
@@ -43,6 +47,10 @@ export function ContentEditForm({
       ? (item.travel_style as Record<string, string>)
       : {};
 
+  const en = (key: string) => String(item?.[key] ?? "");
+  const tr = (translatedKey: string, englishKey: string) =>
+    withEnglishDefault(String(item?.[translatedKey] ?? ""), String(item?.[englishKey] ?? ""));
+
   return (
     <form
       action={(fd) => {
@@ -66,37 +74,41 @@ export function ContentEditForm({
         </Link>
       </div>
 
+      <p className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+        {TRANSLATION_HINT}
+      </p>
+
       <div className="grid gap-4 rounded-2xl border border-border bg-card p-6">
         {nameField ? (
           table === "team_members" ? (
             <>
               <Field label="Name" name="name" defaultValue={String(item?.name ?? "")} required />
-              <Field label="Role (EN)" name="role_en" defaultValue={String(item?.role_en ?? "")} />
-              <Field label="Role (Dari)" name="role_dari" defaultValue={String(item?.role_dari ?? "")} />
-              <Field label="Role (Pashto)" name="role_pashto" defaultValue={String(item?.role_pashto ?? "")} />
-              <TextArea label={t("bioEn")} name="bio_en" defaultValue={String(item?.bio_en ?? "")} />
-              <TextArea label="Bio (Dari)" name="bio_dari" defaultValue={String(item?.bio_dari ?? "")} />
-              <TextArea label="Bio (Pashto)" name="bio_pashto" defaultValue={String(item?.bio_pashto ?? "")} />
+              <Field label="Role (EN)" name="role_en" defaultValue={en("role_en")} />
+              <Field label="Role (Dari)" name="role_dari" defaultValue={tr("role_dari", "role_en")} hint={TRANSLATION_HINT} placeholder={en("role_en")} />
+              <Field label="Role (Pashto)" name="role_pashto" defaultValue={tr("role_pashto", "role_en")} hint={TRANSLATION_HINT} placeholder={en("role_en")} />
+              <TextArea label={t("bioEn")} name="bio_en" defaultValue={en("bio_en")} />
+              <TextArea label="Bio (Dari)" name="bio_dari" defaultValue={tr("bio_dari", "bio_en")} hint={TRANSLATION_HINT} placeholder={en("bio_en")} />
+              <TextArea label="Bio (Pashto)" name="bio_pashto" defaultValue={tr("bio_pashto", "bio_en")} hint={TRANSLATION_HINT} placeholder={en("bio_en")} />
               <Field label="Sort order" name="sort_order" type="number" defaultValue={String(item?.sort_order ?? 0)} />
             </>
           ) : (
             <>
-              <Field label={t("nameEn")} name="name_en" defaultValue={String(item?.name_en ?? "")} required />
-              <Field label={t("nameDari")} name="name_dari" defaultValue={String(item?.name_dari ?? "")} />
-              <Field label={t("namePashto")} name="name_pashto" defaultValue={String(item?.name_pashto ?? "")} />
-              <TextArea label={t("bioEn")} name="bio_en" defaultValue={String(item?.bio_en ?? "")} />
+              <Field label={t("nameEn")} name="name_en" defaultValue={en("name_en")} required />
+              <Field label={t("nameDari")} name="name_dari" defaultValue={tr("name_dari", "name_en")} hint={TRANSLATION_HINT} placeholder={en("name_en")} />
+              <Field label={t("namePashto")} name="name_pashto" defaultValue={tr("name_pashto", "name_en")} hint={TRANSLATION_HINT} placeholder={en("name_en")} />
+              <TextArea label={t("bioEn")} name="bio_en" defaultValue={en("bio_en")} />
               <Field label={t("languages")} name="languages" defaultValue={String(item?.languages ?? "")} />
             </>
           )
         ) : extraFields.includes("faq") ? (
           <>
             <Field label="Category" name="category" defaultValue={String(item?.category ?? "general")} />
-            <TextArea label="Question (EN)" name="question_en" defaultValue={String(item?.question_en ?? "")} required />
-            <TextArea label="Answer (EN)" name="answer_en" defaultValue={String(item?.answer_en ?? "")} required />
-            <TextArea label="Question (Dari)" name="question_dari" defaultValue={String(item?.question_dari ?? "")} />
-            <TextArea label="Answer (Dari)" name="answer_dari" defaultValue={String(item?.answer_dari ?? "")} />
-            <TextArea label="Question (Pashto)" name="question_pashto" defaultValue={String(item?.question_pashto ?? "")} />
-            <TextArea label="Answer (Pashto)" name="answer_pashto" defaultValue={String(item?.answer_pashto ?? "")} />
+            <TextArea label="Question (EN)" name="question_en" defaultValue={en("question_en")} required />
+            <TextArea label="Answer (EN)" name="answer_en" defaultValue={en("answer_en")} required />
+            <TextArea label="Question (Dari)" name="question_dari" defaultValue={tr("question_dari", "question_en")} hint={TRANSLATION_HINT} placeholder={en("question_en")} />
+            <TextArea label="Answer (Dari)" name="answer_dari" defaultValue={tr("answer_dari", "answer_en")} hint={TRANSLATION_HINT} placeholder={en("answer_en")} />
+            <TextArea label="Question (Pashto)" name="question_pashto" defaultValue={tr("question_pashto", "question_en")} hint={TRANSLATION_HINT} placeholder={en("question_en")} />
+            <TextArea label="Answer (Pashto)" name="answer_pashto" defaultValue={tr("answer_pashto", "answer_en")} hint={TRANSLATION_HINT} placeholder={en("answer_en")} />
             <Field label="Sort order" name="sort_order" type="number" defaultValue={String(item?.sort_order ?? 0)} />
           </>
         ) : (
@@ -104,15 +116,15 @@ export function ContentEditForm({
             {table !== "faqs" && (
               <Field label={t("slug")} name="slug" defaultValue={String(item?.slug ?? "")} />
             )}
-            <Field label={t("titleEn")} name="title_en" defaultValue={String(item?.title_en ?? "")} required />
-            <Field label={t("titleDari")} name="title_dari" defaultValue={String(item?.title_dari ?? "")} />
-            <Field label={t("titlePashto")} name="title_pashto" defaultValue={String(item?.title_pashto ?? "")} />
-            <TextArea label={t("summaryEn")} name="summary_en" defaultValue={String(item?.summary_en ?? "")} />
-            <TextArea label={t("summaryDari")} name="summary_dari" defaultValue={String(item?.summary_dari ?? "")} />
-            <TextArea label={t("summaryPashto")} name="summary_pashto" defaultValue={String(item?.summary_pashto ?? "")} />
-            <TextArea label={t("descriptionEn")} name="description_en" defaultValue={String(item?.description_en ?? "")} />
-            <TextArea label={t("descriptionDari")} name="description_dari" defaultValue={String(item?.description_dari ?? "")} />
-            <TextArea label={t("descriptionPashto")} name="description_pashto" defaultValue={String(item?.description_pashto ?? "")} />
+            <Field label={t("titleEn")} name="title_en" defaultValue={en("title_en")} required />
+            <Field label={t("titleDari")} name="title_dari" defaultValue={tr("title_dari", "title_en")} hint={TRANSLATION_HINT} placeholder={en("title_en")} />
+            <Field label={t("titlePashto")} name="title_pashto" defaultValue={tr("title_pashto", "title_en")} hint={TRANSLATION_HINT} placeholder={en("title_en")} />
+            <TextArea label={t("summaryEn")} name="summary_en" defaultValue={en("summary_en")} />
+            <TextArea label={t("summaryDari")} name="summary_dari" defaultValue={tr("summary_dari", "summary_en")} hint={TRANSLATION_HINT} placeholder={en("summary_en")} />
+            <TextArea label={t("summaryPashto")} name="summary_pashto" defaultValue={tr("summary_pashto", "summary_en")} hint={TRANSLATION_HINT} placeholder={en("summary_en")} />
+            <TextArea label={t("descriptionEn")} name="description_en" defaultValue={en("description_en")} />
+            <TextArea label={t("descriptionDari")} name="description_dari" defaultValue={tr("description_dari", "description_en")} hint={TRANSLATION_HINT} placeholder={en("description_en")} />
+            <TextArea label={t("descriptionPashto")} name="description_pashto" defaultValue={tr("description_pashto", "description_en")} hint={TRANSLATION_HINT} placeholder={en("description_en")} />
           </>
         )}
 
@@ -126,12 +138,12 @@ export function ContentEditForm({
         {extraFields.includes("packageExtra") && (
           <>
             <Field label="Route label" name="route_label" defaultValue={String(item?.route_label ?? "")} />
-            <TextArea label="Audience (EN)" name="audience_en" defaultValue={String(item?.audience_en ?? "")} />
-            <TextArea label="Audience (Dari)" name="audience_dari" defaultValue={String(item?.audience_dari ?? "")} />
-            <TextArea label="Audience (Pashto)" name="audience_pashto" defaultValue={String(item?.audience_pashto ?? "")} />
-            <TextArea label="Important notes (EN)" name="important_notes_en" defaultValue={String(item?.important_notes_en ?? "")} />
-            <TextArea label="Important notes (Dari)" name="important_notes_dari" defaultValue={String(item?.important_notes_dari ?? "")} />
-            <TextArea label="Important notes (Pashto)" name="important_notes_pashto" defaultValue={String(item?.important_notes_pashto ?? "")} />
+            <TextArea label="Audience (EN)" name="audience_en" defaultValue={en("audience_en")} />
+            <TextArea label="Audience (Dari)" name="audience_dari" defaultValue={tr("audience_dari", "audience_en")} hint={TRANSLATION_HINT} placeholder={en("audience_en")} />
+            <TextArea label="Audience (Pashto)" name="audience_pashto" defaultValue={tr("audience_pashto", "audience_en")} hint={TRANSLATION_HINT} placeholder={en("audience_en")} />
+            <TextArea label="Important notes (EN)" name="important_notes_en" defaultValue={en("important_notes_en")} />
+            <TextArea label="Important notes (Dari)" name="important_notes_dari" defaultValue={tr("important_notes_dari", "important_notes_en")} hint={TRANSLATION_HINT} placeholder={en("important_notes_en")} />
+            <TextArea label="Important notes (Pashto)" name="important_notes_pashto" defaultValue={tr("important_notes_pashto", "important_notes_en")} hint={TRANSLATION_HINT} placeholder={en("important_notes_en")} />
             <TextArea
               label="Includes (one per line)"
               name="includes_text"
@@ -196,16 +208,16 @@ export function ContentEditForm({
 
         {extraFields.includes("excerpt") && (
           <>
-            <TextArea label={t("excerptEn")} name="excerpt_en" defaultValue={String(item?.excerpt_en ?? "")} />
-            <TextArea label="Excerpt (Dari)" name="excerpt_dari" defaultValue={String(item?.excerpt_dari ?? "")} />
-            <TextArea label="Excerpt (Pashto)" name="excerpt_pashto" defaultValue={String(item?.excerpt_pashto ?? "")} />
+            <TextArea label={t("excerptEn")} name="excerpt_en" defaultValue={en("excerpt_en")} />
+            <TextArea label="Excerpt (Dari)" name="excerpt_dari" defaultValue={tr("excerpt_dari", "excerpt_en")} hint={TRANSLATION_HINT} placeholder={en("excerpt_en")} />
+            <TextArea label="Excerpt (Pashto)" name="excerpt_pashto" defaultValue={tr("excerpt_pashto", "excerpt_en")} hint={TRANSLATION_HINT} placeholder={en("excerpt_en")} />
           </>
         )}
         {extraFields.includes("content") && (
           <>
-            <TextArea label={t("contentEn")} name="content_en" defaultValue={String(item?.content_en ?? "")} rows={8} />
-            <TextArea label="Content (Dari)" name="content_dari" defaultValue={String(item?.content_dari ?? "")} rows={6} />
-            <TextArea label="Content (Pashto)" name="content_pashto" defaultValue={String(item?.content_pashto ?? "")} rows={6} />
+            <TextArea label={t("contentEn")} name="content_en" defaultValue={en("content_en")} rows={8} />
+            <TextArea label="Content (Dari)" name="content_dari" defaultValue={tr("content_dari", "content_en")} rows={8} hint={TRANSLATION_HINT} placeholder={en("content_en")} />
+            <TextArea label="Content (Pashto)" name="content_pashto" defaultValue={tr("content_pashto", "content_en")} rows={8} hint={TRANSLATION_HINT} placeholder={en("content_en")} />
           </>
         )}
 
@@ -301,21 +313,27 @@ function Field({
   defaultValue,
   type = "text",
   required,
+  placeholder,
+  hint,
 }: {
   label: string;
   name: string;
   defaultValue?: string;
   type?: string;
   required?: boolean;
+  placeholder?: string;
+  hint?: string;
 }) {
   return (
     <label className="grid gap-1 text-sm">
       <span>{label}</span>
+      {hint ? <span className="text-[11px] leading-snug text-muted-foreground">{hint}</span> : null}
       <input
         name={name}
         type={type}
         defaultValue={defaultValue}
         required={required}
+        placeholder={placeholder || undefined}
         className="rounded-lg border border-border bg-background px-3 py-2"
       />
     </label>
@@ -328,21 +346,27 @@ function TextArea({
   defaultValue,
   rows = 4,
   required,
+  placeholder,
+  hint,
 }: {
   label: string;
   name: string;
   defaultValue?: string;
   rows?: number;
   required?: boolean;
+  placeholder?: string;
+  hint?: string;
 }) {
   return (
     <label className="grid gap-1 text-sm">
       <span>{label}</span>
+      {hint ? <span className="text-[11px] leading-snug text-muted-foreground">{hint}</span> : null}
       <textarea
         name={name}
         rows={rows}
         defaultValue={defaultValue}
         required={required}
+        placeholder={placeholder || undefined}
         className="rounded-lg border border-border bg-background px-3 py-2"
       />
     </label>

@@ -57,7 +57,9 @@ export function PackageDaysManager({ initialDays = [] }: { initialDays?: Package
       <div className="flex items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-medium">Day-by-day itinerary</h3>
-          <p className="text-xs text-muted-foreground">Add each day of the package. Saved with the package.</p>
+          <p className="text-xs text-muted-foreground">
+            Add each day of the package. Dari/Pashto can start from the English text and be replaced with real translations later.
+          </p>
         </div>
         <button
           type="button"
@@ -97,15 +99,15 @@ export function PackageDaysManager({ initialDays = [] }: { initialDays?: Package
             />
             <div className="grid gap-2 md:grid-cols-2">
               <input
-                value={day.title_dari}
+                value={day.title_dari || day.title_en}
                 onChange={(e) => update(index, { title_dari: e.target.value })}
-                placeholder="Title (Dari)"
+                placeholder={day.title_en || "Title (Dari) — uses English if blank"}
                 className="rounded-lg border border-border px-3 py-2 text-sm"
               />
               <input
-                value={day.title_pashto}
+                value={day.title_pashto || day.title_en}
                 onChange={(e) => update(index, { title_pashto: e.target.value })}
-                placeholder="Title (Pashto)"
+                placeholder={day.title_en || "Title (Pashto) — uses English if blank"}
                 className="rounded-lg border border-border px-3 py-2 text-sm"
               />
             </div>
@@ -118,16 +120,16 @@ export function PackageDaysManager({ initialDays = [] }: { initialDays?: Package
             />
             <div className="grid gap-2 md:grid-cols-2">
               <textarea
-                value={day.body_dari}
+                value={day.body_dari || day.body_en}
                 onChange={(e) => update(index, { body_dari: e.target.value })}
-                placeholder="Description (Dari)"
+                placeholder={day.body_en || "Description (Dari) — uses English if blank"}
                 rows={2}
                 className="rounded-lg border border-border px-3 py-2 text-sm"
               />
               <textarea
-                value={day.body_pashto}
+                value={day.body_pashto || day.body_en}
                 onChange={(e) => update(index, { body_pashto: e.target.value })}
-                placeholder="Description (Pashto)"
+                placeholder={day.body_en || "Description (Pashto) — uses English if blank"}
                 rows={2}
                 className="rounded-lg border border-border px-3 py-2 text-sm"
               />
