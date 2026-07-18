@@ -1,41 +1,103 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/config";
 
-const AUTO_INTERVAL_MS = 5000;
+const AUTO_INTERVAL_MS = 6000;
 
-type HeroCarouselProps = {
-  images: string[];
-  children: ReactNode;
+export type HeroSlide = {
+  image_url: string;
+  title_en: string;
+  title_dari?: string | null;
+  title_pashto?: string | null;
+  subtitle_en?: string | null;
+  subtitle_dari?: string | null;
+  subtitle_pashto?: string | null;
+  cta_primary_label_en?: string | null;
+  cta_primary_href?: string | null;
+  cta_secondary_label_en?: string | null;
+  cta_secondary_href?: string | null;
 };
 
-export function HeroCarousel({ images, children }: HeroCarouselProps) {
-  const slides = images.length > 0 ? images : ["/brand/logo-source.png"];
+function pickTitle(slide: HeroSlide, locale: Locale) {
+  if (locale === "dari" && slide.title_dari) return slide.title_dari;
+  if (locale === "ps" && slide.title_pashto) return slide.title_pashto;
+  return slide.title_en;
+}
+
+function pickSubtitle(slide: HeroSlide, locale: Locale) {
+  if (locale === "dari" && slide.subtitle_dari) return slide.subtitle_dari;
+  if (locale === "ps" && slide.subtitle_pashto) return slide.subtitle_pashto;
+  return slide.subtitle_en ?? "";
+}
+
+export function HeroCarousel({
+  slides,
+  locale,
+  fallbackPrimaryCta,
+  fallbackSecondaryCta,
+}: {
+  slides: HeroSlide[];
+  locale: Locale;
+  fallbackPrimaryCta: string;
+  fallbackSecondaryCta: string;
+}) {
+  const items =
+    slides.length > 0
+      ? slides
+      : [
+          {
+            image_url: "/brand/logo-transparent.png",
+            title_en: "Shah Foladi Travel",
+            subtitle_en: "Explore Afghanistan with confidence.",
+            cta_primary_href: "/packages",
+            cta_secondary_href: "/book",
+          },
+        ];
+
   const [index, setIndex] = useState(0);
+  const [flash, setFlash] = useState(false);
   const touchStartX = useRef(0);
   const touchDelta = useRef(0);
   const paused = useRef(false);
 
   const goTo = useCallback(
     (next: number) => {
-      setIndex(((next % slides.length) + slides.length) % slides.length);
+      const normalized = ((next % items.length) + items.length) % items.length;
+      if (normalized === index) return;
+      setFlash(true);
+      setIndex(normalized);
+      window.setTimeout(() => setFlash(false), 220);
     },
-    [slides.length],
+    [items.length, index],
   );
 
   const next = useCallback(() => goTo(index + 1), [goTo, index]);
   const prev = useCallback(() => goTo(index - 1), [goTo, index]);
 
   useEffect(() => {
-    if (slides.length < 2) return;
+    if (items.length < 2) return;
     const timer = window.setInterval(() => {
-      if (!paused.current) setIndex((i) => (i + 1) % slides.length);
+      if (!paused.current) {
+        setFlash(true);
+        setIndex((i) => (i + 1) % items.length);
+        window.setTimeout(() => setFlash(false), 220);
+      }
     }, AUTO_INTERVAL_MS);
     return () => window.clearInterval(timer);
-  }, [slides.length]);
+  }, [items.length]);
+
+  const slide = items[index]!;
+  const title = pickTitle(slide, locale);
+  const subtitle = pickSubtitle(slide, locale);
+  const primaryHref = slide.cta_primary_href || "/packages";
+  const secondaryHref = slide.cta_secondary_href || "/book";
+  const primaryLabel = slide.cta_primary_label_en || fallbackPrimaryCta;
+  const secondaryLabel = slide.cta_secondary_label_en || fallbackSecondaryCta;
 
   return (
     <section
@@ -62,22 +124,37 @@ export function HeroCarousel({ images, children }: HeroCarouselProps) {
       }}
     >
       <div className="absolute inset-0">
-        {slides.map((src, i) => (
+        {items.map((item, i) => (
           <div
-            key={`${src}-${i}`}
+            key={`${item.image_url}-${i}`}
             className={cn(
-              "absolute inset-0 transition-opacity duration-[1200ms] ease-in-out",
-              i === index ? "opacity-100" : "opacity-0",
+              "absolute inset-0",
+              i === index ? "opacity-100" : "pointer-events-none opacity-0",
             )}
             aria-hidden={i !== index}
           >
-            <Image src={src} alt="" fill priority={i === 0} className="object-cover" sizes="100vw" />
+            <Image
+              src={item.image_url}
+              alt={pickTitle(item, locale)}
+              fill
+              priority={i === 0}
+              className="object-cover"
+              sizes="100vw"
+            />
           </div>
         ))}
-        <div className="absolute inset-0 bg-black/45" />
+        <div className="absolute inset-0 bg-black/50" />
+        {/* Sharp cut flash — makes slide + copy change obvious */}
+        <div
+          className={cn(
+            "pointer-events-none absolute inset-0 bg-white transition-opacity duration-150",
+            flash ? "opacity-90" : "opacity-0",
+          )}
+          aria-hidden
+        />
       </div>
 
-      {slides.length > 1 && (
+      {items.length > 1 && (
         <>
           <button
             type="button"
@@ -96,13 +173,13 @@ export function HeroCarousel({ images, children }: HeroCarouselProps) {
             <ChevronRight className="h-5 w-5" />
           </button>
           <div className="absolute bottom-6 start-1/2 z-20 flex -translate-x-1/2 gap-2">
-            {slides.map((_, i) => (
+            {items.map((_, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => goTo(i)}
                 className={cn(
-                  "h-2 rounded-full transition-all duration-300",
+                  "h-2 rounded-full transition-all duration-200",
                   i === index ? "w-6 bg-white" : "w-2 bg-white/45 hover:bg-white/70",
                 )}
                 aria-label={`Slide ${i + 1}`}
@@ -112,7 +189,24 @@ export function HeroCarousel({ images, children }: HeroCarouselProps) {
         </>
       )}
 
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10">
+        <div
+          key={index}
+          className="mx-auto flex max-w-7xl flex-col items-center px-4 py-28 text-center text-white md:px-6 md:py-36"
+          style={{ animation: "heroCopyIn 280ms ease-out" }}
+        >
+          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">{title}</h1>
+          {subtitle ? <p className="mt-6 max-w-2xl text-lg text-white/90">{subtitle}</p> : null}
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href={primaryHref} className="btn-ghost-hero rounded-[3px] px-6 py-3 text-sm font-medium md:text-base">
+              {primaryLabel}
+            </Link>
+            <Link href={secondaryHref} className="btn-ghost-hero rounded-[3px] px-6 py-3 text-sm font-medium md:text-base">
+              {secondaryLabel}
+            </Link>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

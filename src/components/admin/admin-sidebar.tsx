@@ -16,6 +16,7 @@ import {
   Settings,
   Menu,
   X,
+  PanelsTopLeft,
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -25,6 +26,7 @@ const links = [
   { href: "/admin", key: "overview", icon: LayoutDashboard },
   { href: "/admin/bookings", key: "bookings", icon: CalendarCheck },
   { href: "/admin/contacts", key: "contacts", icon: Mail },
+  { href: "/admin/hero", key: "hero", icon: PanelsTopLeft },
   { href: "/admin/packages", key: "packages", icon: Package },
   { href: "/admin/upcoming-tours", key: "upcomingTours", icon: CalendarCheck },
   { href: "/admin/destinations", key: "destinations", icon: MapPin },

@@ -94,8 +94,8 @@ export function PackageDropdown({
           });
         }}
         className={cn(
-          "flex items-center gap-1 text-sm transition hover:text-primary",
-          open && "font-medium text-primary",
+          "flex items-center gap-1 whitespace-nowrap text-[13px] font-semibold tracking-wide transition hover:text-primary",
+          open ? "text-primary" : "text-foreground/85",
         )}
         aria-expanded={open}
         aria-haspopup="true"

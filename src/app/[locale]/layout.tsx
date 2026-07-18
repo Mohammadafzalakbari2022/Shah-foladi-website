@@ -12,6 +12,7 @@ import { isRtl, locales, type Locale } from "@/i18n/config";
 import { getSiteSettings, siteSettingsCssVars } from "@/lib/site-settings";
 import { createClient } from "@/lib/supabase/server";
 import type { NavTourItem } from "@/components/package-dropdown";
+import type { CatalogItem } from "@/lib/catalog-search";
 import { OrganizationJsonLd } from "@/components/organization-json-ld";
 import { Analytics } from "@vercel/analytics/react";
 
@@ -50,23 +51,95 @@ export default async function LocaleLayout({
 
   let navPackages: NavTourItem[] = [];
   let navUpcoming: NavTourItem[] = [];
+  let headerCatalog: CatalogItem[] = [];
   try {
     const supabase = await createClient();
-    const [{ data: packageRows }, { data: upcomingRows }] = await Promise.all([
-      supabase
-        .from("packages")
-        .select("slug, title_en, title_dari, title_pashto, summary_en, route_label")
-        .eq("is_published", true)
-        .order("duration_days", { ascending: true }),
-      supabase
-        .from("tour_departures")
-        .select("slug, title_en, title_dari, title_pashto, summary_en")
-        .eq("is_published", true)
-        .order("start_date", { ascending: true }),
-    ]);
+    const [{ data: packageRows }, { data: upcomingRows }, { data: destinationRows }] =
+      await Promise.all([
+        supabase
+          .from("packages")
+          .select(
+            "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, route_label, duration_days, price_from, province_slug",
+          )
+          .eq("is_published", true)
+          .order("duration_days", { ascending: true }),
+        supabase
+          .from("tour_departures")
+          .select(
+            "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, days, badge",
+          )
+          .eq("is_published", true)
+          .order("start_date", { ascending: true }),
+        supabase
+          .from("destinations")
+          .select("slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto")
+          .eq("is_published", true)
+          .order("title_en"),
+      ]);
 
-    navPackages = (packageRows ?? []) as NavTourItem[];
-    navUpcoming = (upcomingRows ?? []) as NavTourItem[];
+    navPackages = (packageRows ?? []).map((row) => ({
+      slug: row.slug,
+      title_en: row.title_en,
+      title_dari: row.title_dari,
+      title_pashto: row.title_pashto,
+      summary_en: row.summary_en,
+      route_label: row.route_label,
+    }));
+    navUpcoming = (upcomingRows ?? []).map((row) => ({
+      slug: row.slug,
+      title_en: row.title_en,
+      title_dari: row.title_dari,
+      title_pashto: row.title_pashto,
+      summary_en: row.summary_en,
+    }));
+
+    headerCatalog = [
+      ...(packageRows ?? []).map(
+        (row): CatalogItem => ({
+          kind: "package",
+          slug: row.slug,
+          title_en: row.title_en,
+          title_dari: row.title_dari,
+          title_pashto: row.title_pashto,
+          summary_en: row.summary_en,
+          summary_dari: row.summary_dari,
+          summary_pashto: row.summary_pashto,
+          href: `/packages/${row.slug}`,
+          price_from: row.price_from,
+          duration_days: row.duration_days,
+          province_slug: row.province_slug,
+          route_label: row.route_label,
+        }),
+      ),
+      ...(upcomingRows ?? []).map(
+        (row): CatalogItem => ({
+          kind: "upcoming",
+          slug: row.slug,
+          title_en: row.title_en,
+          title_dari: row.title_dari,
+          title_pashto: row.title_pashto,
+          summary_en: row.summary_en,
+          summary_dari: row.summary_dari,
+          summary_pashto: row.summary_pashto,
+          href: "/upcoming-tours",
+          duration_days: row.days,
+          route_label: row.badge,
+        }),
+      ),
+      ...(destinationRows ?? []).map(
+        (row): CatalogItem => ({
+          kind: "destination",
+          slug: row.slug,
+          title_en: row.title_en,
+          title_dari: row.title_dari,
+          title_pashto: row.title_pashto,
+          summary_en: row.summary_en,
+          summary_dari: row.summary_dari,
+          summary_pashto: row.summary_pashto,
+          href: `/destinations/${row.slug}`,
+        }),
+      ),
+    ];
   } catch {
     // fallback to empty nav lists
   }
@@ -88,6 +161,7 @@ export default async function LocaleLayout({
             logoUrl={settings.logo_url}
             packages={navPackages}
             upcoming={navUpcoming}
+            catalog={headerCatalog}
           />
           <main className="flex-1 pb-20">{children}</main>
           <SiteFooterClient settings={settings} />

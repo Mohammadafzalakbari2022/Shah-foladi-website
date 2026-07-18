@@ -1,4 +1,4 @@
-import { HeroCarousel } from "@/components/hero-carousel";
+import { HeroCarousel, type HeroSlide } from "@/components/hero-carousel";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ContentCard } from "@/components/content-card";
@@ -9,14 +9,31 @@ import type { Locale } from "@/i18n/config";
 import type { LucideIcon } from "lucide-react";
 import { Compass, HeartHandshake, MapPinned, ShieldCheck } from "lucide-react";
 import { ScrollReveal } from "@/components/scroll-reveal";
-import Image from "next/image";
 import { SocialLinks } from "@/components/social-links";
+import { GalleryMosaic } from "@/components/gallery-mosaic";
 
-const HERO_FALLBACK_IMAGES = [
-  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600",
-  "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1600",
-  "https://images.unsplash.com/photo-1476514525535-07fb3bf4b417?w=1600",
-  "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1600",
+const HERO_FALLBACK: HeroSlide[] = [
+  {
+    image_url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600",
+    title_en: "Discover Bamyan's Timeless Highlands",
+    subtitle_en: "Blue lakes, Buddha cliffs, and mountain air — explore Bamyan with trusted local guides.",
+    cta_primary_href: "/packages",
+    cta_secondary_href: "/book",
+  },
+  {
+    image_url: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1600",
+    title_en: "Experience Authentic Afghan Hospitality",
+    subtitle_en: "Journey through provinces with guides who know the roads, stories, and communities.",
+    cta_primary_href: "/destinations",
+    cta_secondary_href: "/book",
+  },
+  {
+    image_url: "https://images.unsplash.com/photo-1476514525535-07fb3bf4b417?w=1600",
+    title_en: "Unveil Afghanistan's Timeless Wonders",
+    subtitle_en: "From historic cities to remote mountain passes — curated trips, clear planning.",
+    cta_primary_href: "/packages",
+    cta_secondary_href: "/contact",
+  },
 ];
 
 type ServiceRow = {
@@ -43,7 +60,7 @@ export default async function HomePage({
   const settings = await getSiteSettings();
 
   let packages = placeholderPackages;
-  let heroImages = HERO_FALLBACK_IMAGES;
+  let heroSlides: HeroSlide[] = HERO_FALLBACK;
   let services: ServiceRow[] = [];
   let gallery: GalleryRow[] = [];
 
@@ -57,15 +74,22 @@ export default async function HomePage({
       .limit(6);
     if (data?.length) packages = data;
 
+    const { data: heroData } = await supabase
+      .from("hero_slides")
+      .select(
+        "image_url, title_en, title_dari, title_pashto, subtitle_en, subtitle_dari, subtitle_pashto, cta_primary_label_en, cta_primary_href, cta_secondary_label_en, cta_secondary_href",
+      )
+      .eq("is_published", true)
+      .order("sort_order");
+    if (heroData?.length) heroSlides = heroData as HeroSlide[];
+
     const { data: galleryData } = await supabase
       .from("gallery_images")
       .select("image_url, title_en, location_tag")
       .eq("is_published", true)
       .order("sort_order")
-      .limit(8);
+      .limit(12);
     gallery = (galleryData ?? []).filter((g) => g.image_url) as GalleryRow[];
-    const galleryUrls = gallery.map((g) => g.image_url);
-    if (galleryUrls.length >= 2) heroImages = galleryUrls;
 
     const { data: serviceData } = await supabase
       .from("services")
@@ -98,20 +122,12 @@ export default async function HomePage({
 
   return (
     <div>
-      <HeroCarousel images={heroImages}>
-        <div className="mx-auto flex max-w-7xl flex-col items-center px-4 py-28 text-center text-white md:px-6 md:py-36">
-          <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">{t("hero.title")}</h1>
-          <p className="mt-6 max-w-2xl text-lg text-white/90">{t("hero.subtitle")}</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/packages" className="btn-ghost-hero rounded-[3px] px-6 py-3 text-sm font-medium md:text-base">
-              {t("hero.ctaPrimary")}
-            </Link>
-            <Link href="/book" className="btn-ghost-hero rounded-[3px] px-6 py-3 text-sm font-medium md:text-base">
-              {t("hero.ctaSecondary")}
-            </Link>
-          </div>
-        </div>
-      </HeroCarousel>
+      <HeroCarousel
+        slides={heroSlides}
+        locale={locale}
+        fallbackPrimaryCta={t("hero.ctaPrimary")}
+        fallbackSecondaryCta={t("hero.ctaSecondary")}
+      />
 
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
         <ScrollReveal>
@@ -237,15 +253,13 @@ export default async function HomePage({
               </Link>
             </div>
           </ScrollReveal>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {gallery.slice(0, 8).map((img, i) => (
-              <ScrollReveal key={`${img.image_url}-${i}`} delay={i * 40} variant="scale">
-                <div className="media-zoom media-overlay group relative aspect-square rounded-2xl">
-                  <Image src={img.image_url} alt={img.title_en || "Gallery"} fill className="object-cover" />
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
+          <GalleryMosaic
+            items={gallery.slice(0, 8).map((img) => ({
+              image_url: img.image_url,
+              title: img.title_en,
+              location_tag: img.location_tag,
+            }))}
+          />
         </section>
       )}
 

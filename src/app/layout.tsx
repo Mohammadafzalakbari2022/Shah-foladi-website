@@ -73,7 +73,7 @@ export const metadata: Metadata = {
       "Local Afghanistan tours with curated packages, destinations, and trusted on-ground support.",
     images: [
       {
-        url: "/brand/logo-source.png",
+        url: "/brand/logo-transparent.png",
         width: 1024,
         height: 1024,
         alt: "Shah Foladi Travel logo",
@@ -85,7 +85,7 @@ export const metadata: Metadata = {
     title: "Shah Foladi Travel | Explore Afghanistan",
     description:
       "Local Afghanistan tours with curated packages, destinations, and trusted on-ground support.",
-    images: ["/brand/logo-source.png"],
+    images: ["/brand/logo-transparent.png"],
   },
   robots: {
     index: true,

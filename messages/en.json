@@ -157,6 +157,7 @@
     "itineraries": "Itineraries",
     "blog": "Travel journal",
     "gallery": "Gallery",
+    "galleryDesc": "Moments from the road — landscapes, cities, and journeys across Afghanistan.",
     "services": "Our services",
     "servicesDesc": "Safe, curated travel experiences — from cultural journeys to mountain adventures.",
     "team": "Our team",
@@ -227,6 +228,7 @@
       "itineraries": "Itineraries",
       "blog": "Blog",
       "gallery": "Gallery",
+      "hero": "Hero slides",
       "settings": "Settings"
     },
     "header": {

@@ -54,7 +54,7 @@ export default async function AdminSettingsPage() {
         <label className="grid gap-1 text-sm">
           <span className="font-medium">{t("uploadLogo")}</span>
           <span className="text-xs text-muted-foreground">
-            Upload an image file (PNG, JPG, WebP, SVG). Used as your brand logo across the site.
+            Upload a transparent PNG (recommended). Replaces the default centered header logo site-wide.
           </span>
           {s.logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element

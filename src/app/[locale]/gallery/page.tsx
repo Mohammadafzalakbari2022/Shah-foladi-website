@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { GalleryMosaic } from "@/components/gallery-mosaic";
 import { localizedField, placeholderGallery } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/i18n/config";
@@ -22,23 +22,16 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
       <ScrollReveal>
-        <h1 className="mb-10 text-4xl font-semibold tracking-tight">{t("pages.gallery")}</h1>
+        <h1 className="mb-3 text-4xl font-semibold tracking-tight">{t("pages.gallery")}</h1>
+        <p className="mb-10 max-w-2xl text-muted-foreground">{t("pages.galleryDesc")}</p>
       </ScrollReveal>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item, index) => (
-          <ScrollReveal key={index} delay={(index % 6) * 70} variant={index % 3 === 0 ? "scale" : index % 3 === 1 ? "slide" : "rise"}>
-            <div className="media-zoom media-overlay group relative aspect-[4/3] rounded-3xl">
-              <Image
-                src={item.image_url!}
-                alt={localizedField(item, locale, "title") || t("pages.gallery")}
-                fill
-                className="object-cover"
-                sizes="33vw"
-              />
-            </div>
-          </ScrollReveal>
-        ))}
-      </div>
+      <GalleryMosaic
+        items={items.map((item) => ({
+          image_url: item.image_url!,
+          title: localizedField(item, locale, "title") || null,
+          location_tag: "location_tag" in item ? (item.location_tag as string | null) : null,
+        }))}
+      />
     </div>
   );
 }

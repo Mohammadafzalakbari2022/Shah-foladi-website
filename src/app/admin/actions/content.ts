@@ -326,19 +326,23 @@ export async function upsertGalleryImage(formData: FormData, id?: string) {
     imageUrl = uploaded.url;
   }
 
-  if (!imageUrl) return { ok: false as const, error: "Image URL or file required" };
+  if (!imageUrl && !id) return { ok: false as const, error: "Image URL or file required" };
 
-  const payload = {
+  const payload: Record<string, unknown> = {
     title_en: String(formData.get("title_en") ?? "") || null,
-    image_url: imageUrl,
     location_tag: String(formData.get("location_tag") ?? "") || null,
     sort_order: Number(formData.get("sort_order") ?? 0),
     is_published: formData.get("is_published") === "on",
   };
+  if (imageUrl) payload.image_url = imageUrl;
+
   if (id) await supabase.from("gallery_images").update(payload).eq("id", id);
   else await supabase.from("gallery_images").insert(payload);
   revalidatePath("/admin/gallery");
   revalidatePath("/");
+  revalidatePath("/en/gallery");
+  revalidatePath("/dari/gallery");
+  revalidatePath("/ps/gallery");
   return { ok: true as const };
 }
 
@@ -347,4 +351,72 @@ export async function deleteGalleryImage(id: string) {
   await supabase.from("gallery_images").delete().eq("id", id);
   revalidatePath("/admin/gallery");
   revalidatePath("/");
+  revalidatePath("/en/gallery");
+  revalidatePath("/dari/gallery");
+  revalidatePath("/ps/gallery");
+}
+
+export async function upsertHeroSlide(formData: FormData, id?: string) {
+  const { supabase } = await requireAdmin();
+
+  let imageUrl = String(formData.get("image_url") ?? "");
+  const file = formData.get("image_file");
+  if (file instanceof File && file.size > 0) {
+    const { uploadAdminFile } = await import("@/lib/admin/upload");
+    const uploaded = await uploadAdminFile(file, "gallery");
+    if (!uploaded.ok) return { ok: false as const, error: uploaded.error };
+    imageUrl = uploaded.url;
+  }
+
+  const slideId = id || String(formData.get("id") ?? "") || undefined;
+
+  if (!imageUrl && !slideId) return { ok: false as const, error: "Image URL or file required" };
+
+  const payload: Record<string, unknown> = {
+    title_en: String(formData.get("title_en") ?? "").trim(),
+    title_dari: String(formData.get("title_dari") ?? "") || null,
+    title_pashto: String(formData.get("title_pashto") ?? "") || null,
+    subtitle_en: String(formData.get("subtitle_en") ?? "") || null,
+    subtitle_dari: String(formData.get("subtitle_dari") ?? "") || null,
+    subtitle_pashto: String(formData.get("subtitle_pashto") ?? "") || null,
+    cta_primary_label_en: String(formData.get("cta_primary_label_en") ?? "") || null,
+    cta_primary_href: String(formData.get("cta_primary_href") ?? "") || "/packages",
+    cta_secondary_label_en: String(formData.get("cta_secondary_label_en") ?? "") || null,
+    cta_secondary_href: String(formData.get("cta_secondary_href") ?? "") || "/book",
+    sort_order: Number(formData.get("sort_order") ?? 0),
+    is_published: formData.get("is_published") === "on",
+  };
+
+  if (!payload.title_en) return { ok: false as const, error: "Title is required" };
+
+  if (slideId) {
+    if (!imageUrl) {
+      // keep existing image when editing without a new upload
+      delete payload.image_url;
+    } else {
+      payload.image_url = imageUrl;
+    }
+    await supabase.from("hero_slides").update(payload).eq("id", slideId);
+  } else {
+    if (!imageUrl) return { ok: false as const, error: "Image URL or file required" };
+    payload.image_url = imageUrl;
+    await supabase.from("hero_slides").insert(payload);
+  }
+
+  revalidatePath("/admin/hero");
+  revalidatePath("/");
+  revalidatePath("/en");
+  revalidatePath("/dari");
+  revalidatePath("/ps");
+  return { ok: true as const };
+}
+
+export async function deleteHeroSlide(id: string) {
+  const { supabase } = await requireAdmin();
+  await supabase.from("hero_slides").delete().eq("id", id);
+  revalidatePath("/admin/hero");
+  revalidatePath("/");
+  revalidatePath("/en");
+  revalidatePath("/dari");
+  revalidatePath("/ps");
 }
