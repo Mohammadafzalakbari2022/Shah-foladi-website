@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
-import { AfghanistanLowerThird } from "@/components/animations/afghanistan-lower-third";
+import { ILoveAfghanistan } from "@/components/animations/i-love-afghanistan";
 
 const AUTO_INTERVAL_MS = 6000;
 const SLIDE_MS = 420;
@@ -226,13 +226,13 @@ export function HeroCarousel({
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link
               href={primaryHref}
-              className="btn-ghost-hero pressable rounded-[3px] px-6 py-3 text-sm font-medium md:text-base"
+              className="btn-ghost-hero pressable rounded-2xl px-6 py-3 text-sm font-medium md:rounded-3xl md:px-7 md:text-base"
             >
               {primaryLabel}
             </Link>
             <Link
               href={secondaryHref}
-              className="btn-ghost-hero pressable rounded-[3px] px-6 py-3 text-sm font-medium md:text-base"
+              className="btn-ghost-hero pressable rounded-2xl px-6 py-3 text-sm font-medium md:rounded-3xl md:px-7 md:text-base"
             >
               {secondaryLabel}
             </Link>
@@ -240,7 +240,7 @@ export function HeroCarousel({
         </div>
       </div>
 
-      <AfghanistanLowerThird key={index} />
+      <ILoveAfghanistan key={index} />
     </section>
   );
 }
