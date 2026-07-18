@@ -22,6 +22,7 @@
     "book": "Book",
     "menu": "Open menu",
     "viewAllPackages": "View all packages",
+    "viewAllDestinations": "View all destinations",
     "noDestinations": "No destinations yet",
     "noPackages": "No packages yet",
     "noUpcoming": "No upcoming tours yet"

@@ -52,6 +52,7 @@ export default async function LocaleLayout({
 
   let navPackages: NavTourItem[] = [];
   let navUpcoming: NavTourItem[] = [];
+  let navDestinations: NavTourItem[] = [];
   let headerCatalog: CatalogItem[] = [];
   try {
     const supabase = await createClient();
@@ -73,7 +74,7 @@ export default async function LocaleLayout({
           .order("start_date", { ascending: true }),
         supabase
           .from("destinations")
-          .select("slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto")
+          .select("slug, title_en, title_dari, title_pashto, summary_en")
           .eq("is_published", true)
           .order("title_en"),
       ]);
@@ -87,6 +88,13 @@ export default async function LocaleLayout({
       route_label: row.route_label,
     }));
     navUpcoming = (upcomingRows ?? []).map((row) => ({
+      slug: row.slug,
+      title_en: row.title_en,
+      title_dari: row.title_dari,
+      title_pashto: row.title_pashto,
+      summary_en: row.summary_en,
+    }));
+    navDestinations = (destinationRows ?? []).map((row) => ({
       slug: row.slug,
       title_en: row.title_en,
       title_dari: row.title_dari,
@@ -135,8 +143,6 @@ export default async function LocaleLayout({
           title_dari: row.title_dari,
           title_pashto: row.title_pashto,
           summary_en: row.summary_en,
-          summary_dari: row.summary_dari,
-          summary_pashto: row.summary_pashto,
           href: `/destinations/${row.slug}`,
         }),
       ),
@@ -162,6 +168,7 @@ export default async function LocaleLayout({
             logoUrl={settings.logo_url}
             packages={navPackages}
             upcoming={navUpcoming}
+            destinations={navDestinations}
             catalog={headerCatalog}
           />
           <main className="flex-1 pb-28 lg:pb-20">{children}</main>

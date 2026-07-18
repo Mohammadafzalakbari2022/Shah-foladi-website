@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { PackageDropdown, type NavTourItem } from "./package-dropdown";
+import { DestinationsDropdown } from "./destinations-dropdown";
 import { HeaderSearch } from "./header-search";
 import type { CatalogItem } from "@/lib/catalog-search";
 
@@ -27,15 +28,49 @@ function navLinkClass(active: boolean) {
   );
 }
 
+function BrandMark({
+  logo,
+  compact = false,
+  onClick,
+}: {
+  logo: string;
+  compact?: boolean;
+  onClick?: () => void;
+}) {
+  const t = useTranslations();
+  return (
+    <Link href="/" onClick={onClick} className="flex flex-col items-center justify-center text-center">
+      <Image
+        src={logo}
+        alt={t("brand")}
+        width={compact ? 96 : 120}
+        height={compact ? 96 : 120}
+        className={cn("w-auto object-contain", compact ? "h-12" : "h-[68px]")}
+        priority
+      />
+      <span
+        className={cn(
+          "mt-1 font-medium leading-tight tracking-wide text-foreground/80",
+          compact ? "text-[10px]" : "text-xs",
+        )}
+      >
+        {t("footer.agencyLine")}
+      </span>
+    </Link>
+  );
+}
+
 export function SiteHeader({
   logoUrl,
   packages = [],
   upcoming = [],
+  destinations = [],
   catalog = [],
 }: {
   logoUrl?: string | null;
   packages?: NavTourItem[];
   upcoming?: NavTourItem[];
+  destinations?: NavTourItem[];
   catalog?: CatalogItem[];
 }) {
   const t = useTranslations();
@@ -43,8 +78,10 @@ export function SiteHeader({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const [toursOpen, setToursOpen] = useState(false);
-  const [aboutMobileOpen, setAboutMobileOpen] = useState(false);
+  // Mobile accordions open by default for easier browsing
+  const [toursOpen, setToursOpen] = useState(true);
+  const [destinationsOpen, setDestinationsOpen] = useState(true);
+  const [aboutMobileOpen, setAboutMobileOpen] = useState(true);
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const logo = logoUrl || DEFAULT_LOGO;
@@ -52,8 +89,10 @@ export function SiteHeader({
   const closeMenu = () => {
     setOpen(false);
     setAboutOpen(false);
-    setToursOpen(false);
-    setAboutMobileOpen(false);
+    // Keep nested sections open for next visit
+    setToursOpen(true);
+    setDestinationsOpen(true);
+    setAboutMobileOpen(true);
   };
 
   /* eslint-disable react-hooks/set-state-in-effect */
@@ -65,9 +104,7 @@ export function SiteHeader({
   useEffect(() => {
     if (!open) return;
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
+    // Do not lock body scroll — Android needs the drawer itself to scroll freely
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeMenu();
     };
@@ -81,7 +118,6 @@ export function SiteHeader({
     document.addEventListener("pointerdown", onPointerDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
     };
@@ -91,31 +127,23 @@ export function SiteHeader({
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-[rgba(224,215,201,0.96)] backdrop-blur">
-      {/* Desktop — Peace Hope centered logo chrome */}
+      {/* Desktop — Peace Hope centered logo + search under brand */}
       <div className="mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3 lg:grid lg:px-6">
         <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
           <Link href="/" className={navLinkClass(pathname === "/" || pathname === "")}>
             {t("nav.home")}
           </Link>
           <PackageDropdown packages={packages} upcoming={upcoming} />
-          <Link href="/destinations" className={navLinkClass(isActive("/destinations"))}>
-            {t("nav.destinations")}
-          </Link>
+          <DestinationsDropdown destinations={destinations} />
           <Link href="/services" className={navLinkClass(isActive("/services"))}>
             {t("nav.services")}
           </Link>
         </nav>
 
-        <Link href="/" className="mx-2 flex flex-col items-center justify-center">
-          <Image
-            src={logo}
-            alt="Shah Foladi Travel"
-            width={120}
-            height={120}
-            className="h-[72px] w-auto object-contain"
-            priority
-          />
-        </Link>
+        <div className="mx-2 flex w-[220px] flex-col items-center gap-2">
+          <BrandMark logo={logo} />
+          <HeaderSearch catalog={catalog} className="w-full" compact />
+        </div>
 
         <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-2">
           <div className="relative">
@@ -159,7 +187,6 @@ export function SiteHeader({
           <Link href="/contact" className={navLinkClass(isActive("/contact"))}>
             {t("nav.contact")}
           </Link>
-          <HeaderSearch catalog={catalog} className="ms-1 w-[200px]" compact />
           <LocaleSwitcher current={locale} />
           <Link href="/book" className="btn-primary rounded-full px-4 py-2 text-sm font-medium">
             {t("nav.book")}
@@ -167,44 +194,34 @@ export function SiteHeader({
         </div>
       </div>
 
-      {/* Mobile top bar — centered logo */}
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 lg:hidden">
-        <button
-          ref={toggleRef}
-          type="button"
-          className="rounded-lg p-2 transition hover:bg-muted"
-          aria-label={t("nav.menu")}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+      {/* Mobile top bar — logo + agency name + search */}
+      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 lg:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <button
+            ref={toggleRef}
+            type="button"
+            className="rounded-lg p-2 transition hover:bg-muted"
+            aria-label={t("nav.menu")}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
 
-        <Link href="/" className="flex flex-1 justify-center" onClick={closeMenu}>
-          <Image
-            src={logo}
-            alt="Shah Foladi Travel"
-            width={96}
-            height={96}
-            className="h-14 w-auto object-contain"
-            priority
-          />
-        </Link>
+          <BrandMark logo={logo} compact onClick={closeMenu} />
 
-        <Link href="/book" className="btn-primary rounded-full px-3 py-2 text-xs font-medium">
-          {t("nav.book")}
-        </Link>
+          <Link href="/book" className="btn-primary rounded-full px-3 py-2 text-xs font-medium">
+            {t("nav.book")}
+          </Link>
+        </div>
+        <HeaderSearch catalog={catalog} className="w-full" />
       </div>
 
       {open && (
-        <>
-          <div className="fixed inset-0 top-[73px] z-40 bg-black/40 lg:hidden" aria-hidden onClick={closeMenu} />
-          <div
-            ref={menuRef}
-            className="fixed inset-x-0 top-[73px] z-50 max-h-[calc(100dvh-73px)] overflow-y-auto border-t border-border bg-background px-4 py-4 shadow-lg lg:hidden"
-          >
-            <HeaderSearch catalog={catalog} className="mb-4 w-full" />
-
+        <div
+          ref={menuRef}
+          className="relative z-50 max-h-[min(70dvh,calc(100dvh-9rem))] overflow-y-auto overscroll-contain border-t border-border bg-background px-4 py-4 shadow-lg [-webkit-overflow-scrolling:touch] lg:hidden"
+        >
             <nav className="flex flex-col gap-0.5">
               <Link href="/" onClick={closeMenu} className="py-3 text-base font-medium">
                 {t("nav.home")}
@@ -221,6 +238,9 @@ export function SiteHeader({
               </button>
               {toursOpen && (
                 <div className="mb-2 ms-1 flex flex-col gap-0.5 border-s border-border ps-3">
+                  <p className="pt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {t("nav.packages")}
+                  </p>
                   {packages.map((pkg) => (
                     <Link
                       key={pkg.slug}
@@ -240,9 +260,33 @@ export function SiteHeader({
                 </div>
               )}
 
-              <Link href="/destinations" onClick={closeMenu} className="py-3 text-base font-medium">
+              <button
+                type="button"
+                className="flex items-center justify-between py-3 text-left text-base font-medium"
+                onClick={() => setDestinationsOpen((v) => !v)}
+                aria-expanded={destinationsOpen}
+              >
                 {t("nav.destinations")}
-              </Link>
+                <ChevronDown className={cn("h-4 w-4 transition", destinationsOpen && "rotate-180")} />
+              </button>
+              {destinationsOpen && (
+                <div className="mb-2 ms-1 flex flex-col gap-0.5 border-s border-border ps-3">
+                  {destinations.map((dest) => (
+                    <Link
+                      key={dest.slug}
+                      href={`/destinations/${dest.slug}`}
+                      onClick={closeMenu}
+                      className="py-2 text-sm hover:text-primary"
+                    >
+                      {itemTitle(dest, locale)}
+                    </Link>
+                  ))}
+                  <Link href="/destinations" onClick={closeMenu} className="py-2 text-sm font-medium text-primary">
+                    {t("nav.viewAllDestinations")} →
+                  </Link>
+                </div>
+              )}
+
               <Link href="/services" onClick={closeMenu} className="py-3 text-base font-medium">
                 {t("nav.services")}
               </Link>
@@ -288,7 +332,6 @@ export function SiteHeader({
               </div>
             </nav>
           </div>
-        </>
       )}
     </header>
   );
