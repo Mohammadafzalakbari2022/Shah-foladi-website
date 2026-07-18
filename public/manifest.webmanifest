@@ -1,19 +1,19 @@
 {
+  "id": "/",
   "name": "Shah Foladi Travel",
   "short_name": "Shah Foladi",
-  "description": "Explore Afghanistan with Shah Foladi Travel.",
-  "start_url": "/",
+  "description": "Explore Afghanistan with Shah Foladi Travel — curated packages, destinations, and local tour guides.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/en?source=pwa",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "browser"],
+  "orientation": "portrait-primary",
   "background_color": "#FFFFFF",
   "theme_color": "#cb9274",
+  "categories": ["travel", "lifestyle"],
   "icons": [
-    {
-      "src": "/icons/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png",
-      "purpose": "any"
-    },
     {
       "src": "/icons/pwa-192x192.png",
       "sizes": "192x192",
@@ -37,6 +37,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

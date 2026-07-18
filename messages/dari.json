@@ -89,6 +89,10 @@
     "rights": "تمام حقوق محفوظ است.",
     "whatsapp": "واتساپ",
     "install": "نصب اپ",
+    "iosInstallTitle": "نصب روی آیفون / آیپد",
+    "iosInstallStep1": "دکمه Share را در Safari بزنید",
+    "iosInstallStep2": "گزینه Add to Home Screen را انتخاب کنید",
+    "iosInstallStep3": "Add را بزنید تا مثل اپ باز شود",
     "followUs": "ما را دنبال کنید",
     "agencyLine": "آژانس مسافرتی و راهنمای تور"
   },

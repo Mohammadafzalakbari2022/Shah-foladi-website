@@ -9,14 +9,22 @@ export async function uploadAdminFile(file: File, bucket: StorageBucket) {
     return { ok: false as const, error: "No file selected" };
   }
 
-  const maxBytes = 5 * 1024 * 1024;
+  const maxBytes = 8 * 1024 * 1024;
   if (file.size > maxBytes) {
-    return { ok: false as const, error: "File must be under 5 MB" };
+    return { ok: false as const, error: "File must be under 8 MB" };
   }
 
-  const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+  const allowed =
+    bucket === "brand"
+      ? ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"]
+      : ["image/jpeg", "image/png", "image/webp", "image/gif"];
   if (!allowed.includes(file.type)) {
-    return { ok: false as const, error: "Only JPEG, PNG, WebP, or GIF images are allowed" };
+    return {
+      ok: false as const,
+      error: bucket === "brand"
+        ? "Only JPEG, PNG, WebP, GIF, or SVG images are allowed"
+        : "Only JPEG, PNG, WebP, or GIF images are allowed",
+    };
   }
 
   const { supabase } = await requireAdmin();

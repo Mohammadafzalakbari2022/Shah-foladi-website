@@ -89,6 +89,10 @@
     "rights": "All rights reserved.",
     "whatsapp": "WhatsApp",
     "install": "Install app",
+    "iosInstallTitle": "Install on iPhone / iPad",
+    "iosInstallStep1": "Tap the Share button in Safari",
+    "iosInstallStep2": "Scroll and tap “Add to Home Screen”",
+    "iosInstallStep3": "Tap Add — Shah Foladi opens like an app",
     "followUs": "Follow us",
     "agencyLine": "Travel Agency & Tour Guide"
   },

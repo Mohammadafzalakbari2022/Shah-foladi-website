@@ -8,6 +8,15 @@ export default async function AdminSettingsPage() {
   const s = await getSiteSettings();
   const t = await getTranslations("admin.settings");
 
+  const whyUsText = Array.isArray(s.why_us)
+    ? s.why_us.map((row) => `${row.title} | ${row.body}`).join("\n")
+    : "";
+  const testimonialsText = Array.isArray(s.testimonials)
+    ? s.testimonials
+        .map((row) => [row.quote, row.name, row.country].filter(Boolean).join(" | "))
+        .join("\n")
+    : "";
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
@@ -19,20 +28,46 @@ export default async function AdminSettingsPage() {
         <Input label={t("telegramUrl")} name="telegram_url" defaultValue={s.telegram_url ?? ""} />
         <Input label={t("notificationEmail")} name="notification_email" defaultValue={s.notification_email ?? ""} />
         <Input label={t("addressEn")} name="address_en" defaultValue={s.address_en ?? ""} />
-        <label className="grid gap-1 text-sm">
-          <span>About teaser (EN)</span>
-          <textarea name="about_teaser_en" defaultValue={s.about_teaser_en ?? ""} rows={4} className="rounded-lg border border-border bg-background px-3 py-2" />
-        </label>
+        <Input label="Address (Dari)" name="address_dari" defaultValue={s.address_dari ?? ""} />
+        <Input label="Address (Pashto)" name="address_pashto" defaultValue={s.address_pashto ?? ""} />
+
+        <h2 className="pt-4 font-medium">Homepage / About content</h2>
+        <TextArea label="About teaser (EN)" name="about_teaser_en" defaultValue={s.about_teaser_en ?? ""} />
+        <TextArea label="About teaser (Dari)" name="about_teaser_dari" defaultValue={s.about_teaser_dari ?? ""} />
+        <TextArea label="About teaser (Pashto)" name="about_teaser_pashto" defaultValue={s.about_teaser_pashto ?? ""} />
+        <TextArea
+          label="Why choose us (one per line: Title | Body)"
+          name="why_us_text"
+          defaultValue={whyUsText}
+          rows={6}
+        />
+        <TextArea
+          label="Testimonials (one per line: Quote | Name | Country)"
+          name="testimonials_text"
+          defaultValue={testimonialsText}
+          rows={6}
+        />
         <Input label="TripAdvisor URL" name="tripadvisor_url" defaultValue={s.tripadvisor_url ?? ""} />
         <Input label="Google reviews URL" name="google_reviews_url" defaultValue={s.google_reviews_url ?? ""} />
 
         <h2 className="pt-4 font-medium">{t("branding")}</h2>
         <label className="grid gap-1 text-sm">
           <span className="font-medium">{t("uploadLogo")}</span>
-          <span className="text-xs text-muted-foreground">Upload an image file (PNG, JPG, SVG). This will be used as your brand logo across the site.</span>
-          <input name="logo_file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="rounded-lg border border-border bg-background px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1 file:text-sm file:text-primary-foreground" />
+          <span className="text-xs text-muted-foreground">
+            Upload an image file (PNG, JPG, WebP, SVG). Used as your brand logo across the site.
+          </span>
+          {s.logo_url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={s.logo_url} alt="Current logo" className="mt-1 h-16 w-16 rounded-lg border border-border object-contain" />
+          ) : null}
+          <input
+            name="logo_file"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+            className="rounded-lg border border-border bg-background px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1 file:text-sm file:text-primary-foreground"
+          />
         </label>
-        <Input label={`${t("logoUrl")} (optional - overrides uploaded file)`} name="logo_url" defaultValue={s.logo_url ?? ""} />
+        <Input label={`${t("logoUrl")} (optional URL fallback)`} name="logo_url" defaultValue={s.logo_url ?? ""} />
         <Input label={t("primaryColor")} name="primary_color" type="color" defaultValue={s.primary_color ?? "#cb9274"} />
         <Input label={t("secondaryColor")} name="secondary_color" type="color" defaultValue={s.secondary_color ?? "#a8755a"} />
         <Input label={t("accentColor")} name="accent_color" type="color" defaultValue={s.accent_color ?? "#e0d7c9"} />
@@ -58,6 +93,25 @@ function Input({ label, name, defaultValue, type = "text" }: { label: string; na
     <label className="grid gap-1 text-sm">
       <span>{label}</span>
       <input name={name} type={type} defaultValue={defaultValue} className="rounded-lg border border-border bg-background px-3 py-2" />
+    </label>
+  );
+}
+
+function TextArea({
+  label,
+  name,
+  defaultValue,
+  rows = 4,
+}: {
+  label: string;
+  name: string;
+  defaultValue: string;
+  rows?: number;
+}) {
+  return (
+    <label className="grid gap-1 text-sm">
+      <span>{label}</span>
+      <textarea name={name} defaultValue={defaultValue} rows={rows} className="rounded-lg border border-border bg-background px-3 py-2" />
     </label>
   );
 }

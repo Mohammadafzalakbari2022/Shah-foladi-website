@@ -37,10 +37,39 @@ function pick(obj: Record<string, unknown>, keys: string[]) {
   return out;
 }
 
+async function resolveImageUrl(formData: FormData, existingUrl?: string | null) {
+  let imageUrl = String(formData.get("image_url") ?? "") || existingUrl || null;
+  const file = formData.get("image_file");
+  if (file instanceof File && file.size > 0) {
+    const { uploadAdminFile } = await import("@/lib/admin/upload");
+    const uploaded = await uploadAdminFile(file, "gallery");
+    if (uploaded.ok) imageUrl = uploaded.url;
+  }
+  return imageUrl;
+}
+
 export async function upsertContent(table: ContentTable, formData: FormData, id?: string) {
   const { supabase } = await requireAdmin();
-  const title = String(formData.get("title_en") ?? formData.get("name_en") ?? formData.get("question_en") ?? formData.get("name") ?? "");
+  const title = String(
+    formData.get("title_en") ?? formData.get("name_en") ?? formData.get("question_en") ?? formData.get("name") ?? "",
+  );
   const slug = String(formData.get("slug") ?? slugify(title));
+
+  let existingImage: string | null = null;
+  if (id) {
+    const { data } = await supabase.from(table).select("image_url").eq("id", id).maybeSingle();
+    existingImage = (data as { image_url?: string | null } | null)?.image_url ?? null;
+  }
+
+  const imageUrl = table === "faqs" ? null : await resolveImageUrl(formData, existingImage);
+
+  const travelStyle = {
+    type: String(formData.get("travel_style_type") ?? "").trim(),
+    pace: String(formData.get("travel_style_pace") ?? "").trim(),
+    accommodation: String(formData.get("travel_style_accommodation") ?? "").trim(),
+    transport: String(formData.get("travel_style_transport") ?? "").trim(),
+  };
+  const hasTravelStyle = Object.values(travelStyle).some(Boolean);
 
   const raw: Record<string, unknown> = {
     slug,
@@ -62,10 +91,14 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
     role_dari: String(formData.get("role_dari") ?? "") || null,
     role_pashto: String(formData.get("role_pashto") ?? "") || null,
     excerpt_en: String(formData.get("excerpt_en") ?? "") || null,
+    excerpt_dari: String(formData.get("excerpt_dari") ?? "") || null,
+    excerpt_pashto: String(formData.get("excerpt_pashto") ?? "") || null,
     content_en: String(formData.get("content_en") ?? "") || null,
+    content_dari: String(formData.get("content_dari") ?? "") || null,
+    content_pashto: String(formData.get("content_pashto") ?? "") || null,
     location_en: String(formData.get("location_en") ?? "") || null,
     languages: String(formData.get("languages") ?? "") || null,
-    image_url: String(formData.get("image_url") ?? "") || null,
+    image_url: imageUrl,
     icon_key: String(formData.get("icon_key") ?? "") || null,
     category: String(formData.get("category") ?? "general"),
     question_en: String(formData.get("question_en") ?? "") || null,
@@ -77,7 +110,12 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
     badge: String(formData.get("badge") ?? "") || null,
     route_label: String(formData.get("route_label") ?? "") || null,
     audience_en: String(formData.get("audience_en") ?? "") || null,
+    audience_dari: String(formData.get("audience_dari") ?? "") || null,
+    audience_pashto: String(formData.get("audience_pashto") ?? "") || null,
     important_notes_en: String(formData.get("important_notes_en") ?? "") || null,
+    important_notes_dari: String(formData.get("important_notes_dari") ?? "") || null,
+    important_notes_pashto: String(formData.get("important_notes_pashto") ?? "") || null,
+    travel_style: hasTravelStyle ? travelStyle : null,
     price_from: formData.get("price_from") ? Number(formData.get("price_from")) : null,
     duration_days: formData.get("duration_days") ? Number(formData.get("duration_days")) : null,
     nights: formData.get("nights") ? Number(formData.get("nights")) : null,
@@ -93,9 +131,9 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
   };
 
   const includesRaw = String(formData.get("includes_text") ?? "");
-  if (includesRaw) raw.includes = includesRaw.split("\n").map((s) => s.trim()).filter(Boolean);
+  raw.includes = includesRaw.split("\n").map((s) => s.trim()).filter(Boolean);
   const excludesRaw = String(formData.get("excludes_text") ?? "");
-  if (excludesRaw) raw.excludes = excludesRaw.split("\n").map((s) => s.trim()).filter(Boolean);
+  raw.excludes = excludesRaw.split("\n").map((s) => s.trim()).filter(Boolean);
 
   if (table === "itineraries") {
     try {
@@ -109,8 +147,9 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
     packages: [
       "slug", "title_en", "title_dari", "title_pashto", "summary_en", "summary_dari", "summary_pashto",
       "description_en", "description_dari", "description_pashto", "image_url", "price_from", "duration_days",
-      "province_slug", "route_label", "audience_en", "important_notes_en", "includes", "excludes",
-      "is_published", "updated_at",
+      "province_slug", "route_label", "audience_en", "audience_dari", "audience_pashto",
+      "important_notes_en", "important_notes_dari", "important_notes_pashto", "includes", "excludes",
+      "travel_style", "is_published", "updated_at",
     ],
     destinations: [
       "slug", "title_en", "title_dari", "title_pashto", "summary_en", "summary_dari", "summary_pashto",
@@ -130,8 +169,8 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
       "days", "is_published", "updated_at",
     ],
     blog_posts: [
-      "slug", "title_en", "title_dari", "title_pashto", "excerpt_en", "content_en", "image_url",
-      "is_published", "updated_at",
+      "slug", "title_en", "title_dari", "title_pashto", "excerpt_en", "excerpt_dari", "excerpt_pashto",
+      "content_en", "content_dari", "content_pashto", "image_url", "is_published", "updated_at",
     ],
     services: [
       "slug", "title_en", "title_dari", "title_pashto", "summary_en", "summary_dari", "summary_pashto",
@@ -154,35 +193,119 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
 
   const base = pick(raw, fieldMap[table]);
 
+  let packageId = id ?? null;
   if (id) {
     await supabase.from(table).update(base).eq("id", id);
   } else {
-    await supabase.from(table).insert(base);
+    const { data: inserted } = await supabase.from(table).insert(base).select("id").single();
+    packageId = (inserted as { id?: string } | null)?.id ?? null;
+  }
+
+  if (table === "packages") {
+    const resolvedPackageId =
+      packageId ??
+      ((await supabase.from("packages").select("id").eq("slug", slug).single()).data?.id as string | undefined);
+
+    if (resolvedPackageId) {
+      const destJson = formData.get("package_destinations_json");
+      if (destJson != null) {
+        try {
+          const entries = JSON.parse(String(destJson)) as Array<{
+            destination_id: string;
+            days: number | null;
+            sort_order: number;
+          }>;
+          const { setPackageDestinations } = await import("./package-destinations");
+          await setPackageDestinations(resolvedPackageId, entries);
+        } catch {
+          // ignore parse errors
+        }
+      }
+
+      const daysJson = formData.get("package_days_json");
+      if (daysJson != null) {
+        try {
+          const days = JSON.parse(String(daysJson)) as Array<{
+            day_number: number;
+            title_en: string;
+            title_dari?: string;
+            title_pashto?: string;
+            body_en?: string;
+            body_dari?: string;
+            body_pashto?: string;
+            overnight_location?: string;
+            sort_order?: number;
+          }>;
+          await supabase.from("package_days").delete().eq("package_id", resolvedPackageId);
+          if (days.length) {
+            await supabase.from("package_days").insert(
+              days.map((day, i) => ({
+                package_id: resolvedPackageId,
+                day_number: day.day_number || i + 1,
+                title_en: day.title_en || `Day ${i + 1}`,
+                title_dari: day.title_dari || null,
+                title_pashto: day.title_pashto || null,
+                body_en: day.body_en || null,
+                body_dari: day.body_dari || null,
+                body_pashto: day.body_pashto || null,
+                overnight_location: day.overnight_location || null,
+                sort_order: day.sort_order ?? i + 1,
+              })),
+            );
+          }
+        } catch {
+          // ignore parse errors
+        }
+      }
+    }
+  }
+
+  if (table === "destinations") {
+    const destinationId =
+      packageId ??
+      ((await supabase.from("destinations").select("id").eq("slug", slug).single()).data?.id as string | undefined);
+    const attractionsJson = formData.get("destination_attractions_json");
+    if (destinationId && attractionsJson != null) {
+      try {
+        const attractions = JSON.parse(String(attractionsJson)) as Array<{
+          title_en: string;
+          title_dari?: string;
+          title_pashto?: string;
+          summary_en?: string;
+          summary_dari?: string;
+          summary_pashto?: string;
+          image_url?: string;
+          sort_order?: number;
+        }>;
+        await supabase.from("destination_attractions").delete().eq("destination_id", destinationId);
+        if (attractions.length) {
+          await supabase.from("destination_attractions").insert(
+            attractions
+              .filter((a) => a.title_en?.trim())
+              .map((a, i) => ({
+                destination_id: destinationId,
+                title_en: a.title_en,
+                title_dari: a.title_dari || null,
+                title_pashto: a.title_pashto || null,
+                summary_en: a.summary_en || null,
+                summary_dari: a.summary_dari || null,
+                summary_pashto: a.summary_pashto || null,
+                image_url: a.image_url || null,
+                sort_order: a.sort_order ?? i,
+              })),
+          );
+        }
+      } catch {
+        // ignore
+      }
+    }
   }
 
   revalidatePath(adminPathFor[table]);
   revalidatePath("/en");
   revalidatePath("/");
-
-  if (table === "packages") {
-    const destJson = formData.get("package_destinations_json");
-    if (destJson) {
-      try {
-        const entries = JSON.parse(String(destJson)) as Array<{
-          destination_id: string;
-          days: number | null;
-          sort_order: number;
-        }>;
-        const packageId = id ?? ((await supabase.from("packages").select("id").eq("slug", slug).single()).data?.id);
-        if (packageId) {
-          const { setPackageDestinations } = await import("./package-destinations");
-          await setPackageDestinations(packageId, entries);
-        }
-      } catch {
-        // ignore parse errors
-      }
-    }
-  }
+  revalidatePath("/en/packages");
+  revalidatePath("/en/destinations");
 }
 
 export async function deleteContent(table: ContentTable, id: string) {
@@ -215,6 +338,7 @@ export async function upsertGalleryImage(formData: FormData, id?: string) {
   if (id) await supabase.from("gallery_images").update(payload).eq("id", id);
   else await supabase.from("gallery_images").insert(payload);
   revalidatePath("/admin/gallery");
+  revalidatePath("/");
   return { ok: true as const };
 }
 
@@ -222,4 +346,5 @@ export async function deleteGalleryImage(id: string) {
   const { supabase } = await requireAdmin();
   await supabase.from("gallery_images").delete().eq("id", id);
   revalidatePath("/admin/gallery");
+  revalidatePath("/");
 }

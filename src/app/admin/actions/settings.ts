@@ -3,6 +3,33 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
 
+function parseJsonLines(raw: string) {
+  return raw
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function parseWhyUs(raw: string) {
+  // Format: Title | Body  (one per line)
+  return parseJsonLines(raw).map((line) => {
+    const [title, ...rest] = line.split("|");
+    return { title: title.trim(), body: rest.join("|").trim() };
+  }).filter((row) => row.title);
+}
+
+function parseTestimonials(raw: string) {
+  // Format: Quote | Name | Country  (one per line)
+  return parseJsonLines(raw).map((line) => {
+    const parts = line.split("|").map((p) => p.trim());
+    return {
+      quote: parts[0] ?? "",
+      name: parts[1] ?? "",
+      country: parts[2] || undefined,
+    };
+  }).filter((row) => row.quote && row.name);
+}
+
 export async function updateSiteSettings(formData: FormData) {
   const { supabase } = await requireAdmin();
 
@@ -33,13 +60,20 @@ export async function updateSiteSettings(formData: FormData) {
     tripadvisor_url: String(formData.get("tripadvisor_url") ?? "") || null,
     google_reviews_url: String(formData.get("google_reviews_url") ?? "") || null,
     about_teaser_en: String(formData.get("about_teaser_en") ?? "") || null,
+    about_teaser_dari: String(formData.get("about_teaser_dari") ?? "") || null,
+    about_teaser_pashto: String(formData.get("about_teaser_pashto") ?? "") || null,
     address_en: String(formData.get("address_en") ?? ""),
+    address_dari: String(formData.get("address_dari") ?? "") || null,
+    address_pashto: String(formData.get("address_pashto") ?? "") || null,
+    why_us: parseWhyUs(String(formData.get("why_us_text") ?? "")),
+    testimonials: parseTestimonials(String(formData.get("testimonials_text") ?? "")),
     updated_at: new Date().toISOString(),
   };
 
   await supabase.from("site_settings").update(payload).eq("id", 1);
   revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
+  revalidatePath("/en/about");
 }
 
 export async function updateLegalDocument(docType: string, formData: FormData) {

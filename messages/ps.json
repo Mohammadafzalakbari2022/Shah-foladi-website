@@ -89,6 +89,10 @@
     "rights": "ټول حقوق خوندي دي.",
     "whatsapp": "واټساپ",
     "install": "اپ نصب",
+    "iosInstallTitle": "په آیفون / آیپد نصب",
+    "iosInstallStep1": "په Safari کې Share تڼۍ ووهئ",
+    "iosInstallStep2": "Add to Home Screen وټاکئ",
+    "iosInstallStep3": "Add ووهئ ترڅو لکه اپ خلاص شي",
     "followUs": "موږ تعقیب کړئ",
     "agencyLine": "د سفر ادارې او سفر لارښود"
   },

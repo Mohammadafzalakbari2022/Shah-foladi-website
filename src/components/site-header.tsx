@@ -112,7 +112,14 @@ export function SiteHeader({
     <header className="sticky top-0 z-50 border-b border-border/70 bg-[rgba(224,215,201,0.96)] backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 md:px-6">
         <Link href="/" className="flex items-center gap-3" onClick={closeMenu}>
-          <Image src={logo} alt="Shah Foladi Travel" width={40} height={40} className="rounded-md object-contain" />
+          <Image
+            src={logo}
+            alt="Shah Foladi Travel"
+            width={48}
+            height={48}
+            className="h-12 w-12 rounded-md object-contain"
+            priority
+          />
           <div className="space-y-0.5">
             <p className="text-lg font-semibold tracking-tight">{t("brand")}</p>
             <p className="text-xs text-muted-foreground">{t("tagline")}</p>

@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import type { ContentTable } from "@/app/admin/actions/content";
 import { AFGHAN_PROVINCES } from "@/lib/provinces";
+import { ImageUploadField } from "@/components/admin/image-upload-field";
 
 type Props = {
   table: ContentTable;
@@ -14,6 +16,7 @@ type Props = {
   extraFields?: string[];
   upsertAction: (table: ContentTable, fd: FormData, id?: string) => Promise<void>;
   deleteAction: (table: ContentTable, id: string) => Promise<void>;
+  children?: ReactNode;
 };
 
 export function ContentEditForm({
@@ -24,11 +27,16 @@ export function ContentEditForm({
   extraFields = [],
   upsertAction,
   deleteAction,
+  children,
 }: Props) {
   const router = useRouter();
   const t = useTranslations("admin.content");
   const tc = useTranslations("admin.common");
   const id = item?.id as string | undefined;
+  const travelStyle =
+    item?.travel_style && typeof item.travel_style === "object"
+      ? (item.travel_style as Record<string, string>)
+      : {};
 
   return (
     <form
@@ -37,6 +45,7 @@ export function ContentEditForm({
         router.push(adminPath);
         router.refresh();
       }}
+      encType="multipart/form-data"
       className="mx-auto max-w-3xl space-y-6"
     >
       <div className="flex items-center justify-between">
@@ -55,6 +64,8 @@ export function ContentEditForm({
               <Field label="Role (Dari)" name="role_dari" defaultValue={String(item?.role_dari ?? "")} />
               <Field label="Role (Pashto)" name="role_pashto" defaultValue={String(item?.role_pashto ?? "")} />
               <TextArea label={t("bioEn")} name="bio_en" defaultValue={String(item?.bio_en ?? "")} />
+              <TextArea label="Bio (Dari)" name="bio_dari" defaultValue={String(item?.bio_dari ?? "")} />
+              <TextArea label="Bio (Pashto)" name="bio_pashto" defaultValue={String(item?.bio_pashto ?? "")} />
               <Field label="Sort order" name="sort_order" type="number" defaultValue={String(item?.sort_order ?? 0)} />
             </>
           ) : (
@@ -71,6 +82,10 @@ export function ContentEditForm({
             <Field label="Category" name="category" defaultValue={String(item?.category ?? "general")} />
             <TextArea label="Question (EN)" name="question_en" defaultValue={String(item?.question_en ?? "")} required />
             <TextArea label="Answer (EN)" name="answer_en" defaultValue={String(item?.answer_en ?? "")} required />
+            <TextArea label="Question (Dari)" name="question_dari" defaultValue={String(item?.question_dari ?? "")} />
+            <TextArea label="Answer (Dari)" name="answer_dari" defaultValue={String(item?.answer_dari ?? "")} />
+            <TextArea label="Question (Pashto)" name="question_pashto" defaultValue={String(item?.question_pashto ?? "")} />
+            <TextArea label="Answer (Pashto)" name="answer_pashto" defaultValue={String(item?.answer_pashto ?? "")} />
             <Field label="Sort order" name="sort_order" type="number" defaultValue={String(item?.sort_order ?? 0)} />
           </>
         ) : (
@@ -89,17 +104,23 @@ export function ContentEditForm({
             <TextArea label={t("descriptionPashto")} name="description_pashto" defaultValue={String(item?.description_pashto ?? "")} />
           </>
         )}
+
         {extraFields.includes("price") && (
           <>
             <Field label={t("priceFrom")} name="price_from" type="number" defaultValue={String(item?.price_from ?? "")} />
             <Field label={t("durationDays")} name="duration_days" type="number" defaultValue={String(item?.duration_days ?? "")} />
           </>
         )}
+
         {extraFields.includes("packageExtra") && (
           <>
             <Field label="Route label" name="route_label" defaultValue={String(item?.route_label ?? "")} />
             <TextArea label="Audience (EN)" name="audience_en" defaultValue={String(item?.audience_en ?? "")} />
+            <TextArea label="Audience (Dari)" name="audience_dari" defaultValue={String(item?.audience_dari ?? "")} />
+            <TextArea label="Audience (Pashto)" name="audience_pashto" defaultValue={String(item?.audience_pashto ?? "")} />
             <TextArea label="Important notes (EN)" name="important_notes_en" defaultValue={String(item?.important_notes_en ?? "")} />
+            <TextArea label="Important notes (Dari)" name="important_notes_dari" defaultValue={String(item?.important_notes_dari ?? "")} />
+            <TextArea label="Important notes (Pashto)" name="important_notes_pashto" defaultValue={String(item?.important_notes_pashto ?? "")} />
             <TextArea
               label="Includes (one per line)"
               name="includes_text"
@@ -110,8 +131,16 @@ export function ContentEditForm({
               name="excludes_text"
               defaultValue={Array.isArray(item?.excludes) ? (item?.excludes as string[]).join("\n") : ""}
             />
+            <div className="grid gap-3 rounded-xl border border-border p-4">
+              <p className="text-sm font-medium">Travel style</p>
+              <Field label="Type" name="travel_style_type" defaultValue={String(travelStyle.type ?? "")} />
+              <Field label="Pace" name="travel_style_pace" defaultValue={String(travelStyle.pace ?? "")} />
+              <Field label="Accommodation" name="travel_style_accommodation" defaultValue={String(travelStyle.accommodation ?? "")} />
+              <Field label="Transport" name="travel_style_transport" defaultValue={String(travelStyle.transport ?? "")} />
+            </div>
           </>
         )}
+
         {extraFields.includes("departure") && (
           <>
             <Field label="Start date" name="start_date" type="date" defaultValue={String(item?.start_date ?? "")} />
@@ -122,6 +151,7 @@ export function ContentEditForm({
             <Field label="Sort order" name="sort_order" type="number" defaultValue={String(item?.sort_order ?? 0)} />
           </>
         )}
+
         {extraFields.includes("province") && (
           <label className="grid gap-1 text-sm">
             <span>{t("province")}</span>
@@ -139,6 +169,7 @@ export function ContentEditForm({
             </select>
           </label>
         )}
+
         {extraFields.includes("location") && (
           <>
             <Field label={t("locationEn")} name="location_en" defaultValue={String(item?.location_en ?? "")} />
@@ -146,28 +177,44 @@ export function ContentEditForm({
             <Field label={t("longitude")} name="longitude" type="number" defaultValue={String(item?.longitude ?? "")} />
           </>
         )}
+
         {extraFields.includes("excerpt") && (
-          <TextArea label={t("excerptEn")} name="excerpt_en" defaultValue={String(item?.excerpt_en ?? "")} />
+          <>
+            <TextArea label={t("excerptEn")} name="excerpt_en" defaultValue={String(item?.excerpt_en ?? "")} />
+            <TextArea label="Excerpt (Dari)" name="excerpt_dari" defaultValue={String(item?.excerpt_dari ?? "")} />
+            <TextArea label="Excerpt (Pashto)" name="excerpt_pashto" defaultValue={String(item?.excerpt_pashto ?? "")} />
+          </>
         )}
         {extraFields.includes("content") && (
-          <TextArea label={t("contentEn")} name="content_en" defaultValue={String(item?.content_en ?? "")} rows={8} />
+          <>
+            <TextArea label={t("contentEn")} name="content_en" defaultValue={String(item?.content_en ?? "")} rows={8} />
+            <TextArea label="Content (Dari)" name="content_dari" defaultValue={String(item?.content_dari ?? "")} rows={6} />
+            <TextArea label="Content (Pashto)" name="content_pashto" defaultValue={String(item?.content_pashto ?? "")} rows={6} />
+          </>
         )}
-        {extraFields.includes("days") && (
-          <TextArea
-            label={t("daysJson")}
-            name="days_json"
-            defaultValue={JSON.stringify(item?.days ?? [], null, 2)}
-            rows={8}
+
+        {table === "services" && (
+          <>
+            <Field label="Icon key" name="icon_key" defaultValue={String(item?.icon_key ?? "")} />
+            <Field label="Sort order" name="sort_order" type="number" defaultValue={String(item?.sort_order ?? 0)} />
+          </>
+        )}
+
+        {table !== "faqs" && (
+          <ImageUploadField
+            label={t("imageUrl")}
+            defaultUrl={String(item?.image_url ?? "")}
+            hint="Upload from your computer (recommended), or paste an image URL."
           />
         )}
-        {table !== "faqs" && (
-          <Field label={t("imageUrl")} name="image_url" defaultValue={String(item?.image_url ?? "")} />
-        )}
+
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="is_published" defaultChecked={Boolean(item?.is_published ?? true)} />
           {tc("published")}
         </label>
       </div>
+
+      {children}
 
       <div className="flex gap-3">
         <button type="submit" className="rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">

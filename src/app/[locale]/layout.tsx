@@ -13,6 +13,7 @@ import { getSiteSettings, siteSettingsCssVars } from "@/lib/site-settings";
 import { createClient } from "@/lib/supabase/server";
 import type { NavTourItem } from "@/components/package-dropdown";
 import type { CatalogItem } from "@/lib/catalog-search";
+import { OrganizationJsonLd } from "@/components/organization-json-ld";
 import { Analytics } from "@vercel/analytics/react";
 
 export function generateStaticParams() {
@@ -161,6 +162,7 @@ export default async function LocaleLayout({
           <SiteFooterClient settings={settings} />
           <WhatsAppFloat whatsapp={settings.whatsapp ?? "+93700000000"} />
           <Analytics />
+          <OrganizationJsonLd />
         </ThemeProvider>
       </NextIntlClientProvider>
     </div>

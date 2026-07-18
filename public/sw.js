@@ -1,6 +1,12 @@
-const CACHE = "shah-foladi-static-v3";
+const CACHE = "shah-foladi-static-v4";
 
-const PRECACHE = ["/manifest.webmanifest"];
+const PRECACHE = [
+  "/manifest.webmanifest",
+  "/favicon.ico",
+  "/icons/apple-touch-icon.png",
+  "/icons/pwa-192x192.png",
+  "/icons/pwa-512x512.png",
+];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
