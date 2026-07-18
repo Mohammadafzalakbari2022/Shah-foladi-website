@@ -96,17 +96,23 @@ export function BookingForm({
   }
 
   return (
-    <form action={onSubmit} className="grid gap-4 rounded-3xl border border-border bg-card p-6 md:p-8">
-      <div className="grid gap-4 md:grid-cols-2">
+    <form
+      action={onSubmit}
+      className="grid min-w-0 gap-3 overflow-hidden rounded-2xl border border-border bg-card p-4 sm:gap-4 sm:rounded-3xl sm:p-6 md:p-8"
+    >
+      <div className="grid min-w-0 gap-3 sm:gap-4 md:grid-cols-2">
         <Field label={t("fullName")} name="full_name" required />
         <Field label={t("email")} name="email" type="email" required />
         <Field label={t("phone")} name="phone" required />
         <Field label={t("travelDate")} name="travel_date" type="date" />
         <Field label={t("travelers")} name="travelers" type="number" defaultValue="1" min={1} />
         <Field label={t("nationality")} name="nationality" placeholder={t("nationalityPlaceholder")} />
-        <label className="grid gap-2 text-sm">
+        <label className="grid min-w-0 gap-1.5 text-sm sm:gap-2">
           <span>{t("preferredLanguage")}</span>
-          <select name="preferred_language" className="rounded-xl border border-border bg-background px-3 py-2">
+          <select
+            name="preferred_language"
+            className="w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm sm:rounded-xl"
+          >
             <option value="">{t("languageAny")}</option>
             <option value="en">English</option>
             <option value="dari">Dari</option>
@@ -114,13 +120,13 @@ export function BookingForm({
             <option value="other">{t("languageOther")}</option>
           </select>
         </label>
-        <label className="grid gap-2 text-sm md:col-span-2">
+        <label className="grid min-w-0 gap-1.5 text-sm sm:gap-2 md:col-span-2">
           <span>{t("reference")}</span>
           <select
             name="reference"
             required
             defaultValue={selectedValue || ""}
-            className="rounded-xl border border-border bg-background px-3 py-2"
+            className="w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm sm:rounded-xl"
           >
             <option value="" disabled>
               {t("referencePlaceholder")}
@@ -157,22 +163,26 @@ export function BookingForm({
           <span className="text-xs text-muted-foreground">{t("referenceHint")}</span>
         </label>
       </div>
-      <label className="grid gap-2 text-sm">
+      <label className="grid min-w-0 gap-1.5 text-sm sm:gap-2">
         <span>{t("paymentNotes")}</span>
         <textarea
           name="payment_notes"
-          rows={3}
+          rows={2}
           placeholder={t("paymentNotesPlaceholder")}
-          className="rounded-xl border border-border bg-background px-3 py-2"
+          className="w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm sm:rounded-xl"
         />
         <span className="text-xs text-muted-foreground">{t("paymentNotesHint")}</span>
       </label>
-      <label className="grid gap-2 text-sm">
+      <label className="grid min-w-0 gap-1.5 text-sm sm:gap-2">
         <span>{t("message")}</span>
-        <textarea name="message" rows={4} className="rounded-xl border border-border bg-background px-3 py-2" />
+        <textarea
+          name="message"
+          rows={3}
+          className="w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm sm:rounded-xl"
+        />
       </label>
-      <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name="agreement" required className="mt-1" />
+      <label className="flex items-start gap-2.5 text-sm sm:gap-3">
+        <input type="checkbox" name="agreement" required className="mt-1 shrink-0" />
         <span>
           {t("agreementAcceptPrefix")}{" "}
           <Link href="/agreements" target="_blank" className="underline">
@@ -185,7 +195,7 @@ export function BookingForm({
       <button
         type="submit"
         disabled={status === "loading"}
-        className="w-fit rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground disabled:opacity-60"
+        className="w-full rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground disabled:opacity-60 sm:w-fit"
       >
         {status === "loading" ? tc("loading") : tc("submit")}
       </button>
@@ -211,7 +221,7 @@ function Field({
   placeholder?: string;
 }) {
   return (
-    <label className="grid gap-2 text-sm">
+    <label className="grid min-w-0 gap-1.5 text-sm sm:gap-2">
       <span>{label}</span>
       <input
         name={name}
@@ -220,7 +230,7 @@ function Field({
         defaultValue={defaultValue}
         min={min}
         placeholder={placeholder}
-        className="rounded-xl border border-border bg-background px-3 py-2"
+        className="w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm sm:rounded-xl"
       />
     </label>
   );

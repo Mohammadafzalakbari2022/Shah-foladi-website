@@ -50,15 +50,15 @@ function BrandMark({
       <Image
         src={logo}
         alt={t("brand")}
-        width={compact ? 96 : 120}
-        height={compact ? 96 : 120}
-        className={cn("w-auto object-contain", compact ? "h-12" : "h-[68px]")}
+        width={compact ? 128 : 160}
+        height={compact ? 128 : 160}
+        className={cn("w-auto object-contain", compact ? "h-16" : "h-[88px]")}
         priority
       />
       <span
         className={cn(
-          "mt-1 font-medium leading-tight tracking-wide text-foreground/80",
-          compact ? "text-[10px]" : "text-xs",
+          "mt-1.5 font-semibold leading-tight tracking-wide text-foreground",
+          compact ? "text-[12px]" : "text-sm",
         )}
       >
         {t("footer.agencyLine")}
@@ -147,7 +147,7 @@ export function SiteHeader({
           </Link>
         </nav>
 
-        <div className="mx-2 flex w-[220px] flex-col items-center gap-2">
+        <div className="mx-2 flex w-[260px] flex-col items-center gap-2">
           <BrandMark logo={logo} />
           <HeaderSearch catalog={catalog} className="w-full" compact />
         </div>

@@ -20,7 +20,7 @@ export async function OfflinePaymentInfo({
     settings.payment_iban;
 
   return (
-    <aside className="rounded-3xl border border-border bg-muted/30 p-6">
+    <aside className="min-w-0 rounded-2xl border border-border bg-muted/30 p-4 sm:rounded-3xl sm:p-6">
       <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
       {instructions ? <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{instructions}</p> : null}
 

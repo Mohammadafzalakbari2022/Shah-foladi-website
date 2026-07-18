@@ -5,8 +5,7 @@ import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-const FALLBACK_IMAGE =
-  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200";
+const FALLBACK_IMAGE = "/media/peace-hope/destinations/bamyan.jpg";
 
 type ContentCardProps = {
   href: string;

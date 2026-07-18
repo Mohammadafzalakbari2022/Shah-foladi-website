@@ -16,21 +16,21 @@ import { ReviewAvatar } from "@/components/review-avatar";
 
 const HERO_FALLBACK: HeroSlide[] = [
   {
-    image_url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600",
+    image_url: "/media/peace-hope/hero/bamyan-highlands.jpg",
     title_en: "Discover Bamyan's Timeless Highlands",
     subtitle_en: "Blue lakes, Buddha cliffs, and mountain air — explore Bamyan with trusted local guides.",
     cta_primary_href: "/packages",
     cta_secondary_href: "/book",
   },
   {
-    image_url: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1600",
+    image_url: "/media/peace-hope/hero/hospitality.jpg",
     title_en: "Experience Authentic Afghan Hospitality",
     subtitle_en: "Journey through provinces with guides who know the roads, stories, and communities.",
     cta_primary_href: "/destinations",
     cta_secondary_href: "/book",
   },
   {
-    image_url: "https://images.unsplash.com/photo-1476514525535-07fb3bf4b417?w=1600",
+    image_url: "/media/peace-hope/hero/wonders.jpg",
     title_en: "Unveil Afghanistan's Timeless Wonders",
     subtitle_en: "From historic cities to remote mountain passes — curated trips, clear planning.",
     cta_primary_href: "/packages",

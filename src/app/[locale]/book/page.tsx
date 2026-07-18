@@ -1,10 +1,10 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookingForm } from "@/components/booking-form";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { OfflinePaymentInfo } from "@/components/offline-payment-info";
 import { getBookingOffers } from "@/lib/booking-offers-server";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 export default async function BookPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
@@ -15,11 +15,11 @@ export default async function BookPage({ params }: { params: Promise<{ locale: L
   const settings = await getSiteSettings();
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-16 md:px-6">
+    <div className="mx-auto max-w-5xl px-3 py-8 sm:px-4 sm:py-12 md:px-6 md:py-16">
       <Breadcrumbs items={[{ label: tNav("home"), href: "/" }, { label: t("title") }]} />
-      <h1 className="text-4xl font-semibold tracking-tight">{t("title")}</h1>
-      <p className="mt-4 max-w-3xl text-muted-foreground">{t("subtitle")}</p>
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl md:text-4xl">{t("title")}</h1>
+      <p className="mt-3 max-w-3xl text-sm text-muted-foreground sm:mt-4 sm:text-base">{t("subtitle")}</p>
+      <div className="mt-6 grid min-w-0 gap-6 lg:mt-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-8">
         <BookingForm
           offers={offers}
           whatsapp={settings.whatsapp ?? "+93700000000"}

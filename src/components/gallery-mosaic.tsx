@@ -1,8 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+
+const FALLBACK = "/media/peace-hope/destinations/bamyan.jpg";
 
 export type GalleryMosaicItem = {
   image_url: string;
@@ -28,31 +31,11 @@ export function GalleryMosaic({
         {items.map((item, i) => {
           const span = mosaicSpan(i, items.length);
           return (
-            <figure
+            <MosaicTile
               key={`${item.image_url}-${i}`}
-              className={cn(
-                "media-zoom group relative overflow-hidden rounded-xl bg-muted",
-                span,
-              )}
-            >
-              <Image
-                src={item.image_url}
-                alt={item.title || item.location_tag || "Gallery"}
-                fill
-                className="object-cover"
-                sizes="(max-width: 640px) 50vw, 25vw"
-              />
-              {(item.title || item.location_tag) && (
-                <figcaption className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/70 to-transparent px-3 pb-3 pt-8 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  {item.location_tag ? (
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-white/80">
-                      {item.location_tag}
-                    </p>
-                  ) : null}
-                  {item.title ? <p className="text-sm font-medium text-white">{item.title}</p> : null}
-                </figcaption>
-              )}
-            </figure>
+              item={item}
+              span={span}
+            />
           );
         })}
       </div>
@@ -67,8 +50,33 @@ export function GalleryMosaic({
   );
 }
 
+function MosaicTile({ item, span }: { item: GalleryMosaicItem; span: string }) {
+  const [src, setSrc] = useState(item.image_url || FALLBACK);
+  return (
+    <figure className={cn("media-zoom group relative overflow-hidden rounded-xl bg-muted", span)}>
+      <Image
+        src={src}
+        alt={item.title || item.location_tag || "Gallery"}
+        fill
+        className="object-cover"
+        sizes="(max-width: 640px) 50vw, 25vw"
+        onError={() => setSrc(FALLBACK)}
+      />
+      {(item.title || item.location_tag) && (
+        <figcaption className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/70 to-transparent px-3 pb-3 pt-8 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+          {item.location_tag ? (
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/80">
+              {item.location_tag}
+            </p>
+          ) : null}
+          {item.title ? <p className="text-sm font-medium text-white">{item.title}</p> : null}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
 function mosaicSpan(index: number, total: number) {
-  // Pattern inspired by Peace Hope / The Grid: featured large tiles + smaller companions
   const pattern = [
     "col-span-2 row-span-2",
     "col-span-1 row-span-1",

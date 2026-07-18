@@ -49,7 +49,7 @@ export const placeholderPackages = [
     summary_en: "A refined journey through ancient valleys, crystal lakes, and UNESCO heritage landscapes.",
     price_from: 890,
     duration_days: 5,
-    image_url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200",
+    image_url: "/media/peace-hope/packages/kabul-bamyan-5-day.jpg",
   },
   {
     slug: "kabul-cultural-weekend",
@@ -57,7 +57,7 @@ export const placeholderPackages = [
     summary_en: "An elegant short break combining heritage sites, artisan markets, and fine local dining.",
     price_from: 420,
     duration_days: 3,
-    image_url: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1200",
+    image_url: "/media/peace-hope/destinations/kabul.jpg",
   },
 ];
 
@@ -66,13 +66,13 @@ export const placeholderDestinations = [
     slug: "bamiyan",
     title_en: "Bamiyan",
     summary_en: "Mountain serenity, Buddhist heritage, and breathtaking highland scenery.",
-    image_url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200",
+    image_url: "/media/peace-hope/destinations/bamyan.jpg",
   },
   {
     slug: "herat",
     title_en: "Herat",
     summary_en: "Timurid architecture, vibrant bazaars, and centuries of artistic tradition.",
-    image_url: "https://images.unsplash.com/photo-1548013146-72479768bada?w=1200",
+    image_url: "/media/peace-hope/destinations/herat.jpg",
   },
 ];
 
@@ -82,7 +82,7 @@ export const placeholderHotels = [
     title_en: "Serene Kabul Hotel",
     summary_en: "Boutique comfort in the heart of the capital.",
     location_en: "Kabul",
-    image_url: "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200",
+    image_url: "/media/peace-hope/destinations/kabul.jpg",
   },
 ];
 
@@ -92,14 +92,14 @@ export const placeholderGuides = [
     name_en: "Ali Reza Najafi",
     bio_en: "Senior tour leader specializing in cultural heritage and bespoke itineraries.",
     languages: "English, Dari, Pashto",
-    image_url: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800",
+    image_url: "/media/peace-hope/destinations/herat.jpg",
   },
 ];
 
 export const placeholderGallery = [
-  { image_url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200", title_en: "Highland sunrise" },
-  { image_url: "https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=1200", title_en: "Historic courtyard" },
-  { image_url: "https://images.unsplash.com/photo-1548013146-72479768bada?w=1200", title_en: "Desert road journey" },
+  { image_url: "/media/peace-hope/destinations/bamyan.jpg", title_en: "Band-e-Amir blue lakes" },
+  { image_url: "/media/peace-hope/destinations/herat.jpg", title_en: "Herat Friday Mosque" },
+  { image_url: "/media/peace-hope/destinations/wakhan.jpg", title_en: "Wakhan Corridor" },
 ];
 
 export const placeholderBlog = [
@@ -107,7 +107,7 @@ export const placeholderBlog = [
     slug: "why-travel-with-a-local-guide",
     title_en: "Why Travel with a Local Guide",
     excerpt_en: "Personal insight, safety, and authentic experiences make every journey richer.",
-    image_url: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200",
+    image_url: "/media/peace-hope/destinations/panjshir.jpg",
   },
 ];
 
