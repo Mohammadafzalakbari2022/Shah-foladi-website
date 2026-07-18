@@ -40,6 +40,16 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
             <p className="mt-4 text-xs text-muted-foreground">
               © {new Date().getFullYear()} Shah Foladi. {t("rights")}
             </p>
+
+            <div className="mt-5 rounded-2xl border border-border bg-background/80 p-4">
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                {t("getTheApp")}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("installHint")}</p>
+              <div className="mt-3">
+                <PwaInstallButton />
+              </div>
+            </div>
           </div>
 
           <div>
@@ -80,7 +90,6 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
                   email: settings.email ?? tContact("email"),
                 }}
               />
-              <PwaInstallButton />
             </div>
           </div>
         </div>

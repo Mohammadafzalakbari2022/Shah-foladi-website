@@ -5,7 +5,7 @@
   "description": "Explore Afghanistan with Shah Foladi Travel — curated packages, destinations, and local tour guides.",
   "lang": "en",
   "dir": "ltr",
-  "start_url": "/?source=pwa",
+  "start_url": "/en?source=pwa",
   "scope": "/",
   "display": "standalone",
   "display_override": ["standalone", "browser"],
@@ -13,6 +13,7 @@
   "background_color": "#FFFFFF",
   "theme_color": "#cb9274",
   "categories": ["travel", "lifestyle"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/icons/pwa-192x192.png",
