@@ -125,6 +125,21 @@
     "location": "Location",
     "afghanistan": "Afghanistan"
   },
+  "reviews": {
+    "sectionTitle": "Share your review",
+    "sectionSubtitle": "Rate your journey with Shah Foladi. Reviews are published after a quick check by our team.",
+    "formTitle": "Write a review",
+    "formSubtitle": "Choose a star rating and tell other travelers about your experience.",
+    "fullName": "Your name",
+    "country": "Country",
+    "countryPlaceholder": "e.g. United Kingdom",
+    "rating": "Your rating",
+    "stars": "stars",
+    "review": "Your review",
+    "reviewPlaceholder": "What stood out about your trip with Shah Foladi?",
+    "submit": "Submit review",
+    "success": "Thank you! Your review was received and will appear after approval."
+  },
   "booking": {
     "title": "Booking request",
     "subtitle": "Submit your travel details. This is a request only — confirmation follows personal review.",
@@ -254,6 +269,7 @@
       "overview": "Overview",
       "bookings": "Bookings",
       "contacts": "Contacts",
+      "reviews": "Reviews",
       "agreements": "Agreements",
       "packages": "Packages",
       "upcomingTours": "Upcoming tours",
@@ -329,6 +345,22 @@
       "message": "Message",
       "seen": "Seen",
       "new": "New"
+    },
+    "reviews": {
+      "title": "Visitor reviews",
+      "description": "Approve star reviews before they appear on the homepage.",
+      "guest": "Guest",
+      "rating": "Rating",
+      "review": "Review",
+      "status": "Status",
+      "actions": "Actions",
+      "empty": "No visitor reviews yet.",
+      "published": "Published",
+      "pending": "Pending",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "delete": "Delete",
+      "newBadge": "New"
     },
     "settings": {
       "title": "Site settings",

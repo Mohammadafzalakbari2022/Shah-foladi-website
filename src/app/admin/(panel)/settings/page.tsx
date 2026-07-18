@@ -76,7 +76,9 @@ export default async function AdminSettingsPage() {
         <Input label={t("accentColor")} name="accent_color" type="color" defaultValue={s.accent_color ?? "#e0d7c9"} />
 
         <h2 className="pt-4 font-medium">{t("social")}</h2>
-        <p className="text-xs text-muted-foreground">Paste full profile URLs. TikTok and YouTube appear in the footer and contact page with the other networks.</p>
+        <p className="text-xs text-muted-foreground">
+          Paste full profile URLs. TikTok and YouTube appear in the footer, contact page, and homepage whenever a URL is set.
+        </p>
         <Input label="TikTok URL" name="social_tiktok" defaultValue={s.social_tiktok ?? ""} />
         <Input label="YouTube URL" name="social_youtube" defaultValue={s.social_youtube ?? ""} />
         <Input label="Instagram URL" name="social_instagram" defaultValue={s.social_instagram ?? ""} />

@@ -125,6 +125,21 @@
     "bookNow": "Book now",
     "nights": "nights"
   },
+  "reviews": {
+    "sectionTitle": "خپل نظر شریک کړئ",
+    "sectionSubtitle": "د شاه فولادی سره خپل سفر درجه کړئ. بیاکتنې د ټیم له کتنې وروسته خپریږي.",
+    "formTitle": "بیاکتنه ولیکئ",
+    "formSubtitle": "ستوري وټاکئ او خپل تجربه ولیکئ.",
+    "fullName": "ستاسو نوم",
+    "country": "هیواد",
+    "countryPlaceholder": "لکه بریتانیا",
+    "rating": "ستاسو درجه",
+    "stars": "ستوري",
+    "review": "ستاسو بیاکتنه",
+    "reviewPlaceholder": "د شاه فولادی سره په سفر کې څه ځانګړي وو؟",
+    "submit": "بیاکتنه واستوئ",
+    "success": "مننه! ستاسو بیاکتنه ترلاسه شوه او د تایید وروسته به وښودل شي."
+  },
   "booking": {
     "title": "د رزرو غوښتنه",
     "subtitle": "د سفر جزئیات واستوئ. دا یوازې غوښتنه ده — تایید وروسته کیږي.",
@@ -241,6 +256,7 @@
       "overview": "عمومي کتنه",
       "bookings": "رزروونه",
       "contacts": "اړیکې",
+      "reviews": "بیاکتنې",
       "agreements": "تړونونه",
       "packages": "بستې",
       "destinations": "منزلونه",

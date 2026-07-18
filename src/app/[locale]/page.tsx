@@ -13,6 +13,8 @@ import { SocialLinks } from "@/components/social-links";
 import { GalleryMosaic } from "@/components/gallery-mosaic";
 import { ServiceCard } from "@/components/service-card";
 import { ReviewAvatar } from "@/components/review-avatar";
+import { ReviewForm } from "@/components/review-form";
+import { StarRating } from "@/components/star-rating";
 
 const HERO_FALLBACK: HeroSlide[] = [
   {
@@ -62,6 +64,14 @@ type FaqPreview = {
 
 type GalleryRow = { image_url: string; title_en?: string | null; location_tag?: string | null };
 
+type VisitorReview = {
+  id: string;
+  full_name: string;
+  country?: string | null;
+  rating: number;
+  review_text: string;
+};
+
 export default async function HomePage({
   params,
 }: {
@@ -77,6 +87,7 @@ export default async function HomePage({
   let services: ServiceRow[] = [];
   let gallery: GalleryRow[] = [];
   let faqPreview: FaqPreview[] = [];
+  let visitorReviews: VisitorReview[] = [];
 
   try {
     const supabase = await createClient();
@@ -120,6 +131,14 @@ export default async function HomePage({
       .order("sort_order")
       .limit(4);
     faqPreview = (faqData ?? []) as FaqPreview[];
+
+    const { data: reviewData } = await supabase
+      .from("visitor_reviews")
+      .select("id, full_name, country, rating, review_text")
+      .eq("is_published", true)
+      .order("created_at", { ascending: false })
+      .limit(12);
+    visitorReviews = (reviewData ?? []) as VisitorReview[];
   } catch {
     // placeholders
   }
@@ -299,33 +318,65 @@ export default async function HomePage({
         </section>
       )}
 
-      {testimonials.length > 0 && (
+      {(visitorReviews.length > 0 || testimonials.length > 0) && (
         <section className="bg-muted/30 py-16">
           <div className="mx-auto max-w-7xl px-4 md:px-6">
             <ScrollReveal>
               <h2 className="mb-10 text-3xl font-semibold tracking-tight">{t("sections.testimonials")}</h2>
             </ScrollReveal>
             <div className="grid gap-6 md:grid-cols-2">
-              {testimonials.map((item, i) => (
-                <ScrollReveal key={`${item.name}-${i}`} delay={i * 80}>
+              {visitorReviews.map((item, i) => (
+                <ScrollReveal key={item.id} delay={i * 60}>
                   <blockquote className="rounded-3xl border border-border bg-card p-6">
                     <div className="flex items-center gap-3">
-                      <ReviewAvatar name={item.name} avatarUrl={item.avatar_url} />
-                      <footer className="text-sm font-medium">
-                        <span className="block">{item.name}</span>
+                      <ReviewAvatar name={item.full_name} />
+                      <footer className="min-w-0 flex-1">
+                        <span className="block text-sm font-medium">{item.full_name}</span>
                         {item.country ? (
-                          <span className="font-normal text-muted-foreground">{item.country}</span>
+                          <span className="text-sm font-normal text-muted-foreground">{item.country}</span>
                         ) : null}
+                        <div className="mt-1">
+                          <StarRating rating={Number(item.rating)} size="sm" />
+                        </div>
                       </footer>
                     </div>
-                    <p className="mt-4 text-muted-foreground leading-relaxed">&ldquo;{item.quote}&rdquo;</p>
+                    <p className="mt-4 text-muted-foreground leading-relaxed">&ldquo;{item.review_text}&rdquo;</p>
                   </blockquote>
                 </ScrollReveal>
               ))}
+              {visitorReviews.length === 0 &&
+                testimonials.map((item, i) => (
+                  <ScrollReveal key={`${item.name}-${i}`} delay={i * 80}>
+                    <blockquote className="rounded-3xl border border-border bg-card p-6">
+                      <div className="flex items-center gap-3">
+                        <ReviewAvatar name={item.name} avatarUrl={item.avatar_url} />
+                        <footer className="text-sm font-medium">
+                          <span className="block">{item.name}</span>
+                          {item.country ? (
+                            <span className="font-normal text-muted-foreground">{item.country}</span>
+                          ) : null}
+                        </footer>
+                      </div>
+                      <p className="mt-4 text-muted-foreground leading-relaxed">&ldquo;{item.quote}&rdquo;</p>
+                    </blockquote>
+                  </ScrollReveal>
+                ))}
             </div>
           </div>
         </section>
       )}
+
+      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-start">
+          <ScrollReveal>
+            <h2 className="text-3xl font-semibold tracking-tight">{t("reviews.sectionTitle")}</h2>
+            <p className="mt-3 max-w-xl text-muted-foreground">{t("reviews.sectionSubtitle")}</p>
+          </ScrollReveal>
+          <ScrollReveal delay={80}>
+            <ReviewForm />
+          </ScrollReveal>
+        </div>
+      </section>
 
       {faqPreview.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">

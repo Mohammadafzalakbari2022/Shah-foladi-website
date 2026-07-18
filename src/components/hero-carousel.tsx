@@ -60,7 +60,7 @@ export function HeroCarousel({
         ];
 
   const [index, setIndex] = useState(0);
-  const [flash, setFlash] = useState(false);
+  const [transitioning, setTransitioning] = useState(false);
   const touchStartX = useRef(0);
   const touchDelta = useRef(0);
   const paused = useRef(false);
@@ -68,12 +68,14 @@ export function HeroCarousel({
   const goTo = useCallback(
     (next: number) => {
       const normalized = ((next % items.length) + items.length) % items.length;
-      if (normalized === index) return;
-      setFlash(true);
-      setIndex(normalized);
-      window.setTimeout(() => setFlash(false), 220);
+      if (normalized === index || transitioning) return;
+      setTransitioning(true);
+      window.setTimeout(() => {
+        setIndex(normalized);
+        window.setTimeout(() => setTransitioning(false), 280);
+      }, 180);
     },
-    [items.length, index],
+    [items.length, index, transitioning],
   );
 
   const next = useCallback(() => goTo(index + 1), [goTo, index]);
@@ -83,9 +85,11 @@ export function HeroCarousel({
     if (items.length < 2) return;
     const timer = window.setInterval(() => {
       if (!paused.current) {
-        setFlash(true);
-        setIndex((i) => (i + 1) % items.length);
-        window.setTimeout(() => setFlash(false), 220);
+        setTransitioning(true);
+        window.setTimeout(() => {
+          setIndex((i) => (i + 1) % items.length);
+          window.setTimeout(() => setTransitioning(false), 280);
+        }, 180);
       }
     }, AUTO_INTERVAL_MS);
     return () => window.clearInterval(timer);
@@ -128,7 +132,7 @@ export function HeroCarousel({
           <div
             key={`${item.image_url}-${i}`}
             className={cn(
-              "absolute inset-0",
+              "absolute inset-0 transition-opacity duration-300",
               i === index ? "opacity-100" : "pointer-events-none opacity-0",
             )}
             aria-hidden={i !== index}
@@ -144,14 +148,22 @@ export function HeroCarousel({
           </div>
         ))}
         <div className="absolute inset-0 bg-black/50" />
-        {/* Sharp cut flash — makes slide + copy change obvious */}
+
+        {/* Box wipe — clear indication the hero slide changed */}
         <div
           className={cn(
-            "pointer-events-none absolute inset-0 bg-white transition-opacity duration-150",
-            flash ? "opacity-90" : "opacity-0",
+            "pointer-events-none absolute inset-0 z-[5] flex items-center justify-center transition-opacity duration-150",
+            transitioning ? "opacity-100" : "opacity-0",
           )}
           aria-hidden
-        />
+        >
+          <div
+            className={cn(
+              "h-[72%] w-[78%] max-w-5xl border-[3px] border-white/95 bg-white/25 shadow-[0_0_0_9999px_rgba(255,255,255,0.55)] backdrop-blur-[1px] transition-transform duration-300 ease-out",
+              transitioning ? "scale-100 opacity-100" : "scale-90 opacity-0",
+            )}
+          />
+        </div>
       </div>
 
       {items.length > 1 && (
@@ -179,8 +191,8 @@ export function HeroCarousel({
                 type="button"
                 onClick={() => goTo(i)}
                 className={cn(
-                  "h-2 rounded-full transition-all duration-200",
-                  i === index ? "w-6 bg-white" : "w-2 bg-white/45 hover:bg-white/70",
+                  "h-2.5 rounded-full border border-white/40 transition-all duration-200",
+                  i === index ? "w-8 bg-white" : "w-2.5 bg-white/40 hover:bg-white/70",
                 )}
                 aria-label={`Slide ${i + 1}`}
               />
@@ -193,7 +205,7 @@ export function HeroCarousel({
         <div
           key={index}
           className="mx-auto flex max-w-7xl flex-col items-center px-4 py-28 text-center text-white md:px-6 md:py-36"
-          style={{ animation: "heroCopyIn 280ms ease-out" }}
+          style={{ animation: "heroCopyIn 320ms ease-out" }}
         >
           <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">{title}</h1>
           {subtitle ? <p className="mt-6 max-w-2xl text-lg text-white/90">{subtitle}</p> : null}

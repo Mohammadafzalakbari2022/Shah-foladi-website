@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
-import { localeLabels, type Locale } from "@/i18n/config";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { localeShortLabels, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { ChevronDown, Menu, X } from "lucide-react";
@@ -46,7 +46,7 @@ function BrandMark({
 }) {
   const t = useTranslations();
   return (
-    <Link href="/" onClick={onClick} className="flex flex-col items-center justify-center text-center">
+    <Link href="/" onClick={onClick} className="flex flex-col items-center justify-center gap-0 text-center">
       <Image
         src={logo}
         alt={t("brand")}
@@ -57,7 +57,7 @@ function BrandMark({
       />
       <span
         className={cn(
-          "mt-1.5 font-semibold leading-tight tracking-wide text-foreground",
+          "mt-0 font-semibold leading-none tracking-wide text-foreground",
           compact ? "text-[12px]" : "text-sm",
         )}
       >
@@ -147,7 +147,7 @@ export function SiteHeader({
           </Link>
         </nav>
 
-        <div className="mx-2 flex w-[260px] flex-col items-center gap-2">
+        <div className="mx-2 flex w-[340px] flex-col items-center gap-1.5 xl:w-[380px]">
           <BrandMark logo={logo} />
           <HeaderSearch catalog={catalog} className="w-full" compact />
         </div>
@@ -346,18 +346,31 @@ export function SiteHeader({
 
 function LocaleSwitcher({ current }: { current: Locale }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+
   return (
-    <div className="flex gap-1 rounded-full border border-border p-1 text-xs">
-      {(Object.keys(localeLabels) as Locale[]).map((locale) => (
-        <Link
-          key={locale}
-          href={pathname}
-          locale={locale}
-          className={cn("rounded-full px-2 py-1", current === locale && "bg-primary text-primary-foreground")}
-        >
-          {localeLabels[locale]}
-        </Link>
-      ))}
-    </div>
+    <label className="relative inline-flex items-center">
+      <span className="sr-only">Language</span>
+      <select
+        value={current}
+        disabled={pending}
+        onChange={(e) => {
+          const next = e.target.value as Locale;
+          startTransition(() => {
+            router.replace(pathname, { locale: next });
+          });
+        }}
+        className="appearance-none rounded-full border border-border bg-background py-1.5 pe-7 ps-3 text-xs font-semibold tracking-wide text-foreground outline-none transition hover:border-primary focus:border-primary disabled:opacity-60"
+        aria-label="Language"
+      >
+        {(Object.keys(localeShortLabels) as Locale[]).map((locale) => (
+          <option key={locale} value={locale}>
+            {localeShortLabels[locale]}
+          </option>
+        ))}
+      </select>
+      <ChevronDown className="pointer-events-none absolute end-2 h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+    </label>
   );
 }
