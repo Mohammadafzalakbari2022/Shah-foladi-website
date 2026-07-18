@@ -71,7 +71,14 @@
     "allServices": "All services →",
     "galleryPreview": "Shah Foladi gallery",
     "testimonials": "What clients think of Shah Foladi",
-    "bookToday": "Book a tour today"
+    "bookToday": "Book a tour today",
+    "askAboutService": "درباره این خدمات بپرسید →",
+    "trustLocal": "تیم محلی افغانستان",
+    "trustCustom": "برنامه سفر سفارشی",
+    "trustSupport": "پشتیبانی واتساپ",
+    "faqPreview": "پاسخ‌های سریع",
+    "faqPreviewDesc": "سؤالات رایجی که مسافران قبل از رزرو می‌پرسند.",
+    "seeAllFaq": "همه پرسش‌ها →"
   },
   "features": {
     "expertGuides": "راهنمایان متخصص",
@@ -94,7 +101,9 @@
     "iosInstallStep2": "گزینه Add to Home Screen را انتخاب کنید",
     "iosInstallStep3": "Add را بزنید تا مثل اپ باز شود",
     "followUs": "ما را دنبال کنید",
-    "agencyLine": "آژانس مسافرتی و راهنمای تور"
+    "agencyLine": "آژانس مسافرتی و راهنمای تور",
+    "explore": "کاوش",
+    "company": "شرکت"
   },
   "social": {
     "connectTitle": "در شبکه‌های اجتماعی با ما در ارتباط باشید",
@@ -143,7 +152,9 @@
     "telegram": "تلگرام",
     "whatsappHelp": "نیاز به کمک دارید؟ با ما چت کنید.",
     "whatsappPrimary": "چت در واتساپ — سریع‌ترین پاسخ",
-    "otherWays": "راه‌های دیگر تماس"
+    "otherWays": "راه‌های دیگر تماس",
+    "formTitle": "پیام بفرستید",
+    "email": "ایمیل"
   },
   "about": {
     "title": "درباره شاه فولادی",

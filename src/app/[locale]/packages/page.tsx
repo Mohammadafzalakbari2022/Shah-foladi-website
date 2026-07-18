@@ -1,6 +1,7 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { CatalogBrowser } from "@/components/catalog-browser";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { createClient } from "@/lib/supabase/server";
 import { placeholderPackages } from "@/lib/content";
 import type { CatalogItem } from "@/lib/catalog-search";
@@ -62,6 +63,7 @@ export default async function PackagesPage({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+      <Breadcrumbs items={[{ label: t("nav.home"), href: "/" }, { label: t("pages.packages") }]} />
       <ScrollReveal variant="rise">
         <div className="mb-10 max-w-2xl">
           <h1 className="text-4xl font-semibold tracking-tight">{t("pages.packages")}</h1>

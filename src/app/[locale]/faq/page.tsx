@@ -1,6 +1,7 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import type { Locale } from "@/i18n/config";
 
 export default async function FaqPage({ params }: { params: Promise<{ locale: Locale }> }) {
@@ -26,6 +27,7 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: Lo
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 md:px-6">
+      <Breadcrumbs items={[{ label: t("nav.home"), href: "/" }, { label: t("pages.faq") }]} />
       <ScrollReveal>
         <h1 className="text-4xl font-semibold tracking-tight">{t("pages.faq")}</h1>
         <p className="mt-4 text-muted-foreground">{t("pages.faqDesc")}</p>

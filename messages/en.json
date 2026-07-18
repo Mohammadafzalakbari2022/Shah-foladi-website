@@ -71,7 +71,14 @@
     "testimonials": "What clients think of Shah Foladi",
     "ctaTitle": "Ready to plan your journey?",
     "ctaDesc": "Submit a booking request and our team will confirm availability and next steps personally.",
-    "bookToday": "Book a tour today"
+    "bookToday": "Book a tour today",
+    "askAboutService": "Ask about this service →",
+    "trustLocal": "Local Afghanistan team",
+    "trustCustom": "Custom itineraries",
+    "trustSupport": "WhatsApp support",
+    "faqPreview": "Quick answers",
+    "faqPreviewDesc": "Common questions travelers ask before booking.",
+    "seeAllFaq": "See all FAQs →"
   },
   "features": {
     "expertGuides": "Expert local guides",
@@ -94,7 +101,9 @@
     "iosInstallStep2": "Scroll and tap “Add to Home Screen”",
     "iosInstallStep3": "Tap Add — Shah Foladi opens like an app",
     "followUs": "Follow us",
-    "agencyLine": "Travel Agency & Tour Guide"
+    "agencyLine": "Travel Agency & Tour Guide",
+    "explore": "Explore",
+    "company": "Company"
   },
   "social": {
     "connectTitle": "Connect on social media",
@@ -143,7 +152,9 @@
     "telegram": "Telegram",
     "whatsappHelp": "Need Help? Chat with us.",
     "whatsappPrimary": "Chat on WhatsApp — fastest response",
-    "otherWays": "Other ways to reach us"
+    "otherWays": "Other ways to reach us",
+    "formTitle": "Send a message",
+    "email": "Email"
   },
   "about": {
     "title": "About Shah Foladi",

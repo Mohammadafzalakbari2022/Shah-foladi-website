@@ -11,6 +11,8 @@ import { Compass, HeartHandshake, MapPinned, ShieldCheck } from "lucide-react";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { SocialLinks } from "@/components/social-links";
 import { GalleryMosaic } from "@/components/gallery-mosaic";
+import { ServiceCard } from "@/components/service-card";
+import { ReviewAvatar } from "@/components/review-avatar";
 
 const HERO_FALLBACK: HeroSlide[] = [
   {
@@ -45,6 +47,17 @@ type ServiceRow = {
   summary_dari?: string | null;
   summary_pashto?: string | null;
   image_url?: string | null;
+  icon_key?: string | null;
+};
+
+type FaqPreview = {
+  id: string;
+  question_en: string;
+  question_dari?: string | null;
+  question_pashto?: string | null;
+  answer_en?: string | null;
+  answer_dari?: string | null;
+  answer_pashto?: string | null;
 };
 
 type GalleryRow = { image_url: string; title_en?: string | null; location_tag?: string | null };
@@ -63,6 +76,7 @@ export default async function HomePage({
   let heroSlides: HeroSlide[] = HERO_FALLBACK;
   let services: ServiceRow[] = [];
   let gallery: GalleryRow[] = [];
+  let faqPreview: FaqPreview[] = [];
 
   try {
     const supabase = await createClient();
@@ -93,11 +107,19 @@ export default async function HomePage({
 
     const { data: serviceData } = await supabase
       .from("services")
-      .select("slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url")
+      .select("slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url, icon_key")
       .eq("is_published", true)
       .order("sort_order")
       .limit(4);
     services = (serviceData ?? []) as ServiceRow[];
+
+    const { data: faqData } = await supabase
+      .from("faqs")
+      .select("id, question_en, question_dari, question_pashto, answer_en, answer_dari, answer_pashto")
+      .eq("is_published", true)
+      .order("sort_order")
+      .limit(4);
+    faqPreview = (faqData ?? []) as FaqPreview[];
   } catch {
     // placeholders
   }
@@ -128,6 +150,16 @@ export default async function HomePage({
         fallbackPrimaryCta={t("hero.ctaPrimary")}
         fallbackSecondaryCta={t("hero.ctaSecondary")}
       />
+
+      <section className="border-b border-border bg-muted/40">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 py-3 text-center text-sm text-muted-foreground md:px-6">
+          <span>{t("sections.trustLocal")}</span>
+          <span className="hidden text-border sm:inline">|</span>
+          <span>{t("sections.trustCustom")}</span>
+          <span className="hidden text-border sm:inline">|</span>
+          <span>{t("sections.trustSupport")}</span>
+        </div>
+      </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
         <ScrollReveal>
@@ -232,10 +264,14 @@ export default async function HomePage({
             <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
               {services.map((item, i) => (
                 <ScrollReveal key={item.slug} delay={i * 60}>
-                  <div className="rounded-3xl border border-border bg-card p-6">
-                    <h3 className="text-lg font-semibold">{localizedField(item, locale, "title")}</h3>
-                    <p className="mt-2 text-sm text-muted-foreground">{localizedField(item, locale, "summary")}</p>
-                  </div>
+                  <ServiceCard
+                    slug={item.slug}
+                    title={localizedField(item, locale, "title")}
+                    summary={localizedField(item, locale, "summary")}
+                    iconKey={item.icon_key}
+                    askLabel={t("sections.askAboutService")}
+                    href="/contact"
+                  />
                 </ScrollReveal>
               ))}
             </div>
@@ -273,15 +309,57 @@ export default async function HomePage({
               {testimonials.map((item, i) => (
                 <ScrollReveal key={`${item.name}-${i}`} delay={i * 80}>
                   <blockquote className="rounded-3xl border border-border bg-card p-6">
-                    <p className="text-muted-foreground leading-relaxed">&ldquo;{item.quote}&rdquo;</p>
-                    <footer className="mt-4 text-sm font-medium">
-                      {item.name}
-                      {item.country ? `, ${item.country}` : ""}
-                    </footer>
+                    <div className="flex items-center gap-3">
+                      <ReviewAvatar name={item.name} avatarUrl={item.avatar_url} />
+                      <footer className="text-sm font-medium">
+                        <span className="block">{item.name}</span>
+                        {item.country ? (
+                          <span className="font-normal text-muted-foreground">{item.country}</span>
+                        ) : null}
+                      </footer>
+                    </div>
+                    <p className="mt-4 text-muted-foreground leading-relaxed">&ldquo;{item.quote}&rdquo;</p>
                   </blockquote>
                 </ScrollReveal>
               ))}
             </div>
+          </div>
+        </section>
+      )}
+
+      {faqPreview.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+          <ScrollReveal>
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <h2 className="text-3xl font-semibold tracking-tight">{t("sections.faqPreview")}</h2>
+                <p className="mt-3 text-muted-foreground">{t("sections.faqPreviewDesc")}</p>
+              </div>
+              <Link href="/faq" className="text-sm font-medium text-primary hover:underline">
+                {t("sections.seeAllFaq")}
+              </Link>
+            </div>
+          </ScrollReveal>
+          <div className="space-y-3">
+            {faqPreview.map((faq, i) => {
+              const q =
+                (locale === "dari" && faq.question_dari) ||
+                (locale === "ps" && faq.question_pashto) ||
+                faq.question_en;
+              const a =
+                (locale === "dari" && faq.answer_dari) ||
+                (locale === "ps" && faq.answer_pashto) ||
+                faq.answer_en ||
+                "";
+              return (
+                <ScrollReveal key={faq.id} delay={i * 50}>
+                  <details className="rounded-2xl border border-border bg-card px-5 py-4">
+                    <summary className="cursor-pointer font-medium">{q}</summary>
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a}</p>
+                  </details>
+                </ScrollReveal>
+              );
+            })}
           </div>
         </section>
       )}

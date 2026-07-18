@@ -71,7 +71,14 @@
     "allServices": "All services →",
     "galleryPreview": "Shah Foladi gallery",
     "testimonials": "What clients think of Shah Foladi",
-    "bookToday": "Book a tour today"
+    "bookToday": "Book a tour today",
+    "askAboutService": "د دې خدمت په اړه پوښتنه وکړئ →",
+    "trustLocal": "د افغانستان محلي ټیم",
+    "trustCustom": "ځانګړي سفر پلانونه",
+    "trustSupport": "واتساپ ملاتړ",
+    "faqPreview": "چټک ځوابونه",
+    "faqPreviewDesc": "عامې پوښتنې چې مسافر یې مخکې له بک کولو کوي.",
+    "seeAllFaq": "ټولې پوښتنې →"
   },
   "features": {
     "expertGuides": "مسلکي لارښودان",
@@ -94,7 +101,9 @@
     "iosInstallStep2": "Add to Home Screen وټاکئ",
     "iosInstallStep3": "Add ووهئ ترڅو لکه اپ خلاص شي",
     "followUs": "موږ تعقیب کړئ",
-    "agencyLine": "د سفر ادارې او سفر لارښود"
+    "agencyLine": "د سفر ادارې او سفر لارښود",
+    "explore": "سپړنه",
+    "company": "شرکت"
   },
   "social": {
     "connectTitle": "په ټولنیزو شبکو کې له موږ سره اړیکه ونیسئ",
@@ -143,7 +152,9 @@
     "telegram": "ټیلیګرام",
     "whatsappHelp": "مرسته غواړئ؟ له موږ سره خبرې وکړئ.",
     "whatsappPrimary": "په واټساپ خبرې وکړئ — ترټولو ګړندۍ ځواب",
-    "otherWays": "نورې د اړیکې لارې"
+    "otherWays": "نورې د اړیکې لارې",
+    "formTitle": "پیغام ولېږئ",
+    "email": "برېښنالیک"
   },
   "about": {
     "title": "د شاه فولادی په اړه",

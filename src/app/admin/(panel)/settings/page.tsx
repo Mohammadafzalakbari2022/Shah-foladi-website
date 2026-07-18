@@ -13,7 +13,7 @@ export default async function AdminSettingsPage() {
     : "";
   const testimonialsText = Array.isArray(s.testimonials)
     ? s.testimonials
-        .map((row) => [row.quote, row.name, row.country].filter(Boolean).join(" | "))
+        .map((row) => [row.quote, row.name, row.country, row.avatar_url].filter(Boolean).join(" | "))
         .join("\n")
     : "";
 
@@ -42,11 +42,14 @@ export default async function AdminSettingsPage() {
           rows={6}
         />
         <TextArea
-          label="Testimonials (one per line: Quote | Name | Country)"
+          label="Testimonials (one per line: Quote | Name | Country | Avatar URL optional)"
           name="testimonials_text"
           defaultValue={testimonialsText}
           rows={6}
         />
+        <p className="text-xs text-muted-foreground">
+          Avatar URL is optional. If omitted, the site shows a letter avatar from the reviewer&apos;s name.
+        </p>
         <Input label="TripAdvisor URL" name="tripadvisor_url" defaultValue={s.tripadvisor_url ?? ""} />
         <Input label="Google reviews URL" name="google_reviews_url" defaultValue={s.google_reviews_url ?? ""} />
 

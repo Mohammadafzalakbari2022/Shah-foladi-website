@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import type { ContentTable } from "@/app/admin/actions/content";
 import { AFGHAN_PROVINCES } from "@/lib/provinces";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
+import { SERVICE_ICON_OPTIONS } from "@/lib/service-icons";
 
 type Props = {
   table: ContentTable;
@@ -195,7 +196,20 @@ export function ContentEditForm({
 
         {table === "services" && (
           <>
-            <Field label="Icon key" name="icon_key" defaultValue={String(item?.icon_key ?? "")} />
+            <label className="grid gap-1 text-sm">
+              <span className="font-medium">Service icon</span>
+              <select
+                name="icon_key"
+                defaultValue={String(item?.icon_key ?? "compass")}
+                className="rounded-lg border border-border bg-background px-3 py-2"
+              >
+                {SERVICE_ICON_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <Field label="Sort order" name="sort_order" type="number" defaultValue={String(item?.sort_order ?? 0)} />
           </>
         )}

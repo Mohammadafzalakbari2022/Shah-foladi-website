@@ -19,13 +19,14 @@ function parseWhyUs(raw: string) {
 }
 
 function parseTestimonials(raw: string) {
-  // Format: Quote | Name | Country  (one per line)
+  // Format: Quote | Name | Country | Avatar URL (optional)
   return parseJsonLines(raw).map((line) => {
     const parts = line.split("|").map((p) => p.trim());
     return {
       quote: parts[0] ?? "",
       name: parts[1] ?? "",
       country: parts[2] || undefined,
+      avatar_url: parts[3] || undefined,
     };
   }).filter((row) => row.quote && row.name);
 }

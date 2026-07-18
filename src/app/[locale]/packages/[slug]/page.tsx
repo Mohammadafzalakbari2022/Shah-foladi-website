@@ -5,6 +5,7 @@ import { BookingForm } from "@/components/booking-form";
 import { localizedField, placeholderPackages } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
 import { Link } from "@/i18n/navigation";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import type { Locale } from "@/i18n/config";
 
 type PackageDay = {
@@ -73,6 +74,13 @@ export default async function PackageDetailPage({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 md:px-6">
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), href: "/" },
+          { label: t("pages.packages"), href: "/packages" },
+          { label: localizedField(item as never, locale, "title") },
+        ]}
+      />
       {typeof item.image_url === "string" && item.image_url && (
         <div className="media-zoom group relative mb-8 aspect-[16/7] rounded-[2rem]">
           <Image

@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ScrollReveal } from "@/components/scroll-reveal";
-import { GalleryMosaic } from "@/components/gallery-mosaic";
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { GalleryBrowser } from "@/components/gallery-browser";
 import { localizedField, placeholderGallery } from "@/lib/content";
 import { createClient } from "@/lib/supabase/server";
 import type { Locale } from "@/i18n/config";
@@ -21,11 +22,13 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+      <Breadcrumbs items={[{ label: t("nav.home"), href: "/" }, { label: t("pages.gallery") }]} />
       <ScrollReveal>
         <h1 className="mb-3 text-4xl font-semibold tracking-tight">{t("pages.gallery")}</h1>
         <p className="mb-10 max-w-2xl text-muted-foreground">{t("pages.galleryDesc")}</p>
       </ScrollReveal>
-      <GalleryMosaic
+      <GalleryBrowser
+        allLabel={t("search.all")}
         items={items.map((item) => ({
           image_url: item.image_url!,
           title: localizedField(item, locale, "title") || null,

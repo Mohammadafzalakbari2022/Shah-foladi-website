@@ -1,6 +1,12 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
+
+const FALLBACK_IMAGE =
+  "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200";
 
 type ContentCardProps = {
   href: string;
@@ -21,6 +27,8 @@ export function ContentCard({
   cta = "Learn more",
   className,
 }: ContentCardProps) {
+  const [src, setSrc] = useState(imageUrl || FALLBACK_IMAGE);
+
   return (
     <article
       className={cn(
@@ -28,17 +36,16 @@ export function ContentCard({
         className,
       )}
     >
-      {imageUrl && (
-        <div className="media-zoom media-overlay relative aspect-[16/10]">
-          <Image
-            src={imageUrl}
-            alt={title}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 33vw"
-          />
-        </div>
-      )}
+      <div className="media-zoom media-overlay relative aspect-[16/10] bg-muted">
+        <Image
+          src={src}
+          alt={title}
+          fill
+          className="object-cover"
+          sizes="(max-width: 768px) 100vw, 33vw"
+          onError={() => setSrc(FALLBACK_IMAGE)}
+        />
+      </div>
       <div className="space-y-3 p-6">
         {meta && <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{meta}</p>}
         <h3 className="text-xl font-semibold tracking-tight">{title}</h3>

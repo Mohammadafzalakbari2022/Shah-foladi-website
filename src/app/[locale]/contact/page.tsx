@@ -1,40 +1,52 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ContactForm } from "@/components/contact-form";
 import { SocialLinks } from "@/components/social-links";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getSiteSettings } from "@/lib/site-settings";
 import { Mail, Phone, MapPin, Send } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 
 export default async function ContactPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("contact");
+  const tNav = await getTranslations("nav");
   const tSocial = await getTranslations("social");
   const settings = await getSiteSettings();
   const wa = settings.whatsapp?.replace(/\D/g, "") ?? "937000000000";
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 md:px-6">
+      <Breadcrumbs items={[{ label: tNav("home"), href: "/" }, { label: t("title") }]} />
       <ScrollReveal variant="rise">
         <h1 className="text-4xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="mt-4 text-muted-foreground">{t("subtitle")}</p>
       </ScrollReveal>
 
-      <ScrollReveal delay={80} variant="scale">
-        <a
-          href={`https://wa.me/${wa}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-8 flex items-center justify-center gap-3 rounded-2xl bg-[#25D366] px-6 py-4 text-white shadow-md transition hover:bg-[#20bd5a]"
-        >
-          <WhatsAppIcon className="h-6 w-6 shrink-0" />
-          <div className="text-start">
-            <p className="font-semibold">{t("whatsappHelp")}</p>
-            <p className="text-sm text-emerald-50">{t("whatsappPrimary")}</p>
-          </div>
-        </a>
+      <ScrollReveal delay={60} variant="scale">
+        <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <a
+            href={`https://wa.me/${wa}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-3 rounded-2xl bg-[#25D366] px-6 py-4 text-white shadow-md transition hover:bg-[#20bd5a]"
+          >
+            <WhatsAppIcon className="h-6 w-6 shrink-0" />
+            <div className="text-start">
+              <p className="font-semibold">{t("whatsappHelp")}</p>
+              <p className="text-sm text-emerald-50">{t("whatsappPrimary")}</p>
+            </div>
+          </a>
+          <Link
+            href="/book"
+            className="flex items-center justify-center rounded-2xl bg-primary px-6 py-4 text-center font-semibold text-primary-foreground transition hover:opacity-95"
+          >
+            {tNav("book")}
+          </Link>
+        </div>
       </ScrollReveal>
 
       <ScrollReveal delay={120} variant="slide">
@@ -83,7 +95,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
       </ScrollReveal>
 
       <ScrollReveal delay={200} variant="scale">
-        <div className="mt-8">
+        <div className="mt-10">
+          <h2 className="mb-4 text-xl font-semibold">{t("formTitle")}</h2>
           <ContactForm />
         </div>
       </ScrollReveal>

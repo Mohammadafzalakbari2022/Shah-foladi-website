@@ -26,7 +26,7 @@ export type SiteSettings = {
   about_teaser_dari: string | null;
   about_teaser_pashto: string | null;
   why_us: Array<{ title: string; body: string }> | null;
-  testimonials: Array<{ quote: string; name: string; country?: string }> | null;
+  testimonials: Array<{ quote: string; name: string; country?: string; avatar_url?: string }> | null;
 };
 
 const defaults: SiteSettings = {
