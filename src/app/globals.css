@@ -187,3 +187,15 @@ button.btn-primary:hover {
   }
 }
 
+/* Sharp text swap when hero slide changes */
+@keyframes heroCopySnap {
+  0% {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+

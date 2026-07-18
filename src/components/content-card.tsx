@@ -35,7 +35,11 @@ export function ContentCard({
         className,
       )}
     >
-      <div className="media-zoom media-overlay relative aspect-[16/10] bg-muted">
+      <Link
+        href={href}
+        className="media-zoom media-overlay relative block aspect-[16/10] bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        aria-label={title}
+      >
         <Image
           src={src}
           alt={title}
@@ -44,10 +48,14 @@ export function ContentCard({
           sizes="(max-width: 768px) 100vw, 33vw"
           onError={() => setSrc(FALLBACK_IMAGE)}
         />
-      </div>
+      </Link>
       <div className="space-y-3 p-6">
         {meta && <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{meta}</p>}
-        <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
+        <h3 className="text-xl font-semibold tracking-tight">
+          <Link href={href} className="transition hover:text-primary">
+            {title}
+          </Link>
+        </h3>
         {summary && <p className="text-sm leading-relaxed text-muted-foreground">{summary}</p>}
         <Link href={href} className="inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline">
           {cta}

@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 
 const AUTO_INTERVAL_MS = 6000;
+const SLIDE_MS = 420;
 
 export type HeroSlide = {
   image_url: string;
@@ -60,40 +61,40 @@ export function HeroCarousel({
         ];
 
   const [index, setIndex] = useState(0);
-  const [transitioning, setTransitioning] = useState(false);
+  const [flash, setFlash] = useState(false);
   const touchStartX = useRef(0);
   const touchDelta = useRef(0);
   const paused = useRef(false);
+  const indexRef = useRef(0);
+  const flashTimer = useRef<number | null>(null);
+
+  indexRef.current = index;
 
   const goTo = useCallback(
     (next: number) => {
       const normalized = ((next % items.length) + items.length) % items.length;
-      if (normalized === index || transitioning) return;
-      setTransitioning(true);
-      window.setTimeout(() => {
-        setIndex(normalized);
-        window.setTimeout(() => setTransitioning(false), 280);
-      }, 180);
+      if (normalized === indexRef.current || items.length < 2) return;
+      setIndex(normalized);
+      setFlash(true);
+      if (flashTimer.current) window.clearTimeout(flashTimer.current);
+      flashTimer.current = window.setTimeout(() => setFlash(false), 180);
     },
-    [items.length, index, transitioning],
+    [items.length],
   );
 
-  const next = useCallback(() => goTo(index + 1), [goTo, index]);
-  const prev = useCallback(() => goTo(index - 1), [goTo, index]);
+  const next = useCallback(() => goTo(indexRef.current + 1), [goTo]);
+  const prev = useCallback(() => goTo(indexRef.current - 1), [goTo]);
 
   useEffect(() => {
     if (items.length < 2) return;
     const timer = window.setInterval(() => {
-      if (!paused.current) {
-        setTransitioning(true);
-        window.setTimeout(() => {
-          setIndex((i) => (i + 1) % items.length);
-          window.setTimeout(() => setTransitioning(false), 280);
-        }, 180);
-      }
+      if (!paused.current) goTo(indexRef.current + 1);
     }, AUTO_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [items.length]);
+    return () => {
+      window.clearInterval(timer);
+      if (flashTimer.current) window.clearTimeout(flashTimer.current);
+    };
+  }, [items.length, goTo]);
 
   const slide = items[index]!;
   const title = pickTitle(slide, locale);
@@ -127,43 +128,39 @@ export function HeroCarousel({
         paused.current = false;
       }}
     >
-      <div className="absolute inset-0">
-        {items.map((item, i) => (
-          <div
-            key={`${item.image_url}-${i}`}
-            className={cn(
-              "absolute inset-0 transition-opacity duration-300",
-              i === index ? "opacity-100" : "pointer-events-none opacity-0",
-            )}
-            aria-hidden={i !== index}
-          >
-            <Image
-              src={item.image_url}
-              alt={pickTitle(item, locale)}
-              fill
-              priority={i === 0}
-              className="object-cover"
-              sizes="100vw"
-            />
-          </div>
-        ))}
-        <div className="absolute inset-0 bg-black/50" />
-
-        {/* Box wipe — clear indication the hero slide changed */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div
+          className="flex h-full"
+          style={{
+            transform: `translate3d(-${index * 100}%, 0, 0)`,
+            transition: `transform ${SLIDE_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)`,
+          }}
+        >
+          {items.map((item, i) => (
+            <div
+              key={`${item.image_url}-${i}`}
+              className="relative h-full w-full min-w-full shrink-0"
+              aria-hidden={i !== index}
+            >
+              <Image
+                src={item.image_url}
+                alt={pickTitle(item, locale)}
+                fill
+                priority={i === 0}
+                className="object-cover"
+                sizes="100vw"
+              />
+            </div>
+          ))}
+        </div>
+        <div className="absolute inset-0 z-[1] bg-black/50" />
         <div
           className={cn(
-            "pointer-events-none absolute inset-0 z-[5] flex items-center justify-center transition-opacity duration-150",
-            transitioning ? "opacity-100" : "opacity-0",
+            "pointer-events-none absolute inset-0 z-[2] bg-white transition-opacity duration-150",
+            flash ? "opacity-35" : "opacity-0",
           )}
           aria-hidden
-        >
-          <div
-            className={cn(
-              "h-[72%] w-[78%] max-w-5xl border-[3px] border-white/95 bg-white/25 shadow-[0_0_0_9999px_rgba(255,255,255,0.55)] backdrop-blur-[1px] transition-transform duration-300 ease-out",
-              transitioning ? "scale-100 opacity-100" : "scale-90 opacity-0",
-            )}
-          />
-        </div>
+        />
       </div>
 
       {items.length > 1 && (
@@ -205,7 +202,7 @@ export function HeroCarousel({
         <div
           key={index}
           className="mx-auto flex max-w-7xl flex-col items-center px-4 py-28 text-center text-white md:px-6 md:py-36"
-          style={{ animation: "heroCopyIn 320ms ease-out" }}
+          style={{ animation: "heroCopySnap 280ms ease-out" }}
         >
           <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">{title}</h1>
           {subtitle ? <p className="mt-6 max-w-2xl text-lg text-white/90">{subtitle}</p> : null}

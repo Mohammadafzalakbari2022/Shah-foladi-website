@@ -46,19 +46,27 @@ function BrandMark({
 }) {
   const t = useTranslations();
   return (
-    <Link href="/" onClick={onClick} className="flex flex-col items-center justify-center gap-0 text-center">
+    <Link
+      href="/"
+      onClick={onClick}
+      className="flex flex-col items-center justify-center leading-none text-center"
+    >
       <Image
         src={logo}
         alt={t("brand")}
-        width={compact ? 128 : 160}
-        height={compact ? 128 : 160}
-        className={cn("w-auto object-contain", compact ? "h-16" : "h-[88px]")}
+        width={compact ? 180 : 220}
+        height={compact ? 180 : 220}
+        className={cn(
+          "w-auto object-contain object-center",
+          // Crop transparent padding in the logo asset so the mark reads larger in less header height
+          compact ? "h-14 scale-[1.35]" : "h-[4.25rem] scale-[1.4]",
+        )}
         priority
       />
       <span
         className={cn(
-          "mt-0 font-semibold leading-none tracking-wide text-foreground",
-          compact ? "text-[12px]" : "text-sm",
+          "font-semibold leading-none tracking-wide text-foreground",
+          compact ? "-mt-1 text-[10px]" : "-mt-1.5 text-xs",
         )}
       >
         {t("footer.agencyLine")}
@@ -91,6 +99,8 @@ export function SiteHeader({
   const [aboutMobileOpen, setAboutMobileOpen] = useState(true);
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const lastScrollY = useRef(0);
+  const [headerHidden, setHeaderHidden] = useState(false);
   const logo = resolveLogoSrc(logoUrl);
 
   const closeMenu = () => {
@@ -105,6 +115,7 @@ export function SiteHeader({
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     closeMenu();
+    setHeaderHidden(false);
   }, [pathname]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
@@ -130,13 +141,52 @@ export function SiteHeader({
     };
   }, [open]);
 
+  // Mobile: hide header while scrolling down, reveal again when scrolling up
+  useEffect(() => {
+    lastScrollY.current = window.scrollY;
+
+    const onScroll = () => {
+      if (window.matchMedia("(min-width: 1024px)").matches) {
+        setHeaderHidden(false);
+        lastScrollY.current = window.scrollY;
+        return;
+      }
+      if (open) {
+        setHeaderHidden(false);
+        lastScrollY.current = window.scrollY;
+        return;
+      }
+
+      const y = window.scrollY;
+      const delta = y - lastScrollY.current;
+
+      if (y < 48) {
+        setHeaderHidden(false);
+      } else if (delta > 6) {
+        setHeaderHidden(true);
+      } else if (delta < -6) {
+        setHeaderHidden(false);
+      }
+
+      lastScrollY.current = y;
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [open]);
+
   const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/70 bg-[rgba(224,215,201,0.96)] backdrop-blur">
+    <header
+      className={cn(
+        "sticky top-0 z-50 border-b border-border/70 bg-[rgba(224,215,201,0.96)] backdrop-blur transition-transform duration-300 ease-out",
+        headerHidden && !open ? "-translate-y-full" : "translate-y-0",
+      )}
+    >
       {/* Desktop — Peace Hope centered logo + search under brand */}
-      <div className="mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3 lg:grid lg:px-6">
-        <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+      <div className="mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-1 px-3 py-0 lg:grid lg:px-5">
+        <nav className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
           <Link href="/" className={navLinkClass(pathname === "/" || pathname === "")}>
             {t("nav.home")}
           </Link>
@@ -147,12 +197,12 @@ export function SiteHeader({
           </Link>
         </nav>
 
-        <div className="mx-2 flex w-[340px] flex-col items-center gap-1.5 xl:w-[380px]">
+        <div className="mx-1 flex w-[340px] flex-col items-center gap-0 xl:w-[380px]">
           <BrandMark logo={logo} />
           <HeaderSearch catalog={catalog} className="w-full" compact />
         </div>
 
-        <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-center justify-start gap-x-3 gap-y-1">
           <div className="relative">
             <button
               type="button"
@@ -202,26 +252,26 @@ export function SiteHeader({
       </div>
 
       {/* Mobile top bar — logo + agency name + search */}
-      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-3 lg:hidden">
-        <div className="flex items-center justify-between gap-3">
+      <div className="mx-auto flex max-w-7xl flex-col gap-0 px-2.5 py-0 lg:hidden">
+        <div className="flex items-center justify-between gap-1.5">
           <button
             ref={toggleRef}
             type="button"
-            className="rounded-lg p-2 transition hover:bg-muted"
+            className="rounded-lg p-1 transition hover:bg-muted"
             aria-label={t("nav.menu")}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
 
           <BrandMark logo={logo} compact onClick={closeMenu} />
 
-          <Link href="/book" className="btn-primary rounded-full px-3 py-2 text-xs font-medium">
+          <Link href="/book" className="btn-primary rounded-full px-2.5 py-1 text-[11px] font-medium">
             {t("nav.book")}
           </Link>
         </div>
-        <HeaderSearch catalog={catalog} className="w-full" />
+        <HeaderSearch catalog={catalog} className="w-full pb-1" compact />
       </div>
 
       {open && (

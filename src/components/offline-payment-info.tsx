@@ -24,6 +24,17 @@ export async function OfflinePaymentInfo({
       <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
       {instructions ? <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{instructions}</p> : null}
 
+      <div className="mt-5 rounded-xl border border-border/80 bg-background/70 px-3 py-3">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          {t("paymentHowTitle")}
+        </p>
+        <ol className="mt-2 space-y-1.5 text-sm leading-relaxed text-foreground/90">
+          <li>{t("paymentStep1")}</li>
+          <li>{t("paymentStep2")}</li>
+          <li>{t("paymentStep3")}</li>
+        </ol>
+      </div>
+
       {hasBank ? (
         <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
           {settings.payment_bank_name ? (

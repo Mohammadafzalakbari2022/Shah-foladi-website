@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { HeroCarousel, type HeroSlide } from "@/components/hero-carousel";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -7,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
 import type { LucideIcon } from "lucide-react";
-import { Compass, HeartHandshake, MapPinned, ShieldCheck } from "lucide-react";
+import { Compass, HeartHandshake, Images, MapPinned, ShieldCheck } from "lucide-react";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { SocialLinks } from "@/components/social-links";
 import { GalleryMosaic } from "@/components/gallery-mosaic";
@@ -36,7 +37,7 @@ const HERO_FALLBACK: HeroSlide[] = [
     title_en: "Unveil Afghanistan's Timeless Wonders",
     subtitle_en: "From historic cities to remote mountain passes — curated trips, clear planning.",
     cta_primary_href: "/packages",
-    cta_secondary_href: "/contact",
+    cta_secondary_href: "/book",
   },
 ];
 
@@ -205,7 +206,7 @@ export default async function HomePage({
                     ? String(item.route_label)
                     : `${t("common.from")} $${item.price_from} · ${item.duration_days} ${t("common.days")}`) as string
                 }
-                cta={t("common.bookNow")}
+                cta={t("common.learnMore")}
               />
             </ScrollReveal>
           ))}
@@ -215,33 +216,41 @@ export default async function HomePage({
       <section className="bg-muted/30 py-16">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 md:grid-cols-2 md:px-6">
           <ScrollReveal>
-            <h2 className="text-3xl font-semibold tracking-tight">{t("sections.aboutTeaser")}</h2>
-            <p className="mt-4 text-muted-foreground leading-relaxed">{aboutTeaser}</p>
-            <Link href="/about" className="mt-6 inline-flex text-sm font-medium text-primary hover:underline">
-              {t("sections.readMore")}
-            </Link>
+            <div className="flex items-start gap-4">
+              <Image
+                src="/brand/logo-transparent.png"
+                alt={t("brand")}
+                width={112}
+                height={112}
+                className="h-20 w-20 shrink-0 object-contain sm:h-24 sm:w-24"
+              />
+              <div className="min-w-0">
+                <h2 className="text-3xl font-semibold tracking-tight">{t("sections.aboutTeaser")}</h2>
+                <p className="mt-4 text-muted-foreground leading-relaxed">{aboutTeaser}</p>
+                <Link href="/about" className="mt-6 inline-flex text-sm font-medium text-primary hover:underline">
+                  {t("sections.readMore")}
+                </Link>
+              </div>
+            </div>
           </ScrollReveal>
           <ScrollReveal delay={100}>
             <div className="rounded-[2rem] border border-border bg-card p-8">
               <h3 className="text-xl font-semibold">{t("sections.reviewsTitle")}</h3>
               <p className="mt-3 text-sm text-muted-foreground">{t("sections.reviewsDesc")}</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                {settings.tripadvisor_url && (
-                  <a href={settings.tripadvisor_url} target="_blank" rel="noreferrer" className="rounded-full border border-border px-4 py-2 text-sm hover:bg-muted">
-                    TripAdvisor
-                  </a>
-                )}
-                {settings.google_reviews_url && (
-                  <a href={settings.google_reviews_url} target="_blank" rel="noreferrer" className="rounded-full border border-border px-4 py-2 text-sm hover:bg-muted">
-                    Google
-                  </a>
-                )}
-                {!settings.tripadvisor_url && !settings.google_reviews_url && (
-                  <Link href="/contact" className="rounded-full border border-border px-4 py-2 text-sm hover:bg-muted">
-                    {t("nav.contact")}
-                  </Link>
-                )}
-              </div>
+              {(settings.tripadvisor_url || settings.google_reviews_url) && (
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {settings.tripadvisor_url && (
+                    <a href={settings.tripadvisor_url} target="_blank" rel="noreferrer" className="rounded-full border border-border px-4 py-2 text-sm hover:bg-muted">
+                      TripAdvisor
+                    </a>
+                  )}
+                  {settings.google_reviews_url && (
+                    <a href={settings.google_reviews_url} target="_blank" rel="noreferrer" className="rounded-full border border-border px-4 py-2 text-sm hover:bg-muted">
+                      Google
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           </ScrollReveal>
         </div>
@@ -288,8 +297,8 @@ export default async function HomePage({
                     title={localizedField(item, locale, "title")}
                     summary={localizedField(item, locale, "summary")}
                     iconKey={item.icon_key}
-                    askLabel={t("sections.askAboutService")}
-                    href="/contact"
+                    askLabel={t("sections.bookService")}
+                    href="/book"
                   />
                 </ScrollReveal>
               ))}
@@ -301,14 +310,19 @@ export default async function HomePage({
       {gallery.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
           <ScrollReveal>
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+            <div className="mb-10">
               <h2 className="text-3xl font-semibold tracking-tight">{t("sections.galleryPreview")}</h2>
-              <Link href="/gallery" className="text-sm font-medium text-primary hover:underline">
+              <Link
+                href="/gallery"
+                className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-4 py-2 text-sm font-medium text-primary transition hover:bg-primary/10"
+              >
+                <Images className="h-4 w-4" aria-hidden />
                 {t("nav.gallery")}
               </Link>
             </div>
           </ScrollReveal>
           <GalleryMosaic
+            href="/gallery"
             items={gallery.slice(0, 8).map((img) => ({
               image_url: img.image_url,
               title: img.title_en,

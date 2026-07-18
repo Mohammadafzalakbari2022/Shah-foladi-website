@@ -5,7 +5,6 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooterClient } from "@/components/site-footer-client";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
-import { MobileBookFloat } from "@/components/mobile-book-float";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LocaleDirection } from "@/components/locale-direction";
 import { ServiceWorkerUpdater } from "@/components/service-worker-updater";
@@ -171,9 +170,8 @@ export default async function LocaleLayout({
             destinations={navDestinations}
             catalog={headerCatalog}
           />
-          <main className="flex-1 pb-28 lg:pb-20">{children}</main>
+          <main className="flex-1 pb-20">{children}</main>
           <SiteFooterClient settings={settings} />
-          <MobileBookFloat />
           <WhatsAppFloat whatsapp={settings.whatsapp ?? "+93700000000"} />
           <Analytics />
           <OrganizationJsonLd />

@@ -58,10 +58,10 @@ export function HeaderSearch({
         }}
         className={cn(
           "flex items-center gap-2 rounded-full border border-border/80 bg-background/90",
-          compact ? "px-2.5 py-1.5" : "px-3 py-2",
+          compact ? "px-2 py-1" : "px-3 py-2",
         )}
       >
-        <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <Search className={cn("shrink-0 text-muted-foreground", compact ? "h-3.5 w-3.5" : "h-4 w-4")} />
         <input
           value={query}
           onChange={(e) => {
@@ -70,7 +70,10 @@ export function HeaderSearch({
           }}
           onFocus={() => setOpen(true)}
           placeholder={t("search.placeholder")}
-          className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+          className={cn(
+            "min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground",
+            compact ? "text-xs" : "text-sm",
+          )}
           aria-label={t("search.placeholder")}
         />
         {query ? (

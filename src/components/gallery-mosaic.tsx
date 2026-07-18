@@ -16,10 +16,13 @@ export type GalleryMosaicItem = {
 /** Peace Hope–style asymmetric mosaic (mixed spans, captions on hover). */
 export function GalleryMosaic({
   items,
+  href,
   viewAllHref,
   viewAllLabel,
 }: {
   items: GalleryMosaicItem[];
+  /** When set, clicking a preview image opens this page (e.g. full gallery). */
+  href?: string;
   viewAllHref?: string;
   viewAllLabel?: string;
 }) {
@@ -35,6 +38,7 @@ export function GalleryMosaic({
               key={`${item.image_url}-${i}`}
               item={item}
               span={span}
+              href={href}
             />
           );
         })}
@@ -50,13 +54,28 @@ export function GalleryMosaic({
   );
 }
 
-function MosaicTile({ item, span }: { item: GalleryMosaicItem; span: string }) {
+function MosaicTile({
+  item,
+  span,
+  href,
+}: {
+  item: GalleryMosaicItem;
+  span: string;
+  href?: string;
+}) {
   const [src, setSrc] = useState(item.image_url || FALLBACK);
-  return (
-    <figure className={cn("media-zoom group relative overflow-hidden rounded-xl bg-muted", span)}>
+  const label = item.title || item.location_tag || "Gallery";
+  const className = cn(
+    "media-zoom group relative overflow-hidden rounded-xl bg-muted",
+    href && "block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+    span,
+  );
+
+  const media = (
+    <>
       <Image
         src={src}
-        alt={item.title || item.location_tag || "Gallery"}
+        alt={label}
         fill
         className="object-cover"
         sizes="(max-width: 640px) 50vw, 25vw"
@@ -72,8 +91,18 @@ function MosaicTile({ item, span }: { item: GalleryMosaicItem; span: string }) {
           {item.title ? <p className="text-sm font-medium text-white">{item.title}</p> : null}
         </figcaption>
       )}
-    </figure>
+    </>
   );
+
+  if (href) {
+    return (
+      <Link href={href} className={className} aria-label={label}>
+        {media}
+      </Link>
+    );
+  }
+
+  return <figure className={className}>{media}</figure>;
 }
 
 function mosaicSpan(index: number, total: number) {

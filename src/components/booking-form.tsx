@@ -1,15 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { submitBookingRequest } from "@/app/admin/actions/bookings";
 import {
   buildBookingWhatsAppUrl,
-  formatOfferLabel,
-  offerSelectValue,
   type BookingOfferOption,
 } from "@/lib/booking-offers";
+import { BookingOfferPicker } from "@/components/booking-offer-picker";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 
 type BookingFormProps = {
@@ -27,7 +26,6 @@ export function BookingForm({
 }: BookingFormProps) {
   const t = useTranslations("booking");
   const tc = useTranslations("common");
-  const locale = useLocale();
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [successMeta, setSuccessMeta] = useState<{
@@ -36,13 +34,14 @@ export function BookingForm({
     fullName: string;
   } | null>(null);
 
-  const packages = offers.filter((o) => o.kind === "package");
-  const services = offers.filter((o) => o.kind === "service");
-  const upcoming = offers.filter((o) => o.kind === "upcoming");
-
   async function onSubmit(formData: FormData) {
     if (!formData.get("agreement")) {
       setErrorMsg(t("agreementRequired"));
+      setStatus("error");
+      return;
+    }
+    if (!String(formData.get("reference") || "").trim()) {
+      setErrorMsg(t("referencePlaceholder"));
       setStatus("error");
       return;
     }
@@ -111,7 +110,7 @@ export function BookingForm({
           <span>{t("preferredLanguage")}</span>
           <select
             name="preferred_language"
-            className="w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm sm:rounded-xl"
+            className="w-full min-w-0 max-w-full rounded-lg border border-[#d9cfc0] bg-white px-3 py-2.5 text-sm text-[#1f1a14] sm:rounded-xl"
           >
             <option value="">{t("languageAny")}</option>
             <option value="en">English</option>
@@ -120,48 +119,11 @@ export function BookingForm({
             <option value="other">{t("languageOther")}</option>
           </select>
         </label>
-        <label className="grid min-w-0 gap-1.5 text-sm sm:gap-2 md:col-span-2">
+        <div className="grid min-w-0 gap-1.5 text-sm sm:gap-2 md:col-span-2">
           <span>{t("reference")}</span>
-          <select
-            name="reference"
-            required
-            defaultValue={selectedValue || ""}
-            className="w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm sm:rounded-xl"
-          >
-            <option value="" disabled>
-              {t("referencePlaceholder")}
-            </option>
-            <option value="custom">{t("referenceCustom")}</option>
-            {packages.length > 0 && (
-              <optgroup label={t("referencePackages")}>
-                {packages.map((opt) => (
-                  <option key={offerSelectValue(opt)} value={offerSelectValue(opt)}>
-                    {formatOfferLabel(opt, locale)}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {upcoming.length > 0 && (
-              <optgroup label={t("referenceUpcoming")}>
-                {upcoming.map((opt) => (
-                  <option key={offerSelectValue(opt)} value={offerSelectValue(opt)}>
-                    {formatOfferLabel(opt, locale)}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {services.length > 0 && (
-              <optgroup label={t("referenceServices")}>
-                {services.map((opt) => (
-                  <option key={offerSelectValue(opt)} value={offerSelectValue(opt)}>
-                    {formatOfferLabel(opt, locale)}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-          </select>
+          <BookingOfferPicker offers={offers} defaultValue={selectedValue || ""} required />
           <span className="text-xs text-muted-foreground">{t("referenceHint")}</span>
-        </label>
+        </div>
       </div>
       <label className="grid min-w-0 gap-1.5 text-sm sm:gap-2">
         <span>{t("paymentNotes")}</span>
