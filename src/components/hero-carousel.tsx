@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
+import { AfghanistanLowerThird } from "@/components/animations/afghanistan-lower-third";
 
 const AUTO_INTERVAL_MS = 6000;
 const SLIDE_MS = 420;
@@ -193,7 +194,7 @@ export function HeroCarousel({
           >
             <ChevronRight className="h-5 w-5" />
           </button>
-          <div className="absolute bottom-6 start-1/2 z-20 flex -translate-x-1/2 gap-2">
+          <div className="absolute bottom-5 start-1/2 z-20 flex -translate-x-1/2 gap-2 sm:bottom-6">
             {items.map((_, i) => (
               <button
                 key={i}
@@ -238,6 +239,8 @@ export function HeroCarousel({
           </div>
         </div>
       </div>
+
+      <AfghanistanLowerThird />
     </section>
   );
 }

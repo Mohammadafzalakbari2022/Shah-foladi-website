@@ -359,4 +359,144 @@ button.pressable:active {
   transform: scale(0.97);
 }
 
+/* —— Travel motion accents —— */
+@keyframes afgLowerThirdPin {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.7);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes afgLowerThirdCopy {
+  0% {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes afgLowerThirdLine {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.afg-lower-third__pin {
+  animation: afgLowerThirdPin 0.85s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+
+.afg-lower-third__copy {
+  animation: afgLowerThirdCopy 0.7s ease-out 0.18s both;
+}
+
+.afg-lower-third__line {
+  transform-origin: left center;
+  animation: afgLowerThirdLine 0.55s ease-out 0.45s both;
+}
+
+[dir="rtl"] .afg-lower-third__line {
+  transform-origin: right center;
+}
+
+[dir="rtl"] .afg-lower-third__copy {
+  animation-name: afgLowerThirdCopyRtl;
+}
+
+@keyframes afgLowerThirdCopyRtl {
+  0% {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes highlandsDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes highlandsTrail {
+  0% {
+    stroke-dashoffset: 28;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.highlands-path__mountains {
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  animation: highlandsDraw 1.4s ease-out 0.2s forwards;
+}
+
+.highlands-path__trail {
+  animation: highlandsTrail 2.4s ease-in-out 0.8s infinite alternate;
+}
+
+@keyframes mapPinBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes mapPinRing {
+  0%,
+  100% {
+    transform: scale(0.75);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.15;
+  }
+}
+
+.map-pin-pulse__pin {
+  animation: mapPinBounce 1.8s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.map-pin-pulse__ring {
+  animation: mapPinRing 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .afg-lower-third__pin,
+  .afg-lower-third__copy,
+  .afg-lower-third__line,
+  .highlands-path__mountains,
+  .highlands-path__trail,
+  .map-pin-pulse__pin,
+  .map-pin-pulse__ring {
+    animation: none !important;
+  }
+
+  .highlands-path__mountains {
+    stroke-dashoffset: 0;
+  }
+}
+
 

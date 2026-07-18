@@ -24,6 +24,7 @@ import { ServiceCard } from "@/components/service-card";
 import { ReviewAvatar } from "@/components/review-avatar";
 import { ReviewForm } from "@/components/review-form";
 import { StarRating } from "@/components/star-rating";
+import { MapPinPulse } from "@/components/animations/map-pin-pulse";
 
 const HERO_FALLBACK: HeroSlide[] = [
   {
@@ -141,12 +142,13 @@ export default async function HomePage({
       .limit(4);
     faqPreview = (faqData ?? []) as FaqPreview[];
 
+    // Fetch 11 to detect "more than 10" without loading the full list on the homepage
     const { data: reviewData } = await supabase
       .from("visitor_reviews")
       .select("id, full_name, country, rating, review_text")
       .eq("is_published", true)
       .order("created_at", { ascending: false })
-      .limit(12);
+      .limit(11);
     visitorReviews = (reviewData ?? []) as VisitorReview[];
   } catch {
     // placeholders
@@ -168,6 +170,14 @@ export default async function HomePage({
       ];
 
   const testimonials = Array.isArray(settings.testimonials) ? settings.testimonials : [];
+  // ≤10 reviews → show all (max 10). >10 → show 5 + “read more”.
+  const reviewPreviewLimit = visitorReviews.length > 10 ? 5 : Math.min(visitorReviews.length, 10);
+  const visibleReviews = visitorReviews.slice(0, reviewPreviewLimit);
+  const testimonialPreviewLimit = testimonials.length > 10 ? 5 : Math.min(testimonials.length, 10);
+  const visibleTestimonials = testimonials.slice(0, testimonialPreviewLimit);
+  const showMoreReviews =
+    visitorReviews.length > reviewPreviewLimit ||
+    (visitorReviews.length === 0 && testimonials.length > testimonialPreviewLimit);
   const whyIcons: LucideIcon[] = [Compass, ShieldCheck, MapPinned, HeartHandshake];
 
   /*
@@ -185,7 +195,10 @@ export default async function HomePage({
 
       <section className="border-b border-border bg-muted/40">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 py-3 text-center text-sm text-muted-foreground md:px-6">
-          <span>{t("sections.trustLocal")}</span>
+          <span className="inline-flex items-center gap-2">
+            <MapPinPulse className="h-8 w-8 scale-90" />
+            {t("sections.trustLocal")}
+          </span>
           <span className="hidden text-border sm:inline">|</span>
           <span>{t("sections.trustCustom")}</span>
           <span className="hidden text-border sm:inline">|</span>
@@ -330,15 +343,22 @@ export default async function HomePage({
       {(visitorReviews.length > 0 || testimonials.length > 0) && (
         <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">
           <ScrollReveal>
-            <div className="mb-10">
-              <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-                <MessageSquareQuote className="h-5 w-5" aria-hidden />
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                  <MessageSquareQuote className="h-5 w-5" aria-hidden />
+                </div>
+                <h2 className="text-3xl font-semibold tracking-tight">{t("sections.testimonials")}</h2>
               </div>
-              <h2 className="text-3xl font-semibold tracking-tight">{t("sections.testimonials")}</h2>
+              {showMoreReviews ? (
+                <Link href="/reviews" className="pressable text-sm font-medium text-primary hover:underline">
+                  {t("sections.readMoreReviews")}
+                </Link>
+              ) : null}
             </div>
           </ScrollReveal>
           <div className="grid gap-6 md:grid-cols-2">
-            {visitorReviews.map((item, i) => (
+            {visibleReviews.map((item, i) => (
               <ScrollReveal key={item.id} delay={i * 60}>
                 <blockquote className="pressable rounded-3xl border border-border bg-card p-6">
                   <MessageSquareQuote className="mb-3 h-5 w-5 text-primary/50" aria-hidden />
@@ -361,7 +381,7 @@ export default async function HomePage({
               </ScrollReveal>
             ))}
             {visitorReviews.length === 0 &&
-              testimonials.map((item, i) => (
+              visibleTestimonials.map((item, i) => (
                 <ScrollReveal key={`${item.name}-${i}`} delay={i * 80}>
                   <blockquote className="pressable rounded-3xl border border-border bg-card p-6">
                     <MessageSquareQuote className="mb-3 h-5 w-5 text-primary/50" aria-hidden />
@@ -381,6 +401,13 @@ export default async function HomePage({
                 </ScrollReveal>
               ))}
           </div>
+          {showMoreReviews ? (
+            <div className="mt-8 text-center md:hidden">
+              <Link href="/reviews" className="pressable text-sm font-medium text-primary hover:underline">
+                {t("sections.readMoreReviews")}
+              </Link>
+            </div>
+          ) : null}
         </section>
       )}
 

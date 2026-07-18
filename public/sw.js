@@ -1,4 +1,4 @@
-const CACHE = "shah-foladi-static-v6";
+const CACHE = "shah-foladi-static-v7";
 
 const PRECACHE = [
   "/manifest.webmanifest",
@@ -33,49 +33,63 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  const isDocument =
-    request.mode === "navigate" || request.headers.get("accept")?.includes("text/html");
-
-  // Always fetch fresh HTML so deployments show up immediately
-  if (isDocument) {
+  // Only real page navigations — do NOT treat RSC/data fetches as documents
+  // (Accept: text/html on those caused false 503 "Offline" on /gallery etc.)
+  if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(() =>
-        new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } }),
-      ),
+      fetch(request).catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        return new Response(
+          "<!doctype html><title>Offline</title><p>You appear to be offline. Please try again.</p>",
+          { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } },
+        );
+      }),
     );
     return;
   }
 
-  // Network-first for Next.js bundles
-  if (url.pathname.startsWith("/_next/")) {
+  // Network-first for Next.js bundles / RSC / data
+  if (
+    url.pathname.startsWith("/_next/") ||
+    url.searchParams.has("_rsc") ||
+    request.headers.get("rsc") === "1" ||
+    request.headers.get("next-router-prefetch") === "1"
+  ) {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          if (response.ok && url.pathname.startsWith("/_next/static/")) {
             const clone = response.clone();
             caches.open(CACHE).then((cache) => cache.put(request, clone));
           }
           return response;
         })
-        .catch(() => caches.match(request)),
+        .catch(() => caches.match(request).then((c) => c || Response.error())),
     );
     return;
   }
 
-  // Cache static assets only
-  event.respondWith(
-    caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request)
-          .then((response) => {
-            if (response.ok && /\.(png|jpe?g|webp|ico|svg|woff2?)$/i.test(url.pathname)) {
-              const clone = response.clone();
-              caches.open(CACHE).then((cache) => cache.put(request, clone));
-            }
-            return response;
-          })
-          .catch(() => new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } })),
-    ),
-  );
+  // Cache-first for static image/font assets only
+  if (/\.(png|jpe?g|webp|ico|svg|woff2?|gif|avif)$/i.test(url.pathname)) {
+    event.respondWith(
+      caches.match(request).then(
+        (cached) =>
+          cached ||
+          fetch(request)
+            .then((response) => {
+              if (response.ok) {
+                const clone = response.clone();
+                caches.open(CACHE).then((cache) => cache.put(request, clone));
+              }
+              return response;
+            })
+            .catch(() => caches.match(request).then((c) => c || Response.error())),
+      ),
+    );
+    return;
+  }
+
+  // Default: network only (no fake 503 for API/locale routes)
+  event.respondWith(fetch(request));
 });

@@ -25,7 +25,9 @@
     "teamTitle": "Our team",
     "teamDescription": "Meet the Shah Foladi guides and travel team.",
     "upcomingTitle": "Upcoming group tours",
-    "upcomingDescription": "See upcoming Afghanistan group tour dates with Shah Foladi Travel."
+    "upcomingDescription": "See upcoming Afghanistan group tour dates with Shah Foladi Travel.",
+    "reviewsTitle": "Traveler reviews",
+    "reviewsDescription": "Read reviews from travelers who explored Afghanistan with Shah Foladi Travel."
   },
   "nav": {
     "home": "Home",
@@ -106,7 +108,8 @@
     "trustSupport": "WhatsApp support",
     "faqPreview": "Quick answers",
     "faqPreviewDesc": "Find answers quickly and explore with confidence.",
-    "seeAllFaq": "See all FAQs →"
+    "seeAllFaq": "See all FAQs →",
+    "readMoreReviews": "Read more reviews →"
   },
   "features": {
     "expertGuides": "Expert local guides",
@@ -264,7 +267,11 @@
     "faqDesc": "Find answers quickly and explore with confidence.",
     "upcomingTours": "Upcoming tours",
     "upcomingToursDesc": "Dated group departures you can join, or ask us about a private alternative.",
-    "highlights": "Highlights"
+    "highlights": "Highlights",
+    "reviews": "Traveler reviews",
+    "reviewsDesc": "Honest feedback from guests who traveled with Shah Foladi across Afghanistan.",
+    "reviewsEmpty": "No published reviews yet.",
+    "reviewsBackHome": "← Back to home"
   },
   "packageDetail": {
     "tourItinerary": "Tour itinerary",

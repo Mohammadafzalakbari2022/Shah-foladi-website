@@ -10,6 +10,7 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import { PackageDropdown, type NavTourItem } from "./package-dropdown";
 import { DestinationsDropdown } from "./destinations-dropdown";
 import { HeaderSearch } from "./header-search";
+import { HighlandsPathMark } from "./animations/highlands-path";
 import type { CatalogItem } from "@/lib/catalog-search";
 
 /** Transparent master logo — overridden when Admin uploads a logo. */
@@ -72,13 +73,16 @@ function BrandMark({
           priority
         />
       </span>
-      <span
-        className={cn(
-          "rounded-md bg-[color-mix(in_srgb,var(--primary)_88%,#2a2a2a)] px-2 py-0.5 text-center font-semibold uppercase leading-none tracking-[0.12em] text-primary-foreground shadow-sm",
-          compact ? "max-w-[13rem] text-[8px]" : "max-w-[15rem] text-[9px] xl:text-[10px]",
-        )}
-      >
-        {t("tagline")}
+      <span className={cn("inline-flex flex-col items-center", compact ? "gap-1" : "gap-1")}>
+        <span
+          className={cn(
+            "rounded-md bg-[color-mix(in_srgb,var(--primary)_88%,#2a2a2a)] px-2 py-0.5 text-center font-semibold uppercase leading-none tracking-[0.12em] text-primary-foreground shadow-sm",
+            compact ? "max-w-[13rem] text-[8px]" : "max-w-[15rem] text-[9px] xl:text-[10px]",
+          )}
+        >
+          {t("tagline")}
+        </span>
+        <HighlandsPathMark compact={compact} />
       </span>
     </Link>
   );
