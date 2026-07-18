@@ -240,7 +240,7 @@ export function HeroCarousel({
         </div>
       </div>
 
-      <AfghanistanLowerThird />
+      <AfghanistanLowerThird key={index} />
     </section>
   );
 }

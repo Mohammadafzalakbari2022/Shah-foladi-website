@@ -1,77 +1,72 @@
 /**
- * Generate favicon + PWA icons from the transparent brand logo.
+ * Install favicon + PWA icons from the root Exact Logo Web Icons pack.
  * Run: npm run icons
+ *
+ * Never overwrite favicon.ico with PNG bytes — always copy the pack’s real ICO.
  */
-import sharp from "sharp";
-import { mkdir, writeFile, copyFile } from "node:fs/promises";
+import { mkdir, copyFile, access } from "node:fs/promises";
 import path from "node:path";
 
-const ROOT = path.resolve("public");
-const SOURCE = path.join(ROOT, "brand", "logo-transparent.png");
-const ICONS = path.join(ROOT, "icons");
+const ROOT = path.resolve(".");
+const PACK = path.join(ROOT, "Shah-Foladi-Exact-Logo-Web-Icons");
+const PUBLIC = path.join(ROOT, "public");
+const ICONS = path.join(PUBLIC, "icons");
+const APP = path.join(ROOT, "src", "app");
 
-const SIZES = [
-  { file: "favicon-16x16.png", size: 16, pad: 0.08 },
-  { file: "favicon-32x32.png", size: 32, pad: 0.08 },
-  { file: "apple-touch-icon.png", size: 180, pad: 0.1, solidBg: true },
-  { file: "pwa-192x192.png", size: 192, pad: 0.1 },
-  { file: "pwa-512x512.png", size: 512, pad: 0.1 },
-  { file: "maskable-192x192.png", size: 192, pad: 0.18, solidBg: true },
-  { file: "maskable-512x512.png", size: 512, pad: 0.18, solidBg: true },
-  { file: "icon-192x192.png", size: 192, pad: 0.1 },
-  { file: "icon-512x512.png", size: 512, pad: 0.1 },
+const PACK_ICONS = [
+  "favicon-16x16.png",
+  "favicon-32x32.png",
+  "apple-touch-icon.png",
+  "pwa-192x192.png",
+  "pwa-512x512.png",
+  "maskable-192x192.png",
+  "maskable-512x512.png",
+  "icon-16x16.png",
+  "icon-32x32.png",
+  "icon-48x48.png",
+  "icon-72x72.png",
+  "icon-96x96.png",
+  "icon-128x128.png",
+  "icon-144x144.png",
+  "icon-152x152.png",
+  "icon-180x180.png",
+  "icon-192x192.png",
+  "icon-384x384.png",
+  "icon-512x512.png",
 ];
 
-async function renderIcon(size, padRatio, solidBg = false) {
-  const padding = Math.round(size * padRatio);
-  const inner = Math.max(size - padding * 2, 1);
-  const bg = solidBg
-    ? { r: 224, g: 215, b: 201, alpha: 1 } // brand accent cream — readable on home screens
-    : { r: 0, g: 0, b: 0, alpha: 0 };
-
-  const logo = await sharp(SOURCE)
-    .resize(inner, inner, {
-      fit: "contain",
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
-    })
-    .png()
-    .toBuffer();
-
-  return sharp({
-    create: {
-      width: size,
-      height: size,
-      channels: 4,
-      background: bg,
-    },
-  })
-    .composite([{ input: logo, gravity: "centre" }])
-    .png()
-    .toBuffer();
+async function mustExist(file) {
+  try {
+    await access(file);
+  } catch {
+    throw new Error(`Missing icon pack file: ${file}`);
+  }
 }
 
 async function main() {
+  await mustExist(path.join(PACK, "favicon.ico"));
   await mkdir(ICONS, { recursive: true });
+  await mkdir(APP, { recursive: true });
 
-  for (const { file, size, pad, solidBg } of SIZES) {
-    const buf = await renderIcon(size, pad, solidBg);
-    const out = path.join(ICONS, file);
-    await writeFile(out, buf);
-    console.log("wrote", out);
+  // Real multi-size ICO (required for Chrome / Edge / Safari tab icons)
+  await copyFile(path.join(PACK, "favicon.ico"), path.join(PUBLIC, "favicon.ico"));
+  await copyFile(path.join(PACK, "favicon.ico"), path.join(APP, "favicon.ico"));
+
+  for (const file of PACK_ICONS) {
+    const src = path.join(PACK, "icons", file);
+    await mustExist(src);
+    await copyFile(src, path.join(ICONS, file));
   }
 
-  // Root favicon aliases used by Next metadata / browsers
-  const fav16 = await renderIcon(16, 0.08);
-  const fav32 = await renderIcon(32, 0.08);
-  await writeFile(path.join(ROOT, "favicon-16x16.png"), fav16);
-  await writeFile(path.join(ROOT, "favicon-32x32.png"), fav32);
-  await writeFile(path.join(ICONS, "favicon-16x16.png"), fav16);
-  await writeFile(path.join(ICONS, "favicon-32x32.png"), fav32);
-  // Browsers accept PNG bytes named .ico for modern Chrome/Edge/Safari
-  await writeFile(path.join(ROOT, "favicon.ico"), fav32);
-  // Keep a direct brand mark reference for link tags
-  await copyFile(SOURCE, path.join(ICONS, "brand-favicon.png"));
-  console.log("wrote favicon.ico + brand-favicon.png from logo-transparent.png");
+  // Root aliases some browsers request directly
+  await copyFile(path.join(PACK, "icons", "favicon-16x16.png"), path.join(PUBLIC, "favicon-16x16.png"));
+  await copyFile(path.join(PACK, "icons", "favicon-32x32.png"), path.join(PUBLIC, "favicon-32x32.png"));
+
+  // Convenience aliases used by older metadata / PWA code
+  await copyFile(path.join(PACK, "icons", "icon-192x192.png"), path.join(ICONS, "icon-192x192.png"));
+  await copyFile(path.join(PACK, "icons", "icon-512x512.png"), path.join(ICONS, "icon-512x512.png"));
+
+  console.log("Installed Exact Logo Web Icons pack → public/ + src/app/favicon.ico");
 }
 
 main().catch((err) => {
