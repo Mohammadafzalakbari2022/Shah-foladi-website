@@ -6,10 +6,8 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { localeLabels, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { ChevronDown, Menu, Search, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { PackageDropdown, type NavTourItem } from "./package-dropdown";
-import { SiteSearch } from "./site-search";
-import type { CatalogItem } from "@/lib/catalog-search";
 
 const DEFAULT_LOGO = "/brand/logo-source.png";
 
@@ -23,12 +21,10 @@ export function SiteHeader({
   logoUrl,
   packages = [],
   upcoming = [],
-  catalog = [],
 }: {
   logoUrl?: string | null;
   packages?: NavTourItem[];
   upcoming?: NavTourItem[];
-  catalog?: CatalogItem[];
 }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
@@ -38,21 +34,9 @@ export function SiteHeader({
   const [toursOpen, setToursOpen] = useState(true);
   const [packagesOpen, setPackagesOpen] = useState(true);
   const [upcomingOpen, setUpcomingOpen] = useState(true);
-  const [toursQuery, setToursQuery] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const logo = logoUrl || DEFAULT_LOGO;
-
-  const filteredPackages = packages.filter((pkg) => {
-    const q = toursQuery.trim().toLowerCase();
-    if (!q) return true;
-    return [itemTitle(pkg, locale), pkg.title_en, pkg.slug].join(" ").toLowerCase().includes(q);
-  });
-  const filteredUpcoming = upcoming.filter((tour) => {
-    const q = toursQuery.trim().toLowerCase();
-    if (!q) return true;
-    return [itemTitle(tour, locale), tour.title_en, tour.slug].join(" ").toLowerCase().includes(q);
-  });
 
   const closeMenu = () => {
     setOpen(false);
@@ -60,7 +44,6 @@ export function SiteHeader({
     setToursOpen(true);
     setPackagesOpen(true);
     setUpcomingOpen(true);
-    setToursQuery("");
   };
 
   const openMobileMenu = () => {
@@ -171,7 +154,6 @@ export function SiteHeader({
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <SiteSearch catalog={catalog} />
           <LocaleSwitcher current={locale} />
           <Link href="/book" className="btn-primary rounded-full px-4 py-2 text-sm font-medium">
             {t("nav.book")}
@@ -198,10 +180,6 @@ export function SiteHeader({
             className="fixed inset-x-0 top-[73px] z-50 max-h-[calc(100dvh-73px)] overflow-y-auto border-t border-border bg-background px-4 py-4 shadow-lg lg:hidden"
           >
             <nav className="flex flex-col gap-1">
-              <div className="mb-3">
-                <SiteSearch catalog={catalog} />
-              </div>
-
               <button
                 type="button"
                 className="flex items-center justify-between py-2.5 text-left text-base font-medium"
@@ -213,20 +191,6 @@ export function SiteHeader({
               </button>
               {toursOpen && (
                 <div className="mb-2 ms-2 flex flex-col gap-1 border-s border-border ps-3">
-                  <div className="mb-1 flex items-center gap-2 rounded-lg border border-border px-2 py-1.5">
-                    <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                    <input
-                      value={toursQuery}
-                      onChange={(e) => {
-                        setToursQuery(e.target.value);
-                        setPackagesOpen(true);
-                        setUpcomingOpen(true);
-                      }}
-                      placeholder={t("search.filterPackages")}
-                      className="w-full bg-transparent text-sm outline-none"
-                    />
-                  </div>
-
                   <button
                     type="button"
                     className="flex items-center justify-between py-2 text-left text-sm font-medium"
@@ -238,7 +202,7 @@ export function SiteHeader({
                   </button>
                   {packagesOpen && (
                     <div className="mb-1 ms-2 flex flex-col gap-0.5 border-s border-border ps-3">
-                      {filteredPackages.map((pkg) => (
+                      {packages.map((pkg) => (
                         <Link
                           key={pkg.slug}
                           href={`/packages/${pkg.slug}`}
@@ -248,14 +212,7 @@ export function SiteHeader({
                           {itemTitle(pkg, locale)}
                         </Link>
                       ))}
-                      {filteredPackages.length === 0 && (
-                        <p className="py-2 text-sm text-muted-foreground">{t("search.noResults")}</p>
-                      )}
-                      <Link
-                        href={toursQuery.trim() ? `/packages?q=${encodeURIComponent(toursQuery.trim())}` : "/packages"}
-                        onClick={closeMenu}
-                        className="py-2 text-sm font-medium text-primary"
-                      >
+                      <Link href="/packages" onClick={closeMenu} className="py-2 text-sm font-medium text-primary">
                         {t("nav.viewAllPackages")} →
                       </Link>
                     </div>
@@ -272,7 +229,7 @@ export function SiteHeader({
                   </button>
                   {upcomingOpen && (
                     <div className="mb-1 ms-2 flex flex-col gap-0.5 border-s border-border ps-3">
-                      {filteredUpcoming.map((tour) => (
+                      {upcoming.map((tour) => (
                         <Link
                           key={tour.slug}
                           href="/upcoming-tours"
@@ -282,18 +239,7 @@ export function SiteHeader({
                           {itemTitle(tour, locale)}
                         </Link>
                       ))}
-                      {filteredUpcoming.length === 0 && (
-                        <p className="py-2 text-sm text-muted-foreground">{t("search.noResults")}</p>
-                      )}
-                      <Link
-                        href={
-                          toursQuery.trim()
-                            ? `/upcoming-tours?q=${encodeURIComponent(toursQuery.trim())}`
-                            : "/upcoming-tours"
-                        }
-                        onClick={closeMenu}
-                        className="py-2 text-sm font-medium text-primary"
-                      >
+                      <Link href="/upcoming-tours" onClick={closeMenu} className="py-2 text-sm font-medium text-primary">
                         {t("nav.upcomingTours")} →
                       </Link>
                     </div>

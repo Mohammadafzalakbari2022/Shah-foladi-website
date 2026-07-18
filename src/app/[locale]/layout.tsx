@@ -51,89 +51,23 @@ export default async function LocaleLayout({
 
   let navPackages: NavTourItem[] = [];
   let navUpcoming: NavTourItem[] = [];
-  let catalog: CatalogItem[] = [];
   try {
     const supabase = await createClient();
-    const [{ data: packageRows }, { data: upcomingRows }, { data: destinationRows }] = await Promise.all([
+    const [{ data: packageRows }, { data: upcomingRows }] = await Promise.all([
       supabase
         .from("packages")
-        .select(
-          "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url, price_from, duration_days, province_slug, route_label",
-        )
+        .select("slug, title_en, title_dari, title_pashto, summary_en, route_label")
         .eq("is_published", true)
         .order("duration_days", { ascending: true }),
       supabase
         .from("tour_departures")
-        .select("slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, days, badge, image_url")
+        .select("slug, title_en, title_dari, title_pashto, summary_en")
         .eq("is_published", true)
         .order("start_date", { ascending: true }),
-      supabase
-        .from("destinations")
-        .select("slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url")
-        .eq("is_published", true)
-        .order("title_en"),
     ]);
 
-    navPackages = (packageRows ?? []).map((row) => ({
-      slug: row.slug,
-      title_en: row.title_en,
-      title_dari: row.title_dari,
-      title_pashto: row.title_pashto,
-      summary_en: row.summary_en,
-      route_label: row.route_label,
-    }));
-    navUpcoming = (upcomingRows ?? []).map((row) => ({
-      slug: row.slug,
-      title_en: row.title_en,
-      title_dari: row.title_dari,
-      title_pashto: row.title_pashto,
-      summary_en: row.summary_en,
-    }));
-
-    catalog = [
-      ...(packageRows ?? []).map((row) => ({
-        kind: "package" as const,
-        slug: row.slug,
-        title_en: row.title_en,
-        title_dari: row.title_dari,
-        title_pashto: row.title_pashto,
-        summary_en: row.summary_en,
-        summary_dari: row.summary_dari,
-        summary_pashto: row.summary_pashto,
-        href: `/packages/${row.slug}`,
-        image_url: row.image_url,
-        price_from: row.price_from,
-        duration_days: row.duration_days,
-        province_slug: row.province_slug,
-        route_label: row.route_label,
-      })),
-      ...(upcomingRows ?? []).map((row) => ({
-        kind: "upcoming" as const,
-        slug: row.slug,
-        title_en: row.title_en,
-        title_dari: row.title_dari,
-        title_pashto: row.title_pashto,
-        summary_en: row.summary_en,
-        summary_dari: row.summary_dari,
-        summary_pashto: row.summary_pashto,
-        href: "/upcoming-tours",
-        image_url: row.image_url,
-        duration_days: row.days,
-        route_label: row.badge,
-      })),
-      ...(destinationRows ?? []).map((row) => ({
-        kind: "destination" as const,
-        slug: row.slug,
-        title_en: row.title_en,
-        title_dari: row.title_dari,
-        title_pashto: row.title_pashto,
-        summary_en: row.summary_en,
-        summary_dari: row.summary_dari,
-        summary_pashto: row.summary_pashto,
-        href: `/destinations/${row.slug}`,
-        image_url: row.image_url,
-      })),
-    ];
+    navPackages = (packageRows ?? []) as NavTourItem[];
+    navUpcoming = (upcomingRows ?? []) as NavTourItem[];
   } catch {
     // fallback to empty nav lists
   }
@@ -155,7 +89,6 @@ export default async function LocaleLayout({
             logoUrl={settings.logo_url}
             packages={navPackages}
             upcoming={navUpcoming}
-            catalog={catalog}
           />
           <main className="flex-1 pb-20">{children}</main>
           <SiteFooterClient settings={settings} />
