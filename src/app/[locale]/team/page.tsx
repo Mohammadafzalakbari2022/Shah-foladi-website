@@ -40,7 +40,7 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: L
           <ScrollReveal key={String(member.id ?? member.name)} delay={i * 60}>
             <article className="group overflow-hidden rounded-3xl border border-border bg-card">
               {typeof member.image_url === "string" && member.image_url && (
-                <div className="media-zoom media-overlay relative aspect-[4/3]">
+                <div className="media-zoom relative aspect-[4/3]">
                   <Image src={member.image_url} alt={String(member.name)} fill className="object-cover" />
                 </div>
               )}

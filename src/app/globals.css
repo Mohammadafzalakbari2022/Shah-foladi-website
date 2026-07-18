@@ -133,9 +133,7 @@ button.btn-secondary:hover {
 }
 
 /*
-  Image effects from Peace Hope (Divi / The Grid):
-  1. Hover zoom ~1.06 (0.4s ease-in-out)
-  2. Soft white overlay fade-in on hover (gallery / media)
+  Image hover: gentle zoom only (no white wash — photo stays visible)
 */
 .media-zoom {
   overflow: hidden;
@@ -151,28 +149,7 @@ button.btn-secondary:hover {
 .group:hover .media-zoom > span > img,
 .media-zoom:hover img,
 .media-zoom:hover > span > img {
-  transform: scale(1.06);
-}
-
-.media-overlay {
-  position: relative;
-  overflow: hidden;
-}
-
-.media-overlay::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: rgba(255, 255, 255, 0.9);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-
-.media-overlay:hover::after,
-.group:hover .media-overlay::after {
-  opacity: 1;
+  transform: scale(1.05);
 }
 
 .scroll-reveal {
@@ -217,10 +194,6 @@ button.btn-secondary:hover {
   .group:hover .media-zoom img,
   .media-zoom:hover img {
     transform: none;
-  }
-
-  .media-overlay::after {
-    transition: none;
   }
 }
 

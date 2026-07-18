@@ -38,7 +38,7 @@ export function ContentCard({
       )}
     >
       <article>
-        <div className="media-zoom media-overlay relative aspect-[16/10] bg-muted">
+        <div className="media-zoom relative aspect-[16/10] bg-muted">
           <Image
             src={src}
             alt={title}

@@ -35,6 +35,10 @@ function navLinkClass(active: boolean) {
   );
 }
 
+/** Shared header rhythm: same gap above logo, logo↔tagline, and tagline↔search */
+const HEADER_GAP = "gap-1.5";
+const HEADER_PAD_Y = "pt-1.5 pb-1.5";
+
 function BrandMark({
   logo,
   compact = false,
@@ -49,24 +53,28 @@ function BrandMark({
     <Link
       href="/"
       onClick={onClick}
-      className="inline-flex flex-col items-center justify-center gap-0"
+      className={cn("inline-flex flex-col items-center justify-center", HEADER_GAP)}
       aria-label={t("brand")}
     >
-      <Image
-        src={logo}
-        alt={t("brand")}
-        width={compact ? 420 : 400}
-        height={compact ? 420 : 400}
-        className={cn(
-          "w-auto object-contain object-center",
-          /* Mobile/Android: larger mark; desktop balanced with nav */
-          compact ? "h-[9.25rem] sm:h-[9.75rem]" : "h-[8.5rem] xl:h-[9rem]",
-        )}
-        priority
-      />
+      {/* object-bottom packs the mark toward the tagline (trims empty PNG padding visually) */}
       <span
         className={cn(
-          "-mt-1 rounded-md bg-[color-mix(in_srgb,var(--primary)_88%,#2a2a2a)] px-2 py-0.5 text-center font-semibold uppercase leading-none tracking-[0.12em] text-primary-foreground shadow-sm",
+          "flex w-auto items-end justify-center overflow-hidden",
+          compact ? "h-[8.75rem] sm:h-[9.25rem]" : "h-[8rem] xl:h-[8.5rem]",
+        )}
+      >
+        <Image
+          src={logo}
+          alt={t("brand")}
+          width={compact ? 420 : 400}
+          height={compact ? 420 : 400}
+          className="h-full w-auto object-contain object-bottom"
+          priority
+        />
+      </span>
+      <span
+        className={cn(
+          "rounded-md bg-[color-mix(in_srgb,var(--primary)_88%,#2a2a2a)] px-2 py-0.5 text-center font-semibold uppercase leading-none tracking-[0.12em] text-primary-foreground shadow-sm",
           compact ? "max-w-[13rem] text-[8px]" : "max-w-[15rem] text-[9px] xl:text-[10px]",
         )}
       >
@@ -181,7 +189,12 @@ export function SiteHeader({
       )}
     >
       {/* Desktop — centered logo + tagline + search (Book inside search pill) */}
-      <div className="mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 pt-2.5 pb-2.5 lg:grid lg:px-6">
+      <div
+        className={cn(
+          "mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 lg:grid lg:px-6",
+          HEADER_PAD_Y,
+        )}
+      >
         <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
           <Link href="/" className={navLinkClass(pathname === "/" || pathname === "")}>
             {t("nav.home")}
@@ -193,7 +206,7 @@ export function SiteHeader({
           </Link>
         </nav>
 
-        <div className="mx-3 flex w-[360px] flex-col items-center gap-1.5 xl:w-[400px]">
+        <div className={cn("mx-3 flex w-[360px] flex-col items-center xl:w-[400px]", HEADER_GAP)}>
           <BrandMark logo={logo} />
           <HeaderSearch
             catalog={catalog}
@@ -257,7 +270,13 @@ export function SiteHeader({
       </div>
 
       {/* Mobile — logo + tagline, then one-line burger | search | Book */}
-      <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-3 pt-1.5 pb-2.5 lg:hidden">
+      <div
+        className={cn(
+          "mx-auto flex max-w-7xl flex-col px-3 lg:hidden",
+          HEADER_GAP,
+          HEADER_PAD_Y,
+        )}
+      >
         <div className="flex justify-center">
           <BrandMark logo={logo} compact onClick={closeMenu} />
         </div>
