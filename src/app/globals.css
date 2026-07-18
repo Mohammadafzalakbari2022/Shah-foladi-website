@@ -359,7 +359,7 @@ button.pressable:active {
   transform: scale(0.97);
 }
 
-/* —— I ♥ Afghanistan (hero) —— */
+/* —— I ♥ Afghanistan (hero souvenir sticker) —— */
 @keyframes iLoveHeartBounce {
   0%,
   100% {
@@ -381,23 +381,30 @@ button.pressable:active {
 
 @keyframes iLoveBadgeIn {
   0% {
-    transform: translateY(12px) scale(0.92);
+    transform: rotate(-2deg) translateY(12px) scale(0.92);
     opacity: 0.5;
   }
   100% {
-    transform: translateY(0) scale(1);
+    transform: rotate(-2deg) translateY(0) scale(1);
     opacity: 1;
   }
 }
 
 .i-love-afg {
+  background: linear-gradient(165deg, #fff8ef 0%, #f0e0cc 55%, #e8d4bc 100%);
+  border: 2px solid #c4a574;
+  border-radius: 4px 12px 4px 12px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.65) inset,
+    0 8px 20px rgba(0, 0, 0, 0.28);
+  transform: rotate(-2deg);
   animation: iLoveBadgeIn 0.7s cubic-bezier(0.22, 0.9, 0.28, 1) both;
 }
 
 .i-love-afg__heart {
   transform-origin: center;
   animation: iLoveHeartBounce 1.6s ease-in-out infinite;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.2));
 }
 
 @keyframes mapPinBounce {
