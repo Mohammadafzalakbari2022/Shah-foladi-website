@@ -153,7 +153,6 @@ export default async function LocaleLayout({
         <ThemeProvider>
           <SiteHeader
             logoUrl={settings.logo_url}
-            settings={settings}
             packages={navPackages}
             upcoming={navUpcoming}
             catalog={catalog}

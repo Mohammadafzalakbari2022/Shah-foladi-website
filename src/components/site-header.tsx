@@ -7,10 +7,8 @@ import { localeLabels, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
-import { SocialLinks } from "./social-links";
 import { PackageDropdown, type NavTourItem } from "./package-dropdown";
 import { SiteSearch } from "./site-search";
-import type { SiteSettings } from "@/lib/site-settings";
 import type { CatalogItem } from "@/lib/catalog-search";
 
 const DEFAULT_LOGO = "/brand/logo-source.png";
@@ -23,13 +21,11 @@ function itemTitle(item: NavTourItem, locale: Locale) {
 
 export function SiteHeader({
   logoUrl,
-  settings,
   packages = [],
   upcoming = [],
   catalog = [],
 }: {
   logoUrl?: string | null;
-  settings?: SiteSettings;
   packages?: NavTourItem[];
   upcoming?: NavTourItem[];
   catalog?: CatalogItem[];
@@ -350,7 +346,6 @@ export function SiteHeader({
               <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-border pt-4">
                 <LocaleSwitcher current={locale} />
               </div>
-              {settings && <SocialLinks settings={settings} variant="compact" className="pt-2" />}
             </nav>
           </div>
         </>

@@ -10,6 +10,7 @@ import type { LucideIcon } from "lucide-react";
 import { Compass, HeartHandshake, MapPinned, ShieldCheck } from "lucide-react";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import Image from "next/image";
+import { SocialLinks } from "@/components/social-links";
 
 const HERO_FALLBACK_IMAGES = [
   "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600",
@@ -270,6 +271,16 @@ export default async function HomePage({
           </div>
         </section>
       )}
+
+      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+        <ScrollReveal>
+          <div className="rounded-[2rem] border border-border bg-muted/20 px-8 py-10 md:px-12">
+            <h2 className="text-2xl font-semibold tracking-tight">{t("social.connectTitle")}</h2>
+            <p className="mt-2 max-w-2xl text-muted-foreground">{t("social.connectBody")}</p>
+            <SocialLinks settings={settings} className="mt-6" />
+          </div>
+        </ScrollReveal>
+      </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
         <ScrollReveal>

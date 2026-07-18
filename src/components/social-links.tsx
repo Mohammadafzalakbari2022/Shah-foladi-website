@@ -17,10 +17,10 @@ const SOCIAL_CONFIG: Array<{
   >;
 }> = [
   { key: "tiktok", label: "TikTok", field: "social_tiktok" },
+  { key: "youtube", label: "YouTube", field: "social_youtube" },
   { key: "instagram", label: "Instagram", field: "social_instagram" },
   { key: "facebook", label: "Facebook", field: "social_facebook" },
   { key: "x", label: "X", field: "social_x" },
-  { key: "youtube", label: "YouTube", field: "social_youtube" },
   { key: "linkedin", label: "LinkedIn", field: "social_linkedin" },
 ];
 
