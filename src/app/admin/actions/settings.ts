@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin/auth";
 import { getSiteSettings } from "@/lib/site-settings";
 import { brandAccent, brandPrimary, brandSecondary } from "@/lib/colors";
 import { BRAND_COLORS } from "@/lib/brand";
+import { actionFail, actionOk, type ActionResult } from "@/lib/admin/action-result";
 
 function parseJsonLines(raw: string) {
   return raw
@@ -14,26 +15,28 @@ function parseJsonLines(raw: string) {
 }
 
 function parseWhyUs(raw: string) {
-  // Format: Title | Body  (one per line)
-  return parseJsonLines(raw).map((line) => {
-    const [title, ...rest] = line.split("|");
-    return { title: title.trim(), body: rest.join("|").trim() };
-  }).filter((row) => row.title);
+  return parseJsonLines(raw)
+    .map((line) => {
+      const [title, ...rest] = line.split("|");
+      return { title: title.trim(), body: rest.join("|").trim() };
+    })
+    .filter((row) => row.title);
 }
 
 function parseTestimonials(raw: string) {
-  // Format: Quote | Name | Country
-  return parseJsonLines(raw).map((line) => {
-    const parts = line.split("|").map((p) => p.trim());
-    return {
-      quote: parts[0] ?? "",
-      name: parts[1] ?? "",
-      country: parts[2] || undefined,
-    };
-  }).filter((row) => row.quote && row.name);
+  return parseJsonLines(raw)
+    .map((line) => {
+      const parts = line.split("|").map((p) => p.trim());
+      return {
+        quote: parts[0] ?? "",
+        name: parts[1] ?? "",
+        country: parts[2] || undefined,
+      };
+    })
+    .filter((row) => row.quote && row.name);
 }
 
-export async function updateSiteSettings(formData: FormData) {
+export async function updateSiteSettings(formData: FormData): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
 
   let logoUrl: string | null = null;
@@ -41,9 +44,9 @@ export async function updateSiteSettings(formData: FormData) {
   if (logoFile instanceof File && logoFile.size > 0) {
     const { uploadAdminFile } = await import("@/lib/admin/upload");
     const uploaded = await uploadAdminFile(logoFile, "brand");
-    if (uploaded.ok) logoUrl = uploaded.url;
+    if (!uploaded.ok) return actionFail(uploaded.error);
+    logoUrl = uploaded.url;
   } else {
-    // Keep current logo when no new file is uploaded
     const current = await getSiteSettings();
     logoUrl = current.logo_url;
   }
@@ -87,17 +90,20 @@ export async function updateSiteSettings(formData: FormData) {
     updated_at: new Date().toISOString(),
   };
 
-  await supabase.from("site_settings").update(payload).eq("id", 1);
+  const { error } = await supabase.from("site_settings").update(payload).eq("id", 1);
+  if (error) return actionFail(error.message);
+
   revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
   for (const locale of ["en", "dari", "ps"]) {
     revalidatePath(`/${locale}`, "layout");
   }
+  return actionOk("Settings saved");
 }
 
-export async function updateLegalDocument(docType: string, formData: FormData) {
+export async function updateLegalDocument(docType: string, formData: FormData): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
-  await supabase
+  const { error } = await supabase
     .from("legal_documents")
     .update({
       title_en: String(formData.get("title_en")),
@@ -109,6 +115,10 @@ export async function updateLegalDocument(docType: string, formData: FormData) {
       updated_at: new Date().toISOString(),
     })
     .eq("doc_type", docType);
+
+  if (error) return actionFail(error.message);
+
   revalidatePath("/admin/agreements");
   revalidatePath("/en/agreements");
+  return actionOk("Agreement saved");
 }

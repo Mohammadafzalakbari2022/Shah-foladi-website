@@ -1,5 +1,6 @@
 import { AdminHeader } from "@/components/admin/admin-header";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { AdminFeedbackProvider } from "@/components/admin/admin-feedback";
 import { requireAdmin } from "@/lib/admin/auth";
 
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
@@ -11,12 +12,14 @@ export default async function AdminPanelLayout({ children }: { children: React.R
     .eq("admin_seen", false);
 
   return (
-    <div className="min-h-screen bg-muted/30 lg:flex">
-      <AdminSidebar unseenBookings={count ?? 0} />
-      <div className="min-w-0 flex-1 lg:ps-0">
-        <AdminHeader email={user.email ?? ""} />
-        <main className="p-4 sm:p-6 lg:p-8">{children}</main>
+    <AdminFeedbackProvider>
+      <div className="min-h-screen bg-muted/30 lg:flex">
+        <AdminSidebar unseenBookings={count ?? 0} />
+        <div className="min-w-0 flex-1 lg:ps-0">
+          <AdminHeader email={user.email ?? ""} />
+          <main className="p-4 sm:p-6 lg:p-8">{children}</main>
+        </div>
       </div>
-    </div>
+    </AdminFeedbackProvider>
   );
 }

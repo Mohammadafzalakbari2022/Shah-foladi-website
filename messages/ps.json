@@ -333,10 +333,17 @@
       "new": "نوی",
       "seen": "لیدل شوی",
       "newBadge": "نوی",
-      "confirmDelete": "دا توکی ړنګ شي؟",
+      "confirmDelete": "دا توکی د تل لپاره ړنګ شي؟ دا کار بیرته نه کیږي.",
       "confirmDeleteStop": "دا تمځای ړنګ شي؟",
-      "confirmDeleteImage": "ړنګول؟",
-      "loading": "په بارولو کې..."
+      "confirmDeleteImage": "دا انځور د تل لپاره ړنګ شي؟",
+      "loading": "په بارولو کې...",
+      "saved": "بدلونونه خوندي شول",
+      "saveFailed": "خوندي نشول",
+      "deleted": "ړنګ شو",
+      "deleteFailed": "ړنګ نشو",
+      "confirmTitle": "مهرباني وکړئ تایید کړئ",
+      "saving": "خوندي کیږي…",
+      "cancel": "فسخ"
     },
     "bookings": {
       "title": "د رزرو غوښتنې",

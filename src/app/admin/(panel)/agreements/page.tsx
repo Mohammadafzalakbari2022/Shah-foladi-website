@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { updateLegalDocument } from "@/app/admin/actions/settings";
 import { getTranslations } from "next-intl/server";
+import { AdminSubmitForm } from "@/components/admin/admin-submit-form";
 
 export default async function AdminAgreementsPage() {
   const { supabase } = await requireAdmin();
@@ -12,9 +13,10 @@ export default async function AdminAgreementsPage() {
     <div className="space-y-8">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
       {(data ?? []).map((doc) => (
-        <form
+        <AdminSubmitForm
           key={doc.id}
           action={updateLegalDocument.bind(null, doc.doc_type)}
+          successMessage="Agreement saved"
           className="grid gap-4 rounded-2xl border border-border bg-card p-6"
         >
           <h2 className="font-medium capitalize">{doc.doc_type.replace("_", " ")}</h2>
@@ -27,7 +29,7 @@ export default async function AdminAgreementsPage() {
           <button type="submit" className="w-fit rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground">
             {tc("save")}
           </button>
-        </form>
+        </AdminSubmitForm>
       ))}
     </div>
   );

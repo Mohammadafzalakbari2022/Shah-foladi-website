@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useTransition, type ReactNode } from "react";
 import type { ContentTable } from "@/app/admin/actions/content";
 import { AFGHAN_PROVINCES } from "@/lib/provinces";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { SERVICE_ICON_OPTIONS } from "@/lib/service-icons";
+import { useAdminFeedback } from "@/components/admin/admin-feedback";
+import type { ActionResult } from "@/lib/admin/action-result";
 
 type Props = {
   table: ContentTable;
@@ -15,8 +17,8 @@ type Props = {
   item: Record<string, unknown> | null;
   nameField?: boolean;
   extraFields?: string[];
-  upsertAction: (table: ContentTable, fd: FormData, id?: string) => Promise<void>;
-  deleteAction: (table: ContentTable, id: string) => Promise<void>;
+  upsertAction: (table: ContentTable, fd: FormData, id?: string) => Promise<ActionResult | void>;
+  deleteAction: (table: ContentTable, id: string) => Promise<ActionResult | void>;
   children?: ReactNode;
 };
 
@@ -31,6 +33,8 @@ export function ContentEditForm({
   children,
 }: Props) {
   const router = useRouter();
+  const feedback = useAdminFeedback();
+  const [pending, startTransition] = useTransition();
   const t = useTranslations("admin.content");
   const tc = useTranslations("admin.common");
   const id = item?.id as string | undefined;
@@ -41,13 +45,19 @@ export function ContentEditForm({
 
   return (
     <form
-      action={async (fd) => {
-        await upsertAction(table, fd, id);
-        router.push(adminPath);
-        router.refresh();
+      action={(fd) => {
+        startTransition(async () => {
+          const ok = await feedback.run(() => upsertAction(table, fd, id), {
+            successMessage: id ? "Changes saved" : "Created successfully",
+          });
+          if (!ok) return;
+          router.push(adminPath);
+          router.refresh();
+        });
       }}
       encType="multipart/form-data"
       className="mx-auto max-w-3xl space-y-6"
+      aria-busy={pending}
     >
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">{id ? tc("edit") : tc("new")}</h1>
@@ -245,18 +255,36 @@ export function ContentEditForm({
       {children}
 
       <div className="flex gap-3">
-        <button type="submit" className="rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">
-          {tc("save")}
+        <button
+          type="submit"
+          disabled={pending}
+          className="rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground disabled:opacity-60"
+        >
+          {pending ? "Saving…" : tc("save")}
         </button>
         {id && (
           <button
             type="button"
-            className="rounded-full border border-red-300 px-6 py-2 text-sm text-red-600"
-            onClick={async () => {
-              if (confirm(tc("confirmDelete"))) {
-                await deleteAction(table, id);
+            disabled={pending}
+            className="rounded-full border border-red-300 px-6 py-2 text-sm text-red-600 disabled:opacity-60"
+            onClick={() => {
+              startTransition(async () => {
+                const confirmed = await feedback.confirm({
+                  title: "Delete this item?",
+                  message: tc("confirmDelete"),
+                  confirmLabel: tc("delete"),
+                  cancelLabel: "Cancel",
+                  danger: true,
+                });
+                if (!confirmed) return;
+                const ok = await feedback.run(() => deleteAction(table, id), {
+                  successMessage: "Deleted",
+                  errorMessage: "Could not delete",
+                });
+                if (!ok) return;
                 router.push(adminPath);
-              }
+                router.refresh();
+              });
             }}
           >
             {tc("delete")}

@@ -24,7 +24,7 @@ export default async function AdminContactDetailPage({ params }: { params: Promi
 
   async function removeContact() {
     "use server";
-    await deleteContact(id);
+    return deleteContact(id);
   }
 
   return (
@@ -39,7 +39,9 @@ export default async function AdminContactDetailPage({ params }: { params: Promi
         <div className="flex items-center gap-3">
           <AdminDeleteButton
             label="Delete"
-            confirmMessage="Delete this contact message permanently?"
+            confirmTitle="Delete contact?"
+            confirmMessage="Delete this contact message permanently? This cannot be undone."
+            successMessage="Contact deleted"
             redirectTo="/admin/contacts"
             action={removeContact}
           />

@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/admin/auth";
 import { getSiteSettings } from "@/lib/site-settings";
 import { notifyAdminNewBooking } from "@/lib/admin/notify";
 import { parseOfferSelectValue } from "@/lib/booking-offers";
+import { actionFail, actionOk } from "@/lib/admin/action-result";
 
 export async function submitBookingRequest(formData: FormData) {
   const supabase = (await import("@/lib/supabase/server")).createClient;
@@ -106,39 +107,49 @@ export async function submitBookingRequest(formData: FormData) {
 
 export async function markBookingSeen(id: string) {
   const { supabase } = await requireAdmin();
-  await supabase.from("booking_requests").update({ admin_seen: true }).eq("id", id);
+  const { error } = await supabase.from("booking_requests").update({ admin_seen: true }).eq("id", id);
+  if (error) return actionFail(error.message);
   revalidatePath("/admin/bookings");
   revalidatePath("/admin");
+  return actionOk("Marked as seen");
 }
 
 export async function updateBookingNotes(id: string, adminNotes: string) {
   const { supabase } = await requireAdmin();
-  await supabase.from("booking_requests").update({ admin_notes: adminNotes }).eq("id", id);
+  const { error } = await supabase.from("booking_requests").update({ admin_notes: adminNotes }).eq("id", id);
+  if (error) return actionFail(error.message);
   revalidatePath(`/admin/bookings/${id}`);
+  return actionOk("Notes saved");
 }
 
 export async function updateBookingStatus(id: string, status: string) {
   const { supabase } = await requireAdmin();
   const { BOOKING_STATUSES } = await import("@/lib/booking-offers");
   if (!(BOOKING_STATUSES as readonly string[]).includes(status)) {
-    return;
+    return actionFail("Invalid booking status");
   }
-  await supabase.from("booking_requests").update({ status }).eq("id", id);
+  const { error } = await supabase.from("booking_requests").update({ status }).eq("id", id);
+  if (error) return actionFail(error.message);
   revalidatePath(`/admin/bookings/${id}`);
   revalidatePath("/admin/bookings");
   revalidatePath("/admin");
+  return actionOk("Status updated");
 }
 
 export async function deleteBooking(id: string) {
   const { supabase } = await requireAdmin();
-  await supabase.from("booking_requests").delete().eq("id", id);
+  const { error } = await supabase.from("booking_requests").delete().eq("id", id);
+  if (error) return actionFail(error.message);
   revalidatePath("/admin/bookings");
   revalidatePath("/admin");
+  return actionOk("Booking deleted");
 }
 
 export async function deleteContact(id: string) {
   const { supabase } = await requireAdmin();
-  await supabase.from("contact_submissions").delete().eq("id", id);
+  const { error } = await supabase.from("contact_submissions").delete().eq("id", id);
+  if (error) return actionFail(error.message);
   revalidatePath("/admin/contacts");
   revalidatePath("/admin");
+  return actionOk("Contact deleted");
 }

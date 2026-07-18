@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useTransition } from "react";
 import { upsertGalleryImage, deleteGalleryImage } from "@/app/admin/actions/content";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
+import { useAdminFeedback } from "@/components/admin/admin-feedback";
 
 type GalleryItem = {
   id: string;
@@ -16,18 +18,25 @@ type GalleryItem = {
 
 export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
   const router = useRouter();
+  const feedback = useAdminFeedback();
+  const [pending, startTransition] = useTransition();
   const t = useTranslations("admin.gallery");
   const tc = useTranslations("admin.common");
 
   return (
     <div className="space-y-6">
       <form
-        action={async (fd) => {
-          await upsertGalleryImage(fd);
-          router.refresh();
+        action={(fd) => {
+          startTransition(async () => {
+            const ok = await feedback.run(() => upsertGalleryImage(fd), {
+              successMessage: "Gallery image added",
+            });
+            if (ok) router.refresh();
+          });
         }}
         encType="multipart/form-data"
         className="grid gap-3 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2"
+        aria-busy={pending}
       >
         <input name="title_en" placeholder={t("titlePlaceholder")} className="rounded-lg border border-border px-3 py-2" />
         <input name="location_tag" placeholder="Location tag (e.g. Bamyan)" className="rounded-lg border border-border px-3 py-2" />
@@ -47,9 +56,13 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
         {items.map((item) => (
           <form
             key={item.id}
-            action={async (fd) => {
-              await upsertGalleryImage(fd, item.id);
-              router.refresh();
+            action={(fd) => {
+              startTransition(async () => {
+                const ok = await feedback.run(() => upsertGalleryImage(fd, item.id), {
+                  successMessage: "Gallery image updated",
+                });
+                if (ok) router.refresh();
+              });
             }}
             encType="multipart/form-data"
             className="rounded-xl border border-border bg-card p-4"
@@ -71,11 +84,22 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
                 <button
                   type="button"
                   className="text-sm text-red-600"
-                  onClick={async () => {
-                    if (confirm(tc("confirmDeleteImage"))) {
-                      await deleteGalleryImage(item.id);
-                      router.refresh();
-                    }
+                  onClick={() => {
+                    startTransition(async () => {
+                      const confirmed = await feedback.confirm({
+                        title: "Delete image?",
+                        message: tc("confirmDeleteImage"),
+                        confirmLabel: tc("delete"),
+                        cancelLabel: "Cancel",
+                        danger: true,
+                      });
+                      if (!confirmed) return;
+                      const ok = await feedback.run(() => deleteGalleryImage(item.id), {
+                        successMessage: "Image deleted",
+                        errorMessage: "Could not delete",
+                      });
+                      if (ok) router.refresh();
+                    });
                   }}
                 >
                   {tc("delete")}

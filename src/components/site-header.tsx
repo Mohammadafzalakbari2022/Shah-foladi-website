@@ -49,30 +49,20 @@ function BrandMark({
     <Link
       href="/"
       onClick={onClick}
-      className={cn(
-        "flex flex-col items-center justify-center text-center leading-none",
-        compact ? "gap-2.5" : "gap-3",
-      )}
+      className="inline-flex items-center justify-center"
+      aria-label={t("brand")}
     >
       <Image
         src={logo}
         alt={t("brand")}
-        width={compact ? 220 : 260}
-        height={compact ? 220 : 260}
+        width={compact ? 280 : 320}
+        height={compact ? 280 : 320}
         className={cn(
           "w-auto object-contain object-center",
-          compact ? "h-[5rem]" : "h-[6.25rem]",
+          compact ? "h-[6.5rem]" : "h-[8rem]",
         )}
         priority
       />
-      <span
-        className={cn(
-          "font-semibold tracking-wide text-foreground",
-          compact ? "text-[11px] leading-tight" : "text-[13px] leading-tight",
-        )}
-      >
-        {t("footer.agencyLine")}
-      </span>
     </Link>
   );
 }
@@ -143,16 +133,11 @@ export function SiteHeader({
     };
   }, [open]);
 
-  // Mobile: hide header while scrolling down, reveal again when scrolling up
+  // Hide header while scrolling down, reveal again when scrolling up (all screen sizes)
   useEffect(() => {
     lastScrollY.current = window.scrollY;
 
     const onScroll = () => {
-      if (window.matchMedia("(min-width: 1024px)").matches) {
-        setHeaderHidden(false);
-        lastScrollY.current = window.scrollY;
-        return;
-      }
       if (open) {
         setHeaderHidden(false);
         lastScrollY.current = window.scrollY;
@@ -199,7 +184,7 @@ export function SiteHeader({
           </Link>
         </nav>
 
-        <div className="mx-3 flex w-[340px] flex-col items-center gap-4 xl:w-[380px]">
+        <div className="mx-3 flex w-[340px] flex-col items-center gap-3 xl:w-[380px]">
           <BrandMark logo={logo} />
           <HeaderSearch catalog={catalog} className="w-full" compact />
         </div>
@@ -253,8 +238,8 @@ export function SiteHeader({
         </div>
       </div>
 
-      {/* Mobile top bar — logo + agency name + search */}
-      <div className="mx-auto flex max-w-7xl flex-col gap-3.5 px-3 pt-4 pb-3 lg:hidden">
+      {/* Mobile top bar — logo + search */}
+      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-3 pt-4 pb-3 lg:hidden">
         <div className="flex items-center justify-between gap-3">
           <button
             ref={toggleRef}

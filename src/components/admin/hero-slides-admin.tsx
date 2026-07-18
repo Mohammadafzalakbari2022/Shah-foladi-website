@@ -1,8 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 import { upsertHeroSlide, deleteHeroSlide } from "@/app/admin/actions/content";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
+import { useAdminFeedback } from "@/components/admin/admin-feedback";
 
 export type HeroSlideAdminRow = {
   id: string;
@@ -23,6 +25,8 @@ export type HeroSlideAdminRow = {
 
 export function HeroSlidesAdminClient({ items }: { items: HeroSlideAdminRow[] }) {
   const router = useRouter();
+  const feedback = useAdminFeedback();
+  const [pending, startTransition] = useTransition();
 
   return (
     <div className="space-y-8">
@@ -31,12 +35,17 @@ export function HeroSlidesAdminClient({ items }: { items: HeroSlideAdminRow[] })
       </p>
 
       <form
-        action={async (fd) => {
-          await upsertHeroSlide(fd);
-          router.refresh();
+        action={(fd) => {
+          startTransition(async () => {
+            const ok = await feedback.run(() => upsertHeroSlide(fd), {
+              successMessage: "Hero slide added",
+            });
+            if (ok) router.refresh();
+          });
         }}
         encType="multipart/form-data"
         className="grid gap-3 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2"
+        aria-busy={pending}
       >
         <h2 className="text-lg font-medium sm:col-span-2">Add hero slide</h2>
         <ImageUploadField
@@ -67,9 +76,13 @@ export function HeroSlidesAdminClient({ items }: { items: HeroSlideAdminRow[] })
         {items.map((item) => (
           <form
             key={item.id}
-            action={async (fd) => {
-              await upsertHeroSlide(fd, item.id);
-              router.refresh();
+            action={(fd) => {
+              startTransition(async () => {
+                const ok = await feedback.run(() => upsertHeroSlide(fd, item.id), {
+                  successMessage: "Hero slide updated",
+                });
+                if (ok) router.refresh();
+              });
             }}
             encType="multipart/form-data"
             className="grid gap-3 rounded-2xl border border-border bg-card p-6 sm:grid-cols-2"
@@ -105,11 +118,22 @@ export function HeroSlidesAdminClient({ items }: { items: HeroSlideAdminRow[] })
               <button
                 type="button"
                 className="rounded-full border border-red-300 px-4 py-2 text-sm text-red-600"
-                onClick={async () => {
-                  if (confirm("Delete this hero slide?")) {
-                    await deleteHeroSlide(item.id);
-                    router.refresh();
-                  }
+                onClick={() => {
+                  startTransition(async () => {
+                    const confirmed = await feedback.confirm({
+                      title: "Delete hero slide?",
+                      message: "Delete this hero slide permanently? This cannot be undone.",
+                      confirmLabel: "Delete",
+                      cancelLabel: "Cancel",
+                      danger: true,
+                    });
+                    if (!confirmed) return;
+                    const ok = await feedback.run(() => deleteHeroSlide(item.id), {
+                      successMessage: "Hero slide deleted",
+                      errorMessage: "Could not delete",
+                    });
+                    if (ok) router.refresh();
+                  });
                 }}
               >
                 Delete

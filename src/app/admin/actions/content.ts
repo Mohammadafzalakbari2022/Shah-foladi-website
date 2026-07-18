@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
 import { slugify } from "@/lib/admin/notify";
+import { actionFail, actionOk, type ActionResult } from "@/lib/admin/action-result";
 
 export type ContentTable =
   | "packages"
@@ -49,7 +50,11 @@ async function resolveImageUrl(formData: FormData, existingUrl?: string | null) 
   return hidden || existingUrl || null;
 }
 
-export async function upsertContent(table: ContentTable, formData: FormData, id?: string) {
+export async function upsertContent(
+  table: ContentTable,
+  formData: FormData,
+  id?: string,
+): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
   const title = String(
     formData.get("title_en") ?? formData.get("name_en") ?? formData.get("question_en") ?? formData.get("name") ?? "",
@@ -197,9 +202,11 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
 
   let packageId = id ?? null;
   if (id) {
-    await supabase.from(table).update(base).eq("id", id);
+    const { error } = await supabase.from(table).update(base).eq("id", id);
+    if (error) return actionFail(error.message);
   } else {
-    const { data: inserted } = await supabase.from(table).insert(base).select("id").single();
+    const { data: inserted, error } = await supabase.from(table).insert(base).select("id").single();
+    if (error) return actionFail(error.message);
     packageId = (inserted as { id?: string } | null)?.id ?? null;
   }
 
@@ -317,15 +324,18 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
   revalidatePath("/");
   revalidatePath("/en/packages");
   revalidatePath("/en/destinations");
+  return actionOk(id ? "Changes saved" : "Created successfully");
 }
 
-export async function deleteContent(table: ContentTable, id: string) {
+export async function deleteContent(table: ContentTable, id: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
-  await supabase.from(table).delete().eq("id", id);
+  const { error } = await supabase.from(table).delete().eq("id", id);
+  if (error) return actionFail(error.message);
   revalidatePath(adminPathFor[table]);
+  return actionOk("Deleted");
 }
 
-export async function upsertGalleryImage(formData: FormData, id?: string) {
+export async function upsertGalleryImage(formData: FormData, id?: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
 
   let imageUrl = String(formData.get("image_url") ?? "");
@@ -333,11 +343,11 @@ export async function upsertGalleryImage(formData: FormData, id?: string) {
   if (file instanceof File && file.size > 0) {
     const { uploadAdminFile } = await import("@/lib/admin/upload");
     const uploaded = await uploadAdminFile(file, "gallery");
-    if (!uploaded.ok) return { ok: false as const, error: uploaded.error };
+    if (!uploaded.ok) return actionFail(uploaded.error);
     imageUrl = uploaded.url;
   }
 
-  if (!imageUrl && !id) return { ok: false as const, error: "Please upload an image." };
+  if (!imageUrl && !id) return actionFail("Please upload an image.");
 
   const payload: Record<string, unknown> = {
     title_en: String(formData.get("title_en") ?? "") || null,
@@ -347,27 +357,34 @@ export async function upsertGalleryImage(formData: FormData, id?: string) {
   };
   if (imageUrl) payload.image_url = imageUrl;
 
-  if (id) await supabase.from("gallery_images").update(payload).eq("id", id);
-  else await supabase.from("gallery_images").insert(payload);
+  if (id) {
+    const { error } = await supabase.from("gallery_images").update(payload).eq("id", id);
+    if (error) return actionFail(error.message);
+  } else {
+    const { error } = await supabase.from("gallery_images").insert(payload);
+    if (error) return actionFail(error.message);
+  }
   revalidatePath("/admin/gallery");
   revalidatePath("/");
   revalidatePath("/en/gallery");
   revalidatePath("/dari/gallery");
   revalidatePath("/ps/gallery");
-  return { ok: true as const };
+  return actionOk(id ? "Gallery image updated" : "Gallery image added");
 }
 
-export async function deleteGalleryImage(id: string) {
+export async function deleteGalleryImage(id: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
-  await supabase.from("gallery_images").delete().eq("id", id);
+  const { error } = await supabase.from("gallery_images").delete().eq("id", id);
+  if (error) return actionFail(error.message);
   revalidatePath("/admin/gallery");
   revalidatePath("/");
   revalidatePath("/en/gallery");
   revalidatePath("/dari/gallery");
   revalidatePath("/ps/gallery");
+  return actionOk("Image deleted");
 }
 
-export async function upsertHeroSlide(formData: FormData, id?: string) {
+export async function upsertHeroSlide(formData: FormData, id?: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
 
   let imageUrl = String(formData.get("image_url") ?? "");
@@ -375,13 +392,13 @@ export async function upsertHeroSlide(formData: FormData, id?: string) {
   if (file instanceof File && file.size > 0) {
     const { uploadAdminFile } = await import("@/lib/admin/upload");
     const uploaded = await uploadAdminFile(file, "gallery");
-    if (!uploaded.ok) return { ok: false as const, error: uploaded.error };
+    if (!uploaded.ok) return actionFail(uploaded.error);
     imageUrl = uploaded.url;
   }
 
   const slideId = id || String(formData.get("id") ?? "") || undefined;
 
-  if (!imageUrl && !slideId) return { ok: false as const, error: "Please upload an image." };
+  if (!imageUrl && !slideId) return actionFail("Please upload an image.");
 
   const payload: Record<string, unknown> = {
     title_en: String(formData.get("title_en") ?? "").trim(),
@@ -398,20 +415,21 @@ export async function upsertHeroSlide(formData: FormData, id?: string) {
     is_published: formData.get("is_published") === "on",
   };
 
-  if (!payload.title_en) return { ok: false as const, error: "Title is required" };
+  if (!payload.title_en) return actionFail("Title is required");
 
   if (slideId) {
     if (!imageUrl) {
-      // keep existing image when editing without a new upload
       delete payload.image_url;
     } else {
       payload.image_url = imageUrl;
     }
-    await supabase.from("hero_slides").update(payload).eq("id", slideId);
+    const { error } = await supabase.from("hero_slides").update(payload).eq("id", slideId);
+    if (error) return actionFail(error.message);
   } else {
-    if (!imageUrl) return { ok: false as const, error: "Please upload an image." };
+    if (!imageUrl) return actionFail("Please upload an image.");
     payload.image_url = imageUrl;
-    await supabase.from("hero_slides").insert(payload);
+    const { error } = await supabase.from("hero_slides").insert(payload);
+    if (error) return actionFail(error.message);
   }
 
   revalidatePath("/admin/hero");
@@ -419,15 +437,17 @@ export async function upsertHeroSlide(formData: FormData, id?: string) {
   revalidatePath("/en");
   revalidatePath("/dari");
   revalidatePath("/ps");
-  return { ok: true as const };
+  return actionOk(slideId ? "Hero slide updated" : "Hero slide added");
 }
 
-export async function deleteHeroSlide(id: string) {
+export async function deleteHeroSlide(id: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
-  await supabase.from("hero_slides").delete().eq("id", id);
+  const { error } = await supabase.from("hero_slides").delete().eq("id", id);
+  if (error) return actionFail(error.message);
   revalidatePath("/admin/hero");
   revalidatePath("/");
   revalidatePath("/en");
   revalidatePath("/dari");
   revalidatePath("/ps");
+  return actionOk("Hero slide deleted");
 }

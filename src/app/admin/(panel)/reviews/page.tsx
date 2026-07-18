@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { AdminDataTable, AdminPageHeader } from "@/components/admin/admin-ui";
 import { StarRating } from "@/components/star-rating";
-import { deleteReview, setReviewPublished } from "@/app/admin/actions/reviews";
+import { ReviewRowActions } from "@/components/admin/review-row-actions";
 import { getTranslations } from "next-intl/server";
 
 export default async function AdminReviewsPage() {
@@ -51,28 +51,13 @@ export default async function AdminReviewsPage() {
               </span>
             </td>
             <td className="px-4 py-3">
-              <div className="flex flex-wrap gap-2">
-                <form
-                  action={async () => {
-                    "use server";
-                    await setReviewPublished(r.id, !r.is_published);
-                  }}
-                >
-                  <button type="submit" className="rounded-full border border-border px-3 py-1 text-xs hover:bg-muted">
-                    {r.is_published ? t("unpublish") : t("publish")}
-                  </button>
-                </form>
-                <form
-                  action={async () => {
-                    "use server";
-                    await deleteReview(r.id);
-                  }}
-                >
-                  <button type="submit" className="rounded-full border border-red-200 px-3 py-1 text-xs text-red-700 hover:bg-red-50">
-                    {t("delete")}
-                  </button>
-                </form>
-              </div>
+              <ReviewRowActions
+                id={r.id}
+                isPublished={Boolean(r.is_published)}
+                publishLabel={t("publish")}
+                unpublishLabel={t("unpublish")}
+                deleteLabel={t("delete")}
+              />
             </td>
           </tr>
         ))}

@@ -333,10 +333,17 @@
       "new": "جدید",
       "seen": "دیده شده",
       "newBadge": "جدید",
-      "confirmDelete": "این مورد حذف شود؟",
+      "confirmDelete": "این مورد برای همیشه حذف شود؟ این کار قابل بازگشت نیست.",
       "confirmDeleteStop": "این توقف حذف شود؟",
-      "confirmDeleteImage": "حذف شود؟",
-      "loading": "در حال بارگذاری..."
+      "confirmDeleteImage": "این تصویر برای همیشه حذف شود؟",
+      "loading": "در حال بارگذاری...",
+      "saved": "تغییرات ذخیره شد",
+      "saveFailed": "ذخیره نشد",
+      "deleted": "حذف شد",
+      "deleteFailed": "حذف نشد",
+      "confirmTitle": "لطفاً تأیید کنید",
+      "saving": "در حال ذخیره…",
+      "cancel": "لغو"
     },
     "bookings": {
       "title": "درخواست‌های رزرو",

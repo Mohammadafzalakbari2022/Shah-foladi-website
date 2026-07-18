@@ -15,7 +15,7 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
 
   async function removeBooking() {
     "use server";
-    await deleteBooking(id);
+    return deleteBooking(id);
   }
 
   return (
@@ -27,7 +27,9 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
         </div>
         <AdminDeleteButton
           label="Delete booking"
-          confirmMessage="Delete this booking permanently?"
+          confirmTitle="Delete booking?"
+          confirmMessage="Delete this booking permanently? This cannot be undone."
+          successMessage="Booking deleted"
           redirectTo="/admin/bookings"
           action={removeBooking}
         />

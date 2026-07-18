@@ -5,6 +5,7 @@ import { updateSiteSettings } from "@/app/admin/actions/settings";
 import { getTranslations } from "next-intl/server";
 import { ColorField } from "@/components/admin/color-field";
 import { BRAND_COLORS } from "@/lib/brand";
+import { AdminSubmitForm } from "@/components/admin/admin-submit-form";
 
 export default async function AdminSettingsPage() {
   await requireAdmin();
@@ -23,7 +24,12 @@ export default async function AdminSettingsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <form action={updateSiteSettings} encType="multipart/form-data" className="grid gap-4 rounded-2xl border border-border bg-card p-6">
+      <AdminSubmitForm
+        action={updateSiteSettings}
+        successMessage="Settings saved"
+        encType="multipart/form-data"
+        className="grid gap-4 rounded-2xl border border-border bg-card p-6"
+      >
         <h2 className="font-medium">{t("contact")}</h2>
         <Input label={t("whatsapp")} name="whatsapp" defaultValue={s.whatsapp ?? ""} />
         <Input label={t("phone")} name="phone" defaultValue={s.phone ?? ""} />
@@ -146,7 +152,7 @@ export default async function AdminSettingsPage() {
         <button type="submit" className="mt-4 w-fit rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">
           {t("save")}
         </button>
-      </form>
+      </AdminSubmitForm>
     </div>
   );
 }
