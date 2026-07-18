@@ -9,87 +9,89 @@ export default async function AdminOverviewPage() {
 
   const [
     { count: bookings },
-    { count: unseen },
+    { count: unseenBookings },
     { count: contacts },
     { count: packages },
     { count: destinations },
-    { count: hotels },
-    { count: guides },
-    { count: itineraries },
-    { count: blogPosts },
-    { count: galleryImages },
+    { count: services },
+    { count: team },
+    { count: faqs },
+    { count: tours },
+    { count: posts },
+    { count: gallery },
   ] = await Promise.all([
     supabase.from("booking_requests").select("*", { count: "exact", head: true }),
     supabase.from("booking_requests").select("*", { count: "exact", head: true }).eq("admin_seen", false),
     supabase.from("contact_submissions").select("*", { count: "exact", head: true }),
     supabase.from("packages").select("*", { count: "exact", head: true }),
     supabase.from("destinations").select("*", { count: "exact", head: true }),
-    supabase.from("hotels").select("*", { count: "exact", head: true }),
-    supabase.from("guides").select("*", { count: "exact", head: true }),
-    supabase.from("itineraries").select("*", { count: "exact", head: true }),
+    supabase.from("services").select("*", { count: "exact", head: true }),
+    supabase.from("team_members").select("*", { count: "exact", head: true }),
+    supabase.from("faqs").select("*", { count: "exact", head: true }),
+    supabase.from("tour_departures").select("*", { count: "exact", head: true }),
     supabase.from("blog_posts").select("*", { count: "exact", head: true }),
     supabase.from("gallery_images").select("*", { count: "exact", head: true }),
   ]);
 
-  const stats = [
+  const cards = [
     { label: t("bookingRequests"), value: bookings ?? 0, href: "/admin/bookings" },
-    { label: t("newUnseenBookings"), value: unseen ?? 0, href: "/admin/bookings" },
+    { label: t("newUnseenBookings"), value: unseenBookings ?? 0, href: "/admin/bookings" },
     { label: t("contactMessages"), value: contacts ?? 0, href: "/admin/contacts" },
     { label: tNav("packages"), value: packages ?? 0, href: "/admin/packages" },
+    { label: tNav("upcomingTours"), value: tours ?? 0, href: "/admin/upcoming-tours" },
     { label: tNav("destinations"), value: destinations ?? 0, href: "/admin/destinations" },
-    { label: tNav("hotels"), value: hotels ?? 0, href: "/admin/hotels" },
-    { label: tNav("guides"), value: guides ?? 0, href: "/admin/guides" },
-    { label: tNav("itineraries"), value: itineraries ?? 0, href: "/admin/itineraries" },
-    { label: tNav("blog"), value: blogPosts ?? 0, href: "/admin/blog" },
-    { label: tNav("gallery"), value: galleryImages ?? 0, href: "/admin/gallery" },
+    { label: tNav("services"), value: services ?? 0, href: "/admin/services" },
+    { label: tNav("team"), value: team ?? 0, href: "/admin/team" },
+    { label: tNav("faqs"), value: faqs ?? 0, href: "/admin/faqs" },
+    { label: tNav("blog"), value: posts ?? 0, href: "/admin/blog" },
+    { label: tNav("gallery"), value: gallery ?? 0, href: "/admin/gallery" },
   ];
 
-  const { data: recentBookings } = await supabase
+  const { data: recent } = await supabase
     .from("booking_requests")
-    .select("*")
+    .select("id, full_name, email, created_at, status")
     .order("created_at", { ascending: false })
     .limit(5);
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("title")}</h1>
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("description")}</p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {stats.map((s) => (
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {cards.map((card) => (
           <Link
-            key={s.label}
-            href={s.href}
-            className="rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40"
+            key={card.href + card.label}
+            href={card.href}
+            className="rounded-2xl border border-border bg-card p-5 transition hover:bg-muted/40"
           >
-            <p className="text-3xl font-semibold">{s.value}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{s.label}</p>
+            <p className="text-sm text-muted-foreground">{card.label}</p>
+            <p className="mt-2 text-3xl font-semibold">{card.value}</p>
           </Link>
         ))}
       </div>
 
-      <section className="rounded-2xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold">{t("recentBookings")}</h2>
-        <div className="mt-4 space-y-3">
-          {(recentBookings ?? []).map((b) => (
-            <Link
-              key={b.id}
-              href={`/admin/bookings/${b.id}`}
-              className="flex flex-col gap-1 rounded-xl border border-border p-4 text-sm transition hover:bg-muted/50 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div>
-                <p className="font-medium">{b.full_name}</p>
-                <p className="text-muted-foreground">{b.email}</p>
-              </div>
-              <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800">
-                {b.status}
-              </span>
-            </Link>
-          ))}
-          {!recentBookings?.length && (
-            <p className="text-sm text-muted-foreground">{t("noBookings")}</p>
+      <section>
+        <h2 className="mb-3 text-lg font-semibold">{t("recentBookings")}</h2>
+        <div className="overflow-hidden rounded-2xl border border-border">
+          {(recent ?? []).length === 0 ? (
+            <p className="p-4 text-sm text-muted-foreground">{t("noBookings")}</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {recent?.map((row) => (
+                <li key={row.id}>
+                  <Link href={`/admin/bookings/${row.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-muted/40">
+                    <div>
+                      <p className="font-medium">{row.full_name}</p>
+                      <p className="text-xs text-muted-foreground">{row.email}</p>
+                    </div>
+                    <span className="text-xs text-muted-foreground">{row.status}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </section>
