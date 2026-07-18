@@ -32,24 +32,14 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
 
   return (
     <footer className="mt-auto border-t border-border bg-muted/30">
-      <div className="mx-auto max-w-7xl px-4 py-10 md:px-6">
+      <div className="mx-auto max-w-7xl px-4 pt-10 pb-4 md:px-6">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">
-            <p className="text-lg font-semibold">{tBrand("brand")}</p>
+            <p className="font-display text-lg font-semibold tracking-tight">{tBrand("brand")}</p>
             <p className="mt-1 max-w-md text-sm text-muted-foreground">{t("agencyLine")}</p>
             <p className="mt-4 text-xs text-muted-foreground">
               © {new Date().getFullYear()} Shah Foladi. {t("rights")}
             </p>
-
-            <div className="mt-5 rounded-2xl border border-border bg-background/80 p-4">
-              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                {t("getTheApp")}
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">{t("installHint")}</p>
-              <div className="mt-3">
-                <PwaInstallButton />
-              </div>
-            </div>
           </div>
 
           <div>
@@ -91,6 +81,19 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
                 }}
               />
             </div>
+          </div>
+        </div>
+
+        {/* Install CTA pinned to the absolute bottom of the footer */}
+        <div className="mt-10 border-t border-border pt-5 pb-2">
+          <div className="mx-auto flex max-w-xl flex-col items-center gap-3 text-center sm:flex-row sm:justify-between sm:text-start">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                {t("getTheApp")}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("installHint")}</p>
+            </div>
+            <PwaInstallButton className="w-full sm:w-auto" />
           </div>
         </div>
       </div>

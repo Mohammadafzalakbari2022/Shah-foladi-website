@@ -62,13 +62,17 @@ export function HeroCarousel({
 
   const [index, setIndex] = useState(0);
   const [flash, setFlash] = useState(false);
+  const [dragPx, setDragPx] = useState(0);
+  const [dragging, setDragging] = useState(false);
   const touchStartX = useRef(0);
   const touchDelta = useRef(0);
   const paused = useRef(false);
   const indexRef = useRef(0);
   const flashTimer = useRef<number | null>(null);
 
-  indexRef.current = index;
+  useEffect(() => {
+    indexRef.current = index;
+  }, [index]);
 
   const goTo = useCallback(
     (next: number) => {
@@ -104,10 +108,12 @@ export function HeroCarousel({
   const primaryLabel = slide.cta_primary_label_en || fallbackPrimaryCta;
   const secondaryLabel = slide.cta_secondary_label_en || fallbackSecondaryCta;
 
+  const trackOffset = `calc(-${index * 100}% + ${dragging ? dragPx : 0}px)`;
+
   return (
     <section
-      // Fixed height so changing slide copy never shifts the page up/down
-      className="relative h-[68svh] min-h-[420px] max-h-[720px] overflow-hidden"
+      /* Locked frame: image aspect never changes section height / page scroll */
+      className="relative isolate h-[min(72dvh,760px)] min-h-[460px] shrink-0 overflow-hidden [contain:layout_size]"
       onMouseEnter={() => {
         paused.current = true;
       }}
@@ -118,23 +124,28 @@ export function HeroCarousel({
         touchStartX.current = e.touches[0].clientX;
         touchDelta.current = 0;
         paused.current = true;
+        setDragging(true);
       }}
       onTouchMove={(e) => {
-        touchDelta.current = e.touches[0].clientX - touchStartX.current;
+        const delta = e.touches[0].clientX - touchStartX.current;
+        touchDelta.current = delta;
+        setDragPx(delta * 0.35);
       }}
       onTouchEnd={() => {
-        if (touchDelta.current > 50) prev();
-        else if (touchDelta.current < -50) next();
+        if (touchDelta.current > 56) prev();
+        else if (touchDelta.current < -56) next();
         touchDelta.current = 0;
+        setDragPx(0);
+        setDragging(false);
         paused.current = false;
       }}
     >
       <div className="absolute inset-0 overflow-hidden">
         <div
-          className="flex h-full"
+          className="flex h-full will-change-transform"
           style={{
-            transform: `translate3d(-${index * 100}%, 0, 0)`,
-            transition: `transform ${SLIDE_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)`,
+            transform: `translate3d(${trackOffset}, 0, 0)`,
+            transition: dragging ? "none" : `transform ${SLIDE_MS}ms cubic-bezier(0.2, 0.8, 0.2, 1)`,
           }}
         >
           {items.map((item, i) => (
@@ -148,18 +159,17 @@ export function HeroCarousel({
                 alt={pickTitle(item, locale)}
                 fill
                 priority={i === 0}
-                // Fixed frame + cover crop (top/bottom) so different image ratios never resize the page
-                className="object-cover object-center scale-[1.06]"
+                className="object-cover object-center"
                 sizes="100vw"
               />
             </div>
           ))}
         </div>
-        <div className="absolute inset-0 z-[1] bg-black/50" />
+        <div className="absolute inset-0 z-[1] bg-gradient-to-b from-black/45 via-black/40 to-black/55" />
         <div
           className={cn(
             "pointer-events-none absolute inset-0 z-[2] bg-white transition-opacity duration-150",
-            flash ? "opacity-35" : "opacity-0",
+            flash ? "opacity-30" : "opacity-0",
           )}
           aria-hidden
         />
@@ -170,7 +180,7 @@ export function HeroCarousel({
           <button
             type="button"
             onClick={prev}
-            className="absolute start-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/25 bg-black/40 p-2 text-white backdrop-blur-sm transition hover:bg-black/60 sm:inline-flex"
+            className="pressable absolute start-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/25 bg-black/40 p-2 text-white backdrop-blur-sm transition hover:bg-black/60 sm:inline-flex"
             aria-label="Previous slide"
           >
             <ChevronLeft className="h-5 w-5" />
@@ -178,7 +188,7 @@ export function HeroCarousel({
           <button
             type="button"
             onClick={next}
-            className="absolute end-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/25 bg-black/40 p-2 text-white backdrop-blur-sm transition hover:bg-black/60 sm:inline-flex"
+            className="pressable absolute end-3 top-1/2 z-20 hidden -translate-y-1/2 rounded-full border border-white/25 bg-black/40 p-2 text-white backdrop-blur-sm transition hover:bg-black/60 sm:inline-flex"
             aria-label="Next slide"
           >
             <ChevronRight className="h-5 w-5" />
@@ -190,7 +200,7 @@ export function HeroCarousel({
                 type="button"
                 onClick={() => goTo(i)}
                 className={cn(
-                  "h-2.5 rounded-full border border-white/40 transition-all duration-200",
+                  "pressable h-2.5 rounded-full border border-white/40 transition-all duration-200",
                   i === index ? "w-8 bg-white" : "w-2.5 bg-white/40 hover:bg-white/70",
                 )}
                 aria-label={`Slide ${i + 1}`}
@@ -200,24 +210,29 @@ export function HeroCarousel({
         </>
       )}
 
-      {/* Absolutely centered copy — height independent of text length */}
       <div className="absolute inset-0 z-10 flex items-center justify-center px-4 md:px-6">
         <div
           key={index}
           className="mx-auto w-full max-w-7xl text-center text-white"
           style={{ animation: "heroCopySnap 280ms ease-out" }}
         >
-          <h1 className="mx-auto max-w-3xl text-balance text-4xl font-semibold tracking-tight md:text-6xl">
+          <h1 className="font-display mx-auto max-w-3xl text-balance text-4xl font-semibold tracking-tight md:text-6xl">
             {title}
           </h1>
-          <p className="mx-auto mt-5 min-h-[3.25rem] max-w-2xl text-balance text-lg text-white/90 md:min-h-[3.5rem]">
+          <p className="mx-auto mt-5 h-[3.5rem] max-w-2xl overflow-hidden text-balance text-lg text-white/90 md:h-[3.75rem]">
             {subtitle || "\u00a0"}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href={primaryHref} className="btn-ghost-hero rounded-[3px] px-6 py-3 text-sm font-medium md:text-base">
+            <Link
+              href={primaryHref}
+              className="btn-ghost-hero pressable rounded-[3px] px-6 py-3 text-sm font-medium md:text-base"
+            >
               {primaryLabel}
             </Link>
-            <Link href={secondaryHref} className="btn-ghost-hero rounded-[3px] px-6 py-3 text-sm font-medium md:text-base">
+            <Link
+              href={secondaryHref}
+              className="btn-ghost-hero pressable rounded-[3px] px-6 py-3 text-sm font-medium md:text-base"
+            >
               {secondaryLabel}
             </Link>
           </div>

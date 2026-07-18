@@ -49,24 +49,25 @@ function BrandMark({
     <Link
       href="/"
       onClick={onClick}
-      className="inline-flex flex-col items-center justify-center gap-1"
+      className="inline-flex flex-col items-center justify-center gap-0"
       aria-label={t("brand")}
     >
       <Image
         src={logo}
         alt={t("brand")}
-        width={compact ? 300 : 360}
-        height={compact ? 300 : 360}
+        width={compact ? 420 : 400}
+        height={compact ? 420 : 400}
         className={cn(
           "w-auto object-contain object-center",
-          compact ? "h-[6.5rem]" : "h-[8rem]",
+          /* Mobile/Android: larger mark; desktop balanced with nav */
+          compact ? "h-[9.25rem] sm:h-[9.75rem]" : "h-[8.5rem] xl:h-[9rem]",
         )}
         priority
       />
       <span
         className={cn(
-          "rounded-md bg-[color-mix(in_srgb,var(--primary)_88%,#2a2a2a)] px-2 py-0.5 text-center font-semibold uppercase leading-tight tracking-[0.12em] text-primary-foreground shadow-sm",
-          compact ? "max-w-[11.5rem] text-[8px]" : "max-w-[14rem] text-[9px] xl:text-[10px]",
+          "-mt-1 rounded-md bg-[color-mix(in_srgb,var(--primary)_88%,#2a2a2a)] px-2 py-0.5 text-center font-semibold uppercase leading-none tracking-[0.12em] text-primary-foreground shadow-sm",
+          compact ? "max-w-[13rem] text-[8px]" : "max-w-[15rem] text-[9px] xl:text-[10px]",
         )}
       >
         {t("tagline")}
@@ -180,7 +181,7 @@ export function SiteHeader({
       )}
     >
       {/* Desktop — centered logo + tagline + search (Book inside search pill) */}
-      <div className="mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 pt-4 pb-3 lg:grid lg:px-6">
+      <div className="mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 pt-2.5 pb-2.5 lg:grid lg:px-6">
         <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
           <Link href="/" className={navLinkClass(pathname === "/" || pathname === "")}>
             {t("nav.home")}
@@ -192,7 +193,7 @@ export function SiteHeader({
           </Link>
         </nav>
 
-        <div className="mx-3 flex w-[360px] flex-col items-center gap-2 xl:w-[400px]">
+        <div className="mx-3 flex w-[360px] flex-col items-center gap-1.5 xl:w-[400px]">
           <BrandMark logo={logo} />
           <HeaderSearch
             catalog={catalog}
@@ -256,7 +257,7 @@ export function SiteHeader({
       </div>
 
       {/* Mobile — logo + tagline, then one-line burger | search | Book */}
-      <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-3 pt-3 pb-3 lg:hidden">
+      <div className="mx-auto flex max-w-7xl flex-col gap-1.5 px-3 pt-1.5 pb-2.5 lg:hidden">
         <div className="flex justify-center">
           <BrandMark logo={logo} compact onClick={closeMenu} />
         </div>

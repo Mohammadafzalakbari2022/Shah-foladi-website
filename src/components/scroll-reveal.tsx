@@ -9,6 +9,8 @@ type ScrollRevealProps = {
   delay?: number;
   as?: "div" | "section" | "article";
   variant?: "rise" | "scale" | "slide";
+  /** When true (default), re-animate every time the block enters the viewport */
+  repeat?: boolean;
 };
 
 export function ScrollReveal({
@@ -17,6 +19,7 @@ export function ScrollReveal({
   delay = 0,
   as: Tag = "div",
   variant = "rise",
+  repeat = true,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -33,15 +36,17 @@ export function ScrollReveal({
       ([entry]) => {
         if (entry.isIntersecting) {
           el.classList.add("scroll-reveal-visible");
-          observer.disconnect();
+          if (!repeat) observer.unobserve(el);
+        } else if (repeat) {
+          el.classList.remove("scroll-reveal-visible");
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -5% 0px" },
+      { threshold: 0.14, rootMargin: "0px 0px -6% 0px" },
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [repeat]);
 
   return (
     <Tag

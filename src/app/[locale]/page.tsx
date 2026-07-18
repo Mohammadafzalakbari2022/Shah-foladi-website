@@ -170,6 +170,10 @@ export default async function HomePage({
   const testimonials = Array.isArray(settings.testimonials) ? settings.testimonials : [];
   const whyIcons: LucideIcon[] = [Compass, ShieldCheck, MapPinned, HeartHandshake];
 
+  /*
+    Homepage flow (conversion → credibility → visuals → support):
+    Hero → trust → packages → why us → gallery → services → about → reviews → FAQ → social → CTA
+  */
   return (
     <div>
       <HeroCarousel
@@ -189,14 +193,14 @@ export default async function HomePage({
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+      <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">
         <ScrollReveal>
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
               <h2 className="text-3xl font-semibold tracking-tight">{t("sections.featuredPackages")}</h2>
               <p className="mt-3 text-muted-foreground">{t("sections.featuredPackagesDesc")}</p>
             </div>
-            <Link href="/packages" className="text-sm font-medium text-primary hover:underline">
+            <Link href="/packages" className="pressable text-sm font-medium text-primary hover:underline">
               {t("sections.morePackages")}
             </Link>
           </div>
@@ -221,30 +225,7 @@ export default async function HomePage({
         </div>
       </section>
 
-      <section className="bg-muted/30 py-16">
-        <div className="mx-auto max-w-7xl px-4 md:px-6">
-          <ScrollReveal>
-            <div className="flex max-w-3xl items-start gap-5">
-              <Image
-                src="/brand/logo-transparent.png"
-                alt={t("brand")}
-                width={128}
-                height={128}
-                className="h-24 w-24 shrink-0 object-contain sm:h-28 sm:w-28"
-              />
-              <div className="min-w-0">
-                <h2 className="text-3xl font-semibold tracking-tight">{t("sections.aboutTeaser")}</h2>
-                <p className="mt-4 text-muted-foreground leading-relaxed">{aboutTeaser}</p>
-                <Link href="/about" className="mt-6 inline-flex text-sm font-medium text-primary hover:underline">
-                  {t("sections.readMore")}
-                </Link>
-              </div>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+      <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">
         <ScrollReveal>
           <div className="mb-10 max-w-2xl">
             <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
@@ -266,142 +247,165 @@ export default async function HomePage({
         </div>
       </section>
 
-      {services.length > 0 && (
-        <section className="bg-muted/30 py-16">
+      {gallery.length > 0 && (
+        <section className="bg-muted/30 py-14 md:py-16">
           <div className="mx-auto max-w-7xl px-4 md:px-6">
             <ScrollReveal>
               <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <h2 className="text-3xl font-semibold tracking-tight">{t("sections.servicesPreview")}</h2>
-                  <p className="mt-3 max-w-2xl text-muted-foreground">{t("sections.servicesPreviewDesc")}</p>
-                </div>
-                <Link href="/services" className="text-sm font-medium text-primary hover:underline">
-                  {t("sections.allServices")}
+                <h2 className="text-3xl font-semibold tracking-tight">{t("sections.galleryPreview")}</h2>
+                <Link
+                  href="/gallery"
+                  className="pressable inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-4 py-2 text-sm font-medium text-primary transition hover:bg-primary/10"
+                >
+                  <Images className="h-4 w-4" aria-hidden />
+                  {t("nav.gallery")}
                 </Link>
               </div>
             </ScrollReveal>
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-              {services.map((item, i) => (
-                <ScrollReveal key={item.slug} delay={i * 60}>
-                  <ServiceCard
-                    slug={item.slug}
-                    title={localizedField(item, locale, "title")}
-                    summary={localizedField(item, locale, "summary")}
-                    iconKey={item.icon_key}
-                    askLabel={t("sections.bookService")}
-                    href="/book"
-                  />
-                </ScrollReveal>
-              ))}
-            </div>
+            <GalleryMosaic
+              href="/gallery"
+              items={gallery.slice(0, 8).map((img) => ({
+                image_url: img.image_url,
+                title: img.title_en,
+                location_tag: img.location_tag,
+              }))}
+            />
           </div>
         </section>
       )}
 
-      {gallery.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+      {services.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">
           <ScrollReveal>
-            <div className="mb-10">
-              <h2 className="text-3xl font-semibold tracking-tight">{t("sections.galleryPreview")}</h2>
-              <Link
-                href="/gallery"
-                className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-4 py-2 text-sm font-medium text-primary transition hover:bg-primary/10"
-              >
-                <Images className="h-4 w-4" aria-hidden />
-                {t("nav.gallery")}
+            <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2 className="text-3xl font-semibold tracking-tight">{t("sections.servicesPreview")}</h2>
+                <p className="mt-3 max-w-2xl text-muted-foreground">{t("sections.servicesPreviewDesc")}</p>
+              </div>
+              <Link href="/services" className="pressable text-sm font-medium text-primary hover:underline">
+                {t("sections.allServices")}
               </Link>
             </div>
           </ScrollReveal>
-          <GalleryMosaic
-            href="/gallery"
-            items={gallery.slice(0, 8).map((img) => ({
-              image_url: img.image_url,
-              title: img.title_en,
-              location_tag: img.location_tag,
-            }))}
-          />
-        </section>
-      )}
-
-      {(visitorReviews.length > 0 || testimonials.length > 0) && (
-        <section className="bg-muted/30 py-16">
-          <div className="mx-auto max-w-7xl px-4 md:px-6">
-            <ScrollReveal>
-              <div className="mb-10">
-                <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-                  <MessageSquareQuote className="h-5 w-5" aria-hidden />
-                </div>
-                <h2 className="text-3xl font-semibold tracking-tight">{t("sections.testimonials")}</h2>
-              </div>
-            </ScrollReveal>
-            <div className="grid gap-6 md:grid-cols-2">
-              {visitorReviews.map((item, i) => (
-                <ScrollReveal key={item.id} delay={i * 60}>
-                  <blockquote className="rounded-3xl border border-border bg-card p-6">
-                    <MessageSquareQuote className="mb-3 h-5 w-5 text-primary/50" aria-hidden />
-                    <div className="flex items-center gap-3">
-                      <ReviewAvatar name={item.full_name} />
-                      <footer className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium">{item.full_name}</span>
-                        {item.country ? (
-                          <span className="text-sm font-normal text-muted-foreground">{item.country}</span>
-                        ) : null}
-                        <div className="mt-1">
-                          <StarRating rating={Number(item.rating)} size="sm" />
-                        </div>
-                      </footer>
-                    </div>
-                    <p className="mt-4 text-muted-foreground leading-relaxed">&ldquo;{item.review_text}&rdquo;</p>
-                  </blockquote>
-                </ScrollReveal>
-              ))}
-              {visitorReviews.length === 0 &&
-                testimonials.map((item, i) => (
-                  <ScrollReveal key={`${item.name}-${i}`} delay={i * 80}>
-                    <blockquote className="rounded-3xl border border-border bg-card p-6">
-                      <MessageSquareQuote className="mb-3 h-5 w-5 text-primary/50" aria-hidden />
-                      <div className="flex items-center gap-3">
-                        <ReviewAvatar name={item.name} avatarUrl={item.avatar_url} />
-                        <footer className="text-sm font-medium">
-                          <span className="block">{item.name}</span>
-                          {item.country ? (
-                            <span className="font-normal text-muted-foreground">{item.country}</span>
-                          ) : null}
-                        </footer>
-                      </div>
-                      <p className="mt-4 text-muted-foreground leading-relaxed">&ldquo;{item.quote}&rdquo;</p>
-                    </blockquote>
-                  </ScrollReveal>
-                ))}
-            </div>
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+            {services.map((item, i) => (
+              <ScrollReveal key={item.slug} delay={i * 60}>
+                <ServiceCard
+                  slug={item.slug}
+                  title={localizedField(item, locale, "title")}
+                  summary={localizedField(item, locale, "summary")}
+                  iconKey={item.icon_key}
+                  askLabel={t("sections.bookService")}
+                  href="/book"
+                />
+              </ScrollReveal>
+            ))}
           </div>
         </section>
       )}
 
-      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-start">
+      <section className="bg-muted/30 py-14 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 md:px-6">
           <ScrollReveal>
-            <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-              <Star className="h-5 w-5" aria-hidden />
+            <div className="flex max-w-3xl items-start gap-5">
+              <Image
+                src="/brand/logo-transparent.png"
+                alt={t("brand")}
+                width={128}
+                height={128}
+                className="h-24 w-24 shrink-0 object-contain sm:h-28 sm:w-28"
+              />
+              <div className="min-w-0">
+                <h2 className="text-3xl font-semibold tracking-tight">{t("sections.aboutTeaser")}</h2>
+                <p className="mt-4 text-muted-foreground leading-relaxed">{aboutTeaser}</p>
+                <Link href="/about" className="pressable mt-6 inline-flex text-sm font-medium text-primary hover:underline">
+                  {t("sections.readMore")}
+                </Link>
+              </div>
             </div>
-            <h2 className="text-3xl font-semibold tracking-tight">{t("reviews.sectionTitle")}</h2>
-            <p className="mt-3 max-w-xl text-muted-foreground">{t("reviews.sectionSubtitle")}</p>
-          </ScrollReveal>
-          <ScrollReveal delay={80}>
-            <ReviewForm />
           </ScrollReveal>
         </div>
       </section>
 
+      {(visitorReviews.length > 0 || testimonials.length > 0) && (
+        <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">
+          <ScrollReveal>
+            <div className="mb-10">
+              <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                <MessageSquareQuote className="h-5 w-5" aria-hidden />
+              </div>
+              <h2 className="text-3xl font-semibold tracking-tight">{t("sections.testimonials")}</h2>
+            </div>
+          </ScrollReveal>
+          <div className="grid gap-6 md:grid-cols-2">
+            {visitorReviews.map((item, i) => (
+              <ScrollReveal key={item.id} delay={i * 60}>
+                <blockquote className="pressable rounded-3xl border border-border bg-card p-6">
+                  <MessageSquareQuote className="mb-3 h-5 w-5 text-primary/50" aria-hidden />
+                  <div className="flex items-center gap-3">
+                    <ReviewAvatar name={item.full_name} />
+                    <footer className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium">{item.full_name}</span>
+                      {item.country ? (
+                        <span className="text-sm font-normal text-muted-foreground">{item.country}</span>
+                      ) : null}
+                      <div className="mt-1">
+                        <StarRating rating={Number(item.rating)} size="sm" />
+                      </div>
+                    </footer>
+                  </div>
+                  <p className="mt-4 text-muted-foreground leading-relaxed">&ldquo;{item.review_text}&rdquo;</p>
+                </blockquote>
+              </ScrollReveal>
+            ))}
+            {visitorReviews.length === 0 &&
+              testimonials.map((item, i) => (
+                <ScrollReveal key={`${item.name}-${i}`} delay={i * 80}>
+                  <blockquote className="pressable rounded-3xl border border-border bg-card p-6">
+                    <MessageSquareQuote className="mb-3 h-5 w-5 text-primary/50" aria-hidden />
+                    <div className="flex items-center gap-3">
+                      <ReviewAvatar name={item.name} avatarUrl={item.avatar_url} />
+                      <footer className="text-sm font-medium">
+                        <span className="block">{item.name}</span>
+                        {item.country ? (
+                          <span className="font-normal text-muted-foreground">{item.country}</span>
+                        ) : null}
+                      </footer>
+                    </div>
+                    <p className="mt-4 text-muted-foreground leading-relaxed">&ldquo;{item.quote}&rdquo;</p>
+                  </blockquote>
+                </ScrollReveal>
+              ))}
+          </div>
+        </section>
+      )}
+
+      <section className="bg-muted/30 py-14 md:py-16">
+        <div className="mx-auto max-w-7xl px-4 md:px-6">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-start">
+            <ScrollReveal>
+              <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                <Star className="h-5 w-5" aria-hidden />
+              </div>
+              <h2 className="text-3xl font-semibold tracking-tight">{t("reviews.sectionTitle")}</h2>
+              <p className="mt-3 max-w-xl text-muted-foreground">{t("reviews.sectionSubtitle")}</p>
+            </ScrollReveal>
+            <ScrollReveal delay={80}>
+              <ReviewForm />
+            </ScrollReveal>
+          </div>
+        </div>
+      </section>
+
       {faqPreview.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+        <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">
           <ScrollReveal>
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
                 <h2 className="text-3xl font-semibold tracking-tight">{t("sections.faqPreview")}</h2>
                 <p className="mt-3 text-muted-foreground">{t("sections.faqPreviewDesc")}</p>
               </div>
-              <Link href="/faq" className="text-sm font-medium text-primary hover:underline">
+              <Link href="/faq" className="pressable text-sm font-medium text-primary hover:underline">
                 {t("sections.seeAllFaq")}
               </Link>
             </div>
@@ -430,7 +434,7 @@ export default async function HomePage({
         </section>
       )}
 
-      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+      <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">
         <ScrollReveal>
           <div className="rounded-[2rem] border border-border bg-muted/20 px-8 py-10 md:px-12">
             <h2 className="text-2xl font-semibold tracking-tight">{t("social.connectTitle")}</h2>
@@ -440,14 +444,14 @@ export default async function HomePage({
         </ScrollReveal>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+      <section className="mx-auto max-w-7xl px-4 pb-16 pt-4 md:px-6">
         <ScrollReveal>
           <div className="rounded-[2rem] bg-primary px-8 py-12 text-primary-foreground md:px-12">
             <h2 className="text-3xl font-semibold tracking-tight">{t("sections.ctaTitle")}</h2>
             <p className="mt-4 max-w-2xl text-primary-foreground/85">{t("sections.ctaDesc")}</p>
             <Link
               href="/book"
-              className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-medium text-primary transition hover:bg-primary hover:text-white hover:ring-1 hover:ring-white"
+              className="pressable mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-medium text-primary transition hover:bg-primary hover:text-white hover:ring-1 hover:ring-white"
             >
               {t("sections.bookToday")}
             </Link>
@@ -468,7 +472,7 @@ function Feature({
   body: string;
 }) {
   return (
-    <div className="rounded-3xl border border-border bg-card p-6">
+    <div className="pressable rounded-3xl border border-border bg-card p-6">
       <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary">
         <Icon className="h-6 w-6" aria-hidden />
       </span>
