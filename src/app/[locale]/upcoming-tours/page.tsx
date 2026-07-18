@@ -1,26 +1,48 @@
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import { localizedField } from "@/lib/content";
 import { ScrollReveal } from "@/components/scroll-reveal";
-import { Link } from "@/i18n/navigation";
+import { UpcomingToursBrowser } from "@/components/upcoming-tours-browser";
+import type { CatalogItem } from "@/lib/catalog-search";
 import type { Locale } from "@/i18n/config";
 
-export default async function UpcomingToursPage({ params }: { params: Promise<{ locale: Locale }> }) {
+export default async function UpcomingToursPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: Locale }>;
+  searchParams: Promise<{ q?: string }>;
+}) {
   const { locale } = await params;
+  const { q = "" } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations();
 
-  let tours: Array<Record<string, unknown>> = [];
+  let items: CatalogItem[] = [];
   try {
     const supabase = await createClient();
     const { data } = await supabase
       .from("tour_departures")
-      .select("*")
+      .select(
+        "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, days, badge, start_date, end_date, image_url",
+      )
       .eq("is_published", true)
       .order("start_date", { ascending: true });
-    tours = data ?? [];
+    items = (data ?? []).map((row) => ({
+      kind: "upcoming" as const,
+      slug: row.slug,
+      title_en: row.title_en,
+      title_dari: row.title_dari,
+      title_pashto: row.title_pashto,
+      summary_en: row.summary_en,
+      summary_dari: row.summary_dari,
+      summary_pashto: row.summary_pashto,
+      href: "/upcoming-tours",
+      image_url: row.image_url,
+      duration_days: row.days,
+      route_label: row.badge,
+    }));
   } catch {
-    tours = [];
+    items = [];
   }
 
   return (
@@ -29,39 +51,7 @@ export default async function UpcomingToursPage({ params }: { params: Promise<{ 
         <h1 className="text-4xl font-semibold tracking-tight">{t("pages.upcomingTours")}</h1>
         <p className="mt-4 max-w-2xl text-muted-foreground">{t("pages.upcomingToursDesc")}</p>
       </ScrollReveal>
-
-      <div className="mt-12 grid gap-6 md:grid-cols-2">
-        {tours.map((tour, i) => (
-          <ScrollReveal key={String(tour.slug)} delay={i * 60}>
-            <article className="rounded-3xl border border-border bg-card p-6">
-              <div className="flex flex-wrap items-center gap-2">
-                {tour.badge ? (
-                  <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                    {String(tour.badge)}
-                  </span>
-                ) : null}
-                {tour.start_date && tour.end_date ? (
-                  <span className="text-xs text-muted-foreground">
-                    {String(tour.start_date)} → {String(tour.end_date)}
-                  </span>
-                ) : null}
-              </div>
-              <h2 className="mt-3 text-xl font-semibold">{localizedField(tour as never, locale, "title")}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {tour.nights != null && tour.days != null
-                  ? `${tour.nights} ${t("common.nights")} · ${tour.days} ${t("common.days")}`
-                  : null}
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {localizedField(tour as never, locale, "summary")}
-              </p>
-              <Link href="/book" className="mt-5 inline-flex text-sm font-medium text-primary hover:underline">
-                {t("common.bookNow")}
-              </Link>
-            </article>
-          </ScrollReveal>
-        ))}
-      </div>
+      <UpcomingToursBrowser items={items} initialQuery={q} />
     </div>
   );
 }

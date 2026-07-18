@@ -74,7 +74,7 @@ export function HeroCarousel({ images, children }: HeroCarouselProps) {
             <Image src={src} alt="" fill priority={i === 0} className="object-cover" sizes="100vw" />
           </div>
         ))}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/20" />
+        <div className="absolute inset-0 bg-black/45" />
       </div>
 
       {slides.length > 1 && (

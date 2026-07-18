@@ -29,12 +29,12 @@ export function ContentCard({
       )}
     >
       {imageUrl && (
-        <div className="relative aspect-[16/10] overflow-hidden">
+        <div className="media-zoom media-overlay relative aspect-[16/10]">
           <Image
             src={imageUrl}
             alt={title}
             fill
-            className="object-cover transition duration-500 group-hover:scale-105"
+            className="object-cover"
             sizes="(max-width: 768px) 100vw, 33vw"
           />
         </div>

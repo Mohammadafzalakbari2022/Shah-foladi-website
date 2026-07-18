@@ -1,13 +1,74 @@
-import { renderListPage } from "@/lib/list-page";
+import { setRequestLocale, getTranslations } from "next-intl/server";
+import { CatalogBrowser } from "@/components/catalog-browser";
+import { ScrollReveal } from "@/components/scroll-reveal";
+import { createClient } from "@/lib/supabase/server";
 import { placeholderPackages } from "@/lib/content";
+import type { CatalogItem } from "@/lib/catalog-search";
 import type { Locale } from "@/i18n/config";
 
-export default function PackagesPage({ params }: { params: Promise<{ locale: Locale }> }) {
-  return renderListPage({
-    params,
-    table: "packages",
-    titleKey: "pages.packages",
-    basePath: "/packages",
-    fallback: placeholderPackages,
-  });
+export default async function PackagesPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: Locale }>;
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const { locale } = await params;
+  const { q = "" } = await searchParams;
+  setRequestLocale(locale);
+  const t = await getTranslations();
+
+  let items: CatalogItem[] = placeholderPackages.map((p) => ({
+    kind: "package" as const,
+    slug: p.slug,
+    title_en: p.title_en,
+    summary_en: p.summary_en,
+    href: `/packages/${p.slug}`,
+    image_url: p.image_url,
+    price_from: p.price_from,
+    duration_days: p.duration_days,
+  }));
+
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("packages")
+      .select(
+        "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url, price_from, duration_days, province_slug, route_label",
+      )
+      .eq("is_published", true)
+      .order("duration_days", { ascending: true });
+    if (data?.length) {
+      items = data.map((row) => ({
+        kind: "package" as const,
+        slug: row.slug,
+        title_en: row.title_en,
+        title_dari: row.title_dari,
+        title_pashto: row.title_pashto,
+        summary_en: row.summary_en,
+        summary_dari: row.summary_dari,
+        summary_pashto: row.summary_pashto,
+        href: `/packages/${row.slug}`,
+        image_url: row.image_url,
+        price_from: row.price_from,
+        duration_days: row.duration_days,
+        province_slug: row.province_slug,
+        route_label: row.route_label,
+      }));
+    }
+  } catch {
+    // placeholders
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
+      <ScrollReveal variant="rise">
+        <div className="mb-10 max-w-2xl">
+          <h1 className="text-4xl font-semibold tracking-tight">{t("pages.packages")}</h1>
+          <p className="mt-3 text-muted-foreground">{t("search.packagesHint")}</p>
+        </div>
+      </ScrollReveal>
+      <CatalogBrowser items={items} initialQuery={q} />
+    </div>
+  );
 }

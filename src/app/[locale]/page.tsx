@@ -98,15 +98,14 @@ export default async function HomePage({
   return (
     <div>
       <HeroCarousel images={heroImages}>
-        <div className="mx-auto max-w-7xl px-4 py-28 text-white md:px-6 md:py-36">
-          <p className="mb-4 text-sm uppercase tracking-[0.35em] text-white/70">{t("tagline")}</p>
+        <div className="mx-auto flex max-w-7xl flex-col items-center px-4 py-28 text-center text-white md:px-6 md:py-36">
           <h1 className="max-w-3xl text-4xl font-semibold tracking-tight md:text-6xl">{t("hero.title")}</h1>
-          <p className="mt-6 max-w-2xl text-lg text-white/85">{t("hero.subtitle")}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/packages" className="rounded-full bg-white px-6 py-3 text-sm font-medium text-black">
+          <p className="mt-6 max-w-2xl text-lg text-white/90">{t("hero.subtitle")}</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/packages" className="btn-ghost-hero rounded-[3px] px-6 py-3 text-sm font-medium md:text-base">
               {t("hero.ctaPrimary")}
             </Link>
-            <Link href="/book" className="rounded-full border border-white/40 px-6 py-3 text-sm font-medium text-white">
+            <Link href="/book" className="btn-ghost-hero rounded-[3px] px-6 py-3 text-sm font-medium md:text-base">
               {t("hero.ctaSecondary")}
             </Link>
           </div>
@@ -240,7 +239,7 @@ export default async function HomePage({
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {gallery.slice(0, 8).map((img, i) => (
               <ScrollReveal key={`${img.image_url}-${i}`} delay={i * 40} variant="scale">
-                <div className="relative aspect-square overflow-hidden rounded-2xl">
+                <div className="media-zoom media-overlay group relative aspect-square rounded-2xl">
                   <Image src={img.image_url} alt={img.title_en || "Gallery"} fill className="object-cover" />
                 </div>
               </ScrollReveal>
@@ -277,7 +276,10 @@ export default async function HomePage({
           <div className="rounded-[2rem] bg-primary px-8 py-12 text-primary-foreground md:px-12">
             <h2 className="text-3xl font-semibold tracking-tight">{t("sections.ctaTitle")}</h2>
             <p className="mt-4 max-w-2xl text-primary-foreground/85">{t("sections.ctaDesc")}</p>
-            <Link href="/book" className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-medium text-black">
+            <Link
+              href="/book"
+              className="mt-8 inline-flex rounded-full bg-white px-6 py-3 text-sm font-medium text-primary transition hover:bg-primary hover:text-white hover:ring-1 hover:ring-white"
+            >
               {t("sections.bookToday")}
             </Link>
           </div>

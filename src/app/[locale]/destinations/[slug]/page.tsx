@@ -43,7 +43,7 @@ export default async function DestinationDetailPage({
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 md:px-6">
       {typeof item.image_url === "string" && item.image_url && (
-        <div className="relative mb-8 aspect-[16/7] overflow-hidden rounded-[2rem]">
+        <div className="media-zoom group relative mb-8 aspect-[16/7] rounded-[2rem]">
           <Image
             src={item.image_url}
             alt={localizedField(item as never, locale, "title")}

@@ -22,7 +22,31 @@
     "book": "Book",
     "menu": "Open menu",
     "viewAllPackages": "View all packages",
-    "noDestinations": "No destinations yet"
+    "noDestinations": "No destinations yet",
+    "noPackages": "No packages yet",
+    "noUpcoming": "No upcoming tours yet"
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search packages, tours, destinations…",
+    "filterPackages": "Filter packages & tours…",
+    "clear": "Clear search",
+    "all": "All",
+    "noResults": "No matching results",
+    "viewAll": "View all results",
+    "resultsCount": "{count} results",
+    "duration": "Duration",
+    "price": "Price",
+    "province": "Province",
+    "any": "Any",
+    "durationShort": "1–5 days",
+    "durationMedium": "6–10 days",
+    "durationLong": "11+ days",
+    "priceBudget": "Under $800",
+    "priceMid": "$800–$1,500",
+    "pricePremium": "$1,500+",
+    "packagesHint": "Search and filter tour packages by duration, price, or province.",
+    "destinationsHint": "Search destinations by name or description."
   },
   "hero": {
     "title": "Discover Afghanistan with confidence and style",
