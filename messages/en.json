@@ -50,10 +50,10 @@
     "destinationsHint": "Search destinations by name or description."
   },
   "hero": {
-    "title": "Discover Afghanistan with confidence and style",
-    "subtitle": "Shah Foladi curates refined travel experiences, expert tour guidance, and seamless booking support for discerning explorers.",
+    "title": "Unveil Afghanistan’s Timeless Wonders",
+    "subtitle": "From historical landmarks to majestic mountains, we bring you closer to the heart of Afghanistan with clear planning and local expertise.",
     "ctaPrimary": "Start your adventure",
-    "ctaSecondary": "Request a booking"
+    "ctaSecondary": "Book a tour"
   },
   "sections": {
     "featuredPackages": "Shah Foladi packages",
@@ -64,13 +64,13 @@
     "reviewsTitle": "Reviews from our clients",
     "reviewsDesc": "See what travelers say about journeys with Shah Foladi.",
     "whyUs": "Why choose Shah Foladi?",
-    "whyUsDesc": "Local expertise, clear planning, and attentive support from inquiry to departure.",
+    "whyUsDesc": "Expert local guides, safety and comfort, authentic experiences, and a commitment to responsible travel.",
     "servicesPreview": "Shah Foladi services",
-    "servicesPreviewDesc": "Tours that show landscapes and give insight into local life and community.",
+    "servicesPreviewDesc": "Our tour company provides tours that show the nature and landscapes of Afghanistan and give insight into local life and community.",
     "allServices": "All services →",
     "galleryPreview": "Shah Foladi gallery",
     "testimonials": "What clients think of Shah Foladi",
-    "ctaTitle": "Ready to plan your journey?",
+    "ctaTitle": "Book a tour today",
     "ctaDesc": "Submit a booking request and our team will confirm availability and next steps personally.",
     "bookToday": "Book a tour today",
     "askAboutService": "Ask about this service →",
@@ -78,7 +78,7 @@
     "trustCustom": "Custom itineraries",
     "trustSupport": "WhatsApp support",
     "faqPreview": "Quick answers",
-    "faqPreviewDesc": "Common questions travelers ask before booking.",
+    "faqPreviewDesc": "Find answers quickly and explore with confidence.",
     "seeAllFaq": "See all FAQs →"
   },
   "features": {
@@ -199,7 +199,7 @@
     "services": "Our services",
     "servicesDesc": "Safe, curated travel experiences — from cultural journeys to mountain adventures.",
     "team": "Our team",
-    "teamDesc": "Local people who plan, guide, and support your journey across Afghanistan.",
+    "teamDesc": "Local tour guides, logistics, drivers, and support roles — editable in the admin dashboard. Personal guide profiles can be updated anytime.",
     "faq": "Frequently asked questions",
     "faqDesc": "Find answers quickly and explore with confidence.",
     "upcomingTours": "Upcoming tours",

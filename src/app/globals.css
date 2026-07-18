@@ -26,10 +26,15 @@
   --font-sans: var(--font-geist-sans);
 }
 
+html {
+  font-size: 112.5%; /* 18px root — larger system-wide text on all screens */
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+  line-height: 1.65;
   color-scheme: light;
 }
 

@@ -30,7 +30,7 @@ function itemTitle(item: NavTourItem, locale: Locale) {
 
 function navLinkClass(active: boolean) {
   return cn(
-    "whitespace-nowrap text-[13px] font-semibold tracking-wide transition hover:text-primary",
+    "whitespace-nowrap text-[14px] font-semibold tracking-wide transition hover:text-primary",
     active ? "text-primary" : "text-foreground/85",
   );
 }
