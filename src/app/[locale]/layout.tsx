@@ -12,7 +12,6 @@ import { isRtl, locales, type Locale } from "@/i18n/config";
 import { getSiteSettings, siteSettingsCssVars } from "@/lib/site-settings";
 import { createClient } from "@/lib/supabase/server";
 import type { NavTourItem } from "@/components/package-dropdown";
-import type { CatalogItem } from "@/lib/catalog-search";
 import { OrganizationJsonLd } from "@/components/organization-json-ld";
 import { Analytics } from "@vercel/analytics/react";
 
