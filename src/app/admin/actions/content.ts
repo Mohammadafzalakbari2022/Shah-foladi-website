@@ -149,7 +149,7 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
       "description_en", "description_dari", "description_pashto", "image_url", "price_from", "duration_days",
       "province_slug", "route_label", "audience_en", "audience_dari", "audience_pashto",
       "important_notes_en", "important_notes_dari", "important_notes_pashto", "includes", "excludes",
-      "travel_style", "is_published", "updated_at",
+      "travel_style", "reference_code", "is_published", "updated_at",
     ],
     destinations: [
       "slug", "title_en", "title_dari", "title_pashto", "summary_en", "summary_dari", "summary_pashto",
@@ -175,7 +175,7 @@ export async function upsertContent(table: ContentTable, formData: FormData, id?
     services: [
       "slug", "title_en", "title_dari", "title_pashto", "summary_en", "summary_dari", "summary_pashto",
       "description_en", "description_dari", "description_pashto", "icon_key", "image_url", "sort_order",
-      "is_published", "updated_at",
+      "reference_code", "is_published", "updated_at",
     ],
     team_members: [
       "name", "role_en", "role_dari", "role_pashto", "bio_en", "bio_dari", "bio_pashto", "image_url",

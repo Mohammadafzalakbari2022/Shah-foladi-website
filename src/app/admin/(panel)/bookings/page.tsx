@@ -16,7 +16,7 @@ export default async function AdminBookingsPage() {
     <div className="space-y-6">
       <AdminPageHeader title={t("title")} description={t("description")} />
       <AdminDataTable
-        headers={[t("guest"), t("contact"), t("travelDate"), t("status"), t("seen")]}
+        headers={[t("guest"), t("contact"), t("reference"), t("travelDate"), t("status"), t("seen")]}
         emptyMessage={t("empty")}
       >
         {(bookings ?? []).map((b) => (
@@ -27,6 +27,14 @@ export default async function AdminBookingsPage() {
               </Link>
             </td>
             <td className="px-4 py-3 text-muted-foreground">{b.email}</td>
+            <td className="px-4 py-3">
+              <span className="font-mono text-xs font-semibold text-primary">
+                {b.reference_code ?? (b.reference_type === "custom" ? "CUSTOM" : "—")}
+              </span>
+              {b.reference_title ? (
+                <span className="mt-0.5 block text-xs text-muted-foreground">{b.reference_title}</span>
+              ) : null}
+            </td>
             <td className="px-4 py-3">{b.travel_date ?? "—"}</td>
             <td className="px-4 py-3">
               <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800">

@@ -196,6 +196,7 @@ export function ContentEditForm({
 
         {table === "services" && (
           <>
+            <Field label="Reference ID (e.g. SVC-001)" name="reference_code" defaultValue={String(item?.reference_code ?? "")} />
             <label className="grid gap-1 text-sm">
               <span className="font-medium">Service icon</span>
               <select
@@ -212,6 +213,14 @@ export function ContentEditForm({
             </label>
             <Field label="Sort order" name="sort_order" type="number" defaultValue={String(item?.sort_order ?? 0)} />
           </>
+        )}
+
+        {table === "packages" && (
+          <Field
+            label="Reference ID (e.g. PKG-001)"
+            name="reference_code"
+            defaultValue={String(item?.reference_code ?? "")}
+          />
         )}
 
         {table !== "faqs" && (

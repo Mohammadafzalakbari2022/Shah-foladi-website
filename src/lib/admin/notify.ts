@@ -12,11 +12,18 @@ export async function notifyAdminNewBooking(payload: {
   email: string;
   phone: string;
   travelDate?: string | null;
+  referenceCode?: string | null;
+  referenceTitle?: string | null;
   notificationEmail?: string | null;
   telegramBotToken?: string | null;
   telegramChatId?: string | null;
 }) {
-  const message = `New Shah Foladi booking (auto-confirmed)\nName: ${payload.fullName}\nEmail: ${payload.email}\nPhone: ${payload.phone}\nTravel: ${payload.travelDate ?? "TBD"}`;
+  const refLine =
+    payload.referenceCode || payload.referenceTitle
+      ? `\nPackage/Service: ${[payload.referenceCode, payload.referenceTitle].filter(Boolean).join(" — ")}`
+      : "\nPackage/Service: Custom / not specified";
+
+  const message = `New Shah Foladi booking (auto-confirmed)\nName: ${payload.fullName}\nEmail: ${payload.email}\nPhone: ${payload.phone}\nTravel: ${payload.travelDate ?? "TBD"}${refLine}`;
 
   if (payload.telegramBotToken && payload.telegramChatId) {
     await fetch(`https://api.telegram.org/bot${payload.telegramBotToken}/sendMessage`, {

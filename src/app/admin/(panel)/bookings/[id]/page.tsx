@@ -23,7 +23,12 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
         <Item label="Phone" value={booking.phone} />
         <Item label="Travel date" value={booking.travel_date ?? "—"} />
         <Item label="Travelers" value={String(booking.travelers ?? 1)} />
-        <Item label="Reference" value={booking.reference_slug ?? "—"} />
+        <Item
+          label="Reference ID"
+          value={booking.reference_code ?? (booking.reference_type === "custom" ? "CUSTOM" : "—")}
+        />
+        <Item label="Package / service" value={booking.reference_title ?? booking.reference_slug ?? "—"} />
+        <Item label="Type" value={booking.reference_type ?? "general"} />
         <Item label="Status" value={booking.status} />
       </dl>
       {booking.message && (
