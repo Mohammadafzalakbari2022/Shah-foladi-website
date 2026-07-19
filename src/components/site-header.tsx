@@ -35,8 +35,8 @@ function navLinkClass(active: boolean) {
   );
 }
 
-/** No vertical air around the logo — flush top/bottom on every breakpoint. */
-const HEADER_GAP = "gap-0";
+/** Minimal air around the logo so it never touches edges or the search row. */
+const HEADER_GAP = "gap-px"; // 1px below logo, above search
 
 function BrandMark({
   logo,
@@ -53,7 +53,7 @@ function BrandMark({
       href="/"
       onClick={onClick}
       className={cn(
-        "m-0 inline-flex shrink-0 items-center justify-center p-0 leading-none",
+        "m-0 my-px inline-flex shrink-0 items-center justify-center p-0 leading-none",
         LOGO_FRAME.className,
       )}
       aria-label={t("brand")}
