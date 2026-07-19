@@ -50,3 +50,7 @@ supabase/.temp/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local scratch / temp export folders
+/shah-foladi-tmp/
+*-tmp/
