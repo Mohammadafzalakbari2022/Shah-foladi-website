@@ -14,12 +14,8 @@ export type BrandColorKey = keyof typeof BRAND_COLORS;
 export const LOGO_FRAME = {
   heightRem: 8.5,
   widthRem: 9.5,
-  /** Outer display box — 8.5rem × 9.5rem */
+  /** Outer display box — 8.5rem × 9.5rem (full logo visible, no crop) */
   className: "h-[8.5rem] w-[9.5rem]",
-  /**
-   * Scale from the bottom so transparent PNG padding does not leave a
-   * large empty band between the mark and the search bar.
-   */
-  imageClassName:
-    "h-full w-full origin-bottom scale-[1.4] object-contain object-bottom",
+  /** Show the whole mark; do not scale/crop edges */
+  imageClassName: "h-full w-full object-contain",
 } as const;

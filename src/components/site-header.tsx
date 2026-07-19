@@ -35,9 +35,13 @@ function navLinkClass(active: boolean) {
   );
 }
 
-/** Shared on mobile + desktop: half the prior logo↔search gap; bottom pad slightly under top. */
-const HEADER_GAP = "gap-px";
-const HEADER_PAD_Y = "pt-0.5 pb-px";
+/**
+ * Header chrome (same on mobile + desktop):
+ * - Top / bottom of header: 4px / 2px (bottom slightly tighter)
+ * - Logo → search: 2px
+ */
+const HEADER_GAP = "gap-0.5"; // 2px between logo and search
+const HEADER_PAD_Y = "pt-1 pb-0.5"; // 4px top, 2px bottom
 
 function BrandMark({
   logo,
@@ -54,8 +58,7 @@ function BrandMark({
       href="/"
       onClick={onClick}
       className={cn(
-        // Pull search closer by half of the leftover empty band under the mark
-        "inline-flex shrink-0 items-center justify-center overflow-hidden leading-none -mb-1.5",
+        "inline-flex shrink-0 items-center justify-center leading-none",
         LOGO_FRAME.className,
       )}
       aria-label={t("brand")}
