@@ -47,6 +47,7 @@ export default async function AdminSettingsPage() {
             bucket="brand"
             previewFit="contain"
             previewFrameClassName={LOGO_FRAME.className}
+            previewImageClassName={LOGO_FRAME.imageClassName}
             hint="Preview matches the site header (8.5 × 9.5 rem). Upload a transparent PNG, then click Save logo."
           />
           <div className="flex flex-wrap gap-3">

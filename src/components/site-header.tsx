@@ -35,9 +35,9 @@ function navLinkClass(active: boolean) {
   );
 }
 
-/** Shared rhythm: logo↔search gap matches search↔header-edge (pb) */
-const HEADER_GAP = "gap-1";
-const HEADER_PAD_Y = "pt-1 pb-1";
+/** Minimal chrome: tiny air above logo, between logo↔search, and under search. */
+const HEADER_GAP = "gap-0.5";
+const HEADER_PAD_Y = "py-0.5";
 
 function BrandMark({
   logo,
@@ -54,7 +54,7 @@ function BrandMark({
       href="/"
       onClick={onClick}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center leading-none",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden leading-none",
         LOGO_FRAME.className,
       )}
       aria-label={t("brand")}
@@ -64,7 +64,7 @@ function BrandMark({
         alt={t("brand")}
         width={LOGO_FRAME.widthRem * 16}
         height={LOGO_FRAME.heightRem * 16}
-        className="h-full w-full object-contain"
+        className={LOGO_FRAME.imageClassName}
         priority
         unoptimized={logo.startsWith("http")}
       />

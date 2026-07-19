@@ -14,6 +14,11 @@ export type BrandColorKey = keyof typeof BRAND_COLORS;
 export const LOGO_FRAME = {
   heightRem: 8.5,
   widthRem: 9.5,
-  /** Tailwind classes for the 8.5rem × 9.5rem display box */
+  /** Outer display box — 8.5rem × 9.5rem */
   className: "h-[8.5rem] w-[9.5rem]",
+  /**
+   * Scale up inside the box so transparent padding in uploaded PNGs
+   * does not read as empty space above/below the mark.
+   */
+  imageClassName: "h-full w-full origin-center scale-[1.32] object-contain",
 } as const;
