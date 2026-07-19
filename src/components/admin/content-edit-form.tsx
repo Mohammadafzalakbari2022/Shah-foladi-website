@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTransition, type ReactNode } from "react";
 import type { ContentTable } from "@/app/admin/actions/content";
+import { updateContentImage } from "@/app/admin/actions/content";
 import { AFGHAN_PROVINCES } from "@/lib/provinces";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminSubmitForm } from "@/components/admin/admin-submit-form";
 import { SERVICE_ICON_OPTIONS } from "@/lib/service-icons";
 import { useAdminFeedback } from "@/components/admin/admin-feedback";
 import type { ActionResult } from "@/lib/admin/action-result";
@@ -53,21 +55,7 @@ export function ContentEditForm({
     withEnglishDefault(String(item?.[translatedKey] ?? ""), String(item?.[englishKey] ?? ""));
 
   return (
-    <form
-      action={(fd) => {
-        startTransition(async () => {
-          const ok = await feedback.run(() => upsertAction(table, fd, id), {
-            successMessage: id ? "Changes saved" : "Created successfully",
-          });
-          if (!ok) return;
-          router.push(adminPath);
-          router.refresh();
-        });
-      }}
-      encType="multipart/form-data"
-      className="mx-auto max-w-3xl space-y-6"
-      aria-busy={pending}
-    >
+    <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">{id ? tc("edit") : tc("new")}</h1>
         <Link href={adminPath} className="text-sm underline">
@@ -78,6 +66,49 @@ export function ContentEditForm({
       <p className="rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground">
         {TRANSLATION_HINT}
       </p>
+
+      {id && table !== "faqs" ? (
+        <section className="space-y-3 rounded-2xl border border-border bg-card p-6">
+          <div>
+            <h2 className="font-medium">Cover image</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Upload and save this image separately from the text fields below.
+            </p>
+          </div>
+          <AdminSubmitForm
+            action={updateContentImage.bind(null, table, id)}
+            successMessage="Image saved"
+            encType="multipart/form-data"
+            className="grid gap-4"
+            onSuccess={() => router.refresh()}
+          >
+            <ImageUploadField
+              label={t("imageUrl")}
+              defaultUrl={String(item?.image_url ?? "")}
+              hint="Upload JPEG, PNG, WebP, or GIF under 20 MB, then click Save image."
+            />
+            <button type="submit" className="w-fit rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">
+              Save image
+            </button>
+          </AdminSubmitForm>
+        </section>
+      ) : null}
+
+      <form
+        action={(fd) => {
+          startTransition(async () => {
+            const ok = await feedback.run(() => upsertAction(table, fd, id), {
+              successMessage: id ? "Changes saved" : "Created successfully",
+            });
+            if (!ok) return;
+            router.push(adminPath);
+            router.refresh();
+          });
+        }}
+        encType="multipart/form-data"
+        className="space-y-6"
+        aria-busy={pending}
+      >
 
       <div className="grid gap-4 rounded-2xl border border-border bg-card p-6">
         {nameField ? (
@@ -251,11 +282,12 @@ export function ContentEditForm({
           />
         )}
 
-        {table !== "faqs" && (
+        {!id && table !== "faqs" && (
           <ImageUploadField
             label={t("imageUrl")}
             defaultUrl={String(item?.image_url ?? "")}
-            hint="Upload an image from your computer (JPEG, PNG, WebP, or GIF)."
+            hint="Upload an image from your computer (JPEG, PNG, WebP, or GIF), then save the new item."
+            showSaveHint={false}
           />
         )}
 
@@ -288,6 +320,7 @@ export function ContentEditForm({
         )}
       </div>
     </form>
+    </div>
   );
 }
 

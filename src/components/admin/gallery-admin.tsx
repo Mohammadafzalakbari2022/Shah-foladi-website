@@ -3,9 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
-import { upsertGalleryImage, deleteGalleryImage } from "@/app/admin/actions/content";
+import {
+  upsertGalleryImage,
+  deleteGalleryImage,
+  updateGalleryImageOnly,
+} from "@/app/admin/actions/content";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { AdminSubmitForm } from "@/components/admin/admin-submit-form";
 import { useAdminFeedback } from "@/components/admin/admin-feedback";
 
 type GalleryItem = {
@@ -42,7 +47,7 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
         <input name="title_en" placeholder={t("titlePlaceholder")} className="rounded-lg border border-border px-3 py-2" />
         <input name="location_tag" placeholder="Location tag (e.g. Bamyan)" className="rounded-lg border border-border px-3 py-2" />
         <div className="sm:col-span-2">
-          <ImageUploadField label={t("uploadImage")} hint="Upload JPEG, PNG, WebP, or GIF under 20 MB." required />
+          <ImageUploadField label={t("uploadImage")} hint="Upload JPEG, PNG, WebP, or GIF under 20 MB, then add the image." required showSaveHint={false} />
         </div>
         <input name="sort_order" type="number" placeholder={t("sortOrder")} defaultValue={0} className="rounded-lg border border-border px-3 py-2" />
         <label className="flex items-center gap-2 text-sm">
@@ -60,25 +65,39 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
-            <div key={item.id} className="rounded-xl border border-border bg-card p-4">
+            <div key={item.id} className="space-y-3 rounded-xl border border-border bg-card p-4">
+              <AdminSubmitForm
+                action={updateGalleryImageOnly.bind(null, item.id)}
+                successMessage="Image saved"
+                encType="multipart/form-data"
+                className="grid gap-2"
+                onSuccess={() => router.refresh()}
+              >
+                <ImageUploadField
+                  label="Replace image"
+                  defaultUrl={item.image_url}
+                  hint="Upload a new file, then click Save image."
+                  allowClear={false}
+                />
+                <button
+                  type="submit"
+                  className="w-fit rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground"
+                >
+                  Save image
+                </button>
+              </AdminSubmitForm>
+
               <form
                 action={(fd) => {
                   startTransition(async () => {
                     const ok = await feedback.run(() => upsertGalleryImage(fd, item.id), {
-                      successMessage: "Gallery image updated",
+                      successMessage: "Gallery details updated",
                     });
                     if (ok) router.refresh();
                   });
                 }}
-                encType="multipart/form-data"
-                className="grid gap-2"
+                className="grid gap-2 border-t border-border pt-3"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.image_url}
-                  alt={item.title_en ?? ""}
-                  className="aspect-video w-full rounded-lg object-cover"
-                />
                 <input
                   name="title_en"
                   defaultValue={item.title_en ?? ""}
@@ -90,11 +109,6 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
                   defaultValue={item.location_tag ?? ""}
                   placeholder="Location tag"
                   className="rounded-lg border border-border px-3 py-2 text-sm"
-                />
-                <ImageUploadField
-                  label="Replace image"
-                  defaultUrl={item.image_url}
-                  hint="Upload a new file to replace this image."
                 />
                 <input
                   name="sort_order"
@@ -108,12 +122,13 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
                 </label>
                 <button
                   type="submit"
-                  className="w-fit rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground"
+                  className="w-fit rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
                 >
-                  {tc("save")}
+                  Save details
                 </button>
               </form>
-              <div className="mt-3 border-t border-border pt-3">
+
+              <div className="border-t border-border pt-3">
                 <AdminDeleteButton
                   label={tc("delete")}
                   confirmTitle="Delete image?"

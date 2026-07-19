@@ -290,18 +290,9 @@ export async function upsertContent(
         }>;
         await supabase.from("destination_attractions").delete().eq("destination_id", destinationId);
         if (attractions.length) {
-          const { uploadAdminFile } = await import("@/lib/admin/upload");
-          const rows = [];
-          for (let i = 0; i < attractions.length; i++) {
-            const a = attractions[i];
-            if (!a.title_en?.trim()) continue;
-            let imageUrl = a.image_url || null;
-            const file = formData.get(`attraction_image_${i}`);
-            if (file instanceof File && file.size > 0) {
-              const uploaded = await uploadAdminFile(file, "gallery");
-              if (uploaded.ok) imageUrl = uploaded.url;
-            }
-            rows.push({
+          const rows = attractions
+            .filter((a) => a.title_en?.trim())
+            .map((a, i) => ({
               destination_id: destinationId,
               title_en: a.title_en,
               title_dari: a.title_dari || null,
@@ -309,10 +300,10 @@ export async function upsertContent(
               summary_en: a.summary_en || null,
               summary_dari: a.summary_dari || null,
               summary_pashto: a.summary_pashto || null,
-              image_url: imageUrl,
+              // Images are uploaded client-side; only the public URL is submitted.
+              image_url: a.image_url || null,
               sort_order: a.sort_order ?? i,
-            });
-          }
+            }));
           if (rows.length) await supabase.from("destination_attractions").insert(rows);
         }
       } catch {
@@ -333,6 +324,73 @@ export async function deleteContent(table: ContentTable, id: string): Promise<Ac
   revalidatePath(adminPathFor[table]);
   revalidateContentTable(table);
   return actionOk("Deleted");
+}
+
+/** Save / clear only the cover image for an existing CMS row (separate from text form). */
+export async function updateContentImage(
+  table: ContentTable,
+  id: string,
+  formData: FormData,
+): Promise<ActionResult> {
+  if (table === "faqs") return actionFail("FAQs do not have images.");
+  if (!id) return actionFail("Save the item first, then upload an image.");
+
+  const { supabase } = await requireAdmin();
+  const imageUrl = String(formData.get("image_url") ?? "").trim() || null;
+
+  const { data: updated, error } = await supabase
+    .from(table)
+    .update({ image_url: imageUrl, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .select("id");
+
+  if (error) return actionFail(error.message);
+  if (!updated?.length) return actionFail("Update failed — item not found or permission denied.");
+
+  revalidatePath(adminPathFor[table]);
+  revalidatePath(`${adminPathFor[table]}/${id}`);
+  revalidateContentTable(table);
+  return actionOk(imageUrl ? "Image saved" : "Image removed");
+}
+
+/** Replace only the gallery file for an existing row. */
+export async function updateGalleryImageOnly(id: string, formData: FormData): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!id) return actionFail("Missing image id.");
+
+  const imageUrl = String(formData.get("image_url") ?? "").trim();
+  if (!imageUrl) return actionFail("Please upload an image first.");
+
+  const { data: updated, error } = await supabase
+    .from("gallery_images")
+    .update({ image_url: imageUrl })
+    .eq("id", id)
+    .select("id");
+
+  if (error) return actionFail(error.message);
+  if (!updated?.length) return actionFail("Update failed — image not found or permission denied.");
+
+  revalidatePath("/admin/gallery");
+  revalidateCms([CACHE_TAGS.gallery, CACHE_TAGS.homepage]);
+  revalidatePublicPaths("/gallery", "/");
+  return actionOk("Image saved");
+}
+
+/** Replace only the hero background for an existing slide. */
+export async function updateHeroSlideImage(id: string, formData: FormData): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!id) return actionFail("Missing slide id.");
+
+  const imageUrl = String(formData.get("image_url") ?? "").trim();
+  if (!imageUrl) return actionFail("Please upload an image first.");
+
+  const { error } = await supabase.from("hero_slides").update({ image_url: imageUrl }).eq("id", id);
+  if (error) return actionFail(error.message);
+
+  revalidatePath("/admin/hero");
+  revalidateCms([CACHE_TAGS.hero, CACHE_TAGS.homepage]);
+  revalidatePublicPaths("/");
+  return actionOk("Hero image saved");
 }
 
 export async function upsertGalleryImage(formData: FormData, id?: string): Promise<ActionResult> {

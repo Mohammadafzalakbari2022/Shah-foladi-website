@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
-import { getSiteSettings } from "@/lib/site-settings";
 import { brandAccent, brandPrimary, brandSecondary } from "@/lib/colors";
 import { BRAND_COLORS } from "@/lib/brand";
 import { actionFail, actionOk, type ActionResult } from "@/lib/admin/action-result";
@@ -41,18 +40,6 @@ function parseTestimonials(raw: string) {
 export async function updateSiteSettings(formData: FormData): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
 
-  let logoUrl: string | null = String(formData.get("logo_url") ?? "").trim() || null;
-  const logoFile = formData.get("logo_file");
-  if (logoFile instanceof File && logoFile.size > 0) {
-    const { uploadAdminFile } = await import("@/lib/admin/upload");
-    const uploaded = await uploadAdminFile(logoFile, "brand");
-    if (!uploaded.ok) return actionFail(uploaded.error);
-    logoUrl = uploaded.url;
-  } else if (!logoUrl) {
-    const current = await getSiteSettings();
-    logoUrl = current.logo_url;
-  }
-
   const payload = {
     whatsapp: String(formData.get("whatsapp") ?? ""),
     phone: String(formData.get("phone") ?? ""),
@@ -62,7 +49,6 @@ export async function updateSiteSettings(formData: FormData): Promise<ActionResu
     primary_color: brandPrimary(String(formData.get("primary_color") ?? BRAND_COLORS.primary)),
     secondary_color: brandSecondary(String(formData.get("secondary_color") ?? BRAND_COLORS.secondary)),
     accent_color: brandAccent(String(formData.get("accent_color") ?? BRAND_COLORS.accent)),
-    logo_url: logoUrl,
     social_tiktok: String(formData.get("social_tiktok") ?? "") || null,
     social_instagram: String(formData.get("social_instagram") ?? "") || null,
     social_facebook: String(formData.get("social_facebook") ?? "") || null,
@@ -99,6 +85,39 @@ export async function updateSiteSettings(formData: FormData): Promise<ActionResu
   revalidatePath("/admin/settings");
   revalidateCms([CACHE_TAGS.siteSettings]);
   return actionOk("Settings saved");
+}
+
+/** Save or clear the site logo independently from other settings. */
+export async function updateSiteLogo(formData: FormData): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+
+  // Logo files are uploaded via /api/admin/upload; this action only persists the URL.
+  const logoUrl: string | null = String(formData.get("logo_url") ?? "").trim() || null;
+
+  const { error } = await supabase
+    .from("site_settings")
+    .update({ logo_url: logoUrl, updated_at: new Date().toISOString() })
+    .eq("id", 1);
+  if (error) return actionFail(error.message);
+
+  revalidatePath("/admin/settings");
+  revalidateCms([CACHE_TAGS.siteSettings]);
+  revalidatePublicPaths("/");
+  return actionOk(logoUrl ? "Logo saved" : "Logo removed — default logo restored");
+}
+
+export async function clearSiteLogo(): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase
+    .from("site_settings")
+    .update({ logo_url: null, updated_at: new Date().toISOString() })
+    .eq("id", 1);
+  if (error) return actionFail(error.message);
+
+  revalidatePath("/admin/settings");
+  revalidateCms([CACHE_TAGS.siteSettings]);
+  revalidatePublicPaths("/");
+  return actionOk("Logo removed — default logo restored");
 }
 
 export async function updateLegalDocument(docType: string, formData: FormData): Promise<ActionResult> {

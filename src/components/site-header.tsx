@@ -12,13 +12,12 @@ import { DestinationsDropdown } from "./destinations-dropdown";
 import { HeaderSearch } from "./header-search";
 import type { CatalogItem } from "@/lib/catalog-search";
 
-/** Trimmed brand mark for header (transparent padding removed). */
+/** Fallback mark when no custom logo is set in Admin → Settings. */
 const HEADER_LOGO = "/brand/logo-header.png";
 
 function resolveLogoSrc(logoUrl?: string | null) {
-  // Header always uses the tightly cropped local mark so spacing stays correct.
-  // (Admin uploads often include large transparent padding that creates a fake gap.)
-  void logoUrl;
+  const trimmed = logoUrl?.trim();
+  if (trimmed) return trimmed;
   return HEADER_LOGO;
 }
 
@@ -53,28 +52,22 @@ function BrandMark({
     <Link
       href="/"
       onClick={onClick}
-      className={cn("inline-flex flex-col items-center justify-center leading-none", HEADER_GAP)}
+      className="inline-flex max-w-[9.5rem] items-center justify-center leading-none sm:max-w-[11rem]"
       aria-label={t("brand")}
     >
       <Image
         src={logo}
         alt={t("brand")}
-        width={compact ? 420 : 400}
-        height={compact ? 360 : 340}
+        width={176}
+        height={64}
         className={cn(
-          "h-auto w-auto object-contain",
-          compact ? "max-h-[7.5rem] sm:max-h-[8rem]" : "max-h-[7.25rem] xl:max-h-[7.75rem]",
+          // Hard caps so dashboard uploads (often large / padded) stay compact in the header
+          "h-auto w-auto max-w-full object-contain",
+          compact ? "max-h-10 sm:max-h-11" : "max-h-11 xl:max-h-12",
         )}
         priority
+        unoptimized={logo.startsWith("http")}
       />
-      <span
-        className={cn(
-          "rounded-md bg-[color-mix(in_srgb,var(--primary)_88%,#2a2a2a)] px-2 py-0.5 text-center font-semibold uppercase leading-none tracking-[0.12em] text-primary-foreground shadow-sm",
-          compact ? "max-w-[13rem] text-[8px]" : "max-w-[15rem] text-[9px] xl:text-[10px]",
-        )}
-      >
-        {t("tagline")}
-      </span>
     </Link>
   );
 }
@@ -183,7 +176,7 @@ export function SiteHeader({
         headerHidden && !open ? "-translate-y-full" : "translate-y-0",
       )}
     >
-      {/* Desktop — centered logo + tagline + search (Book inside search pill) */}
+      {/* Desktop — centered logo + search (Book inside search pill) */}
       <div
         className={cn(
           "mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 lg:grid lg:px-6",
@@ -264,7 +257,7 @@ export function SiteHeader({
         </div>
       </div>
 
-      {/* Mobile — logo + tagline, then one-line burger | search | Book */}
+      {/* Mobile — logo, then one-line burger | search | Book */}
       <div
         className={cn(
           "mx-auto flex max-w-7xl flex-col px-3 lg:hidden",

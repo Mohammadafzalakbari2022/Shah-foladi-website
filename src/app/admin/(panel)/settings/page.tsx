@@ -1,11 +1,12 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { getSiteSettings } from "@/lib/site-settings";
 import { brandAccent, brandPrimary, brandSecondary } from "@/lib/colors";
-import { updateSiteSettings } from "@/app/admin/actions/settings";
+import { updateSiteLogo, updateSiteSettings, clearSiteLogo } from "@/app/admin/actions/settings";
 import { getTranslations } from "next-intl/server";
 import { BrandColorsEditor } from "@/components/admin/brand-colors-editor";
 import { AdminSubmitForm } from "@/components/admin/admin-submit-form";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
+import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 
 export default async function AdminSettingsPage() {
   await requireAdmin();
@@ -24,6 +25,46 @@ export default async function AdminSettingsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-2xl font-semibold">{t("title")}</h1>
+
+      <section className="space-y-3 rounded-2xl border border-border bg-card p-6">
+        <div>
+          <h2 className="font-medium">{t("branding")}</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Upload and save the logo separately. Changes apply site-wide after you click Save logo.
+          </p>
+        </div>
+        <AdminSubmitForm
+          action={updateSiteLogo}
+          successMessage="Logo saved"
+          encType="multipart/form-data"
+          className="grid gap-4"
+        >
+          <ImageUploadField
+            label={t("uploadLogo")}
+            name="logo_url"
+            defaultUrl={s.logo_url ?? ""}
+            bucket="brand"
+            previewFit="contain"
+            hint="Upload a transparent PNG (recommended), under 20 MB. Then click Save logo — this does not use the settings Save button below."
+          />
+          <div className="flex flex-wrap gap-3">
+            <button type="submit" className="w-fit rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">
+              Save logo
+            </button>
+            {s.logo_url ? (
+              <AdminDeleteButton
+                label="Restore default logo"
+                confirmTitle="Restore default logo?"
+                confirmMessage="Remove the custom logo and use the built-in brand mark again?"
+                confirmLabel="Restore default"
+                successMessage="Default logo restored"
+                action={clearSiteLogo}
+              />
+            ) : null}
+          </div>
+        </AdminSubmitForm>
+      </section>
+
       <AdminSubmitForm
         action={updateSiteSettings}
         successMessage="Settings saved"
@@ -62,14 +103,7 @@ export default async function AdminSettingsPage() {
         <Input label="TripAdvisor URL" name="tripadvisor_url" defaultValue={s.tripadvisor_url ?? ""} />
         <Input label="Google reviews URL" name="google_reviews_url" defaultValue={s.google_reviews_url ?? ""} />
 
-        <h2 className="pt-4 font-medium">{t("branding")}</h2>
-        <ImageUploadField
-          label={t("uploadLogo")}
-          name="logo_url"
-          defaultUrl={s.logo_url ?? ""}
-          bucket="brand"
-          hint="Upload a transparent PNG (recommended), under 20 MB. Replaces the default centered header logo site-wide."
-        />
+        <h2 className="pt-4 font-medium">Brand colors</h2>
         <BrandColorsEditor
           primary={brandPrimary(s.primary_color)}
           secondary={brandSecondary(s.secondary_color)}

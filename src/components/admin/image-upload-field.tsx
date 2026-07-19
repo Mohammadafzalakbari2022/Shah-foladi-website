@@ -1,13 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 
 type StorageBucket = "gallery" | "brand" | "journey";
 
-/** Upload image directly to Supabase (bypasses Vercel/Server Action body limits). */
+function mimeFromName(name: string): string | null {
+  const ext = name.split(".").pop()?.toLowerCase();
+  switch (ext) {
+    case "jpg":
+    case "jpeg":
+      return "image/jpeg";
+    case "png":
+      return "image/png";
+    case "webp":
+      return "image/webp";
+    case "gif":
+      return "image/gif";
+    case "svg":
+      return "image/svg+xml";
+    default:
+      return null;
+  }
+}
+
+function allowedTypes(bucket: StorageBucket) {
+  return bucket === "brand"
+    ? ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"]
+    : ["image/jpeg", "image/png", "image/webp", "image/gif"];
+}
+
+/**
+ * Upload image directly to Supabase Storage (avoids Vercel/Server Action body limits),
+ * then expose the public URL to a dedicated Save image form.
+ */
 export function ImageUploadField({
   label = "Image",
   name = "image_url",
@@ -16,20 +44,52 @@ export function ImageUploadField({
   hint = "Upload an image file (JPEG, PNG, WebP, or GIF) under 20 MB.",
   required = false,
   bucket = "gallery",
+  previewFit = "cover",
+  showDownload = true,
+  allowClear = true,
+  showSaveHint = true,
+  onUrlChange,
 }: {
   label?: string;
   name?: string;
-  /** Kept for form compatibility; file is uploaded on select and cleared so it is not re-posted. */
+  /** Kept for form compatibility; file is uploaded on select and not re-posted. */
   fileName?: string;
   defaultUrl?: string;
   hint?: string;
   required?: boolean;
   bucket?: StorageBucket;
+  previewFit?: "cover" | "contain";
+  showDownload?: boolean;
+  allowClear?: boolean;
+  /** Show “click Save image” hint after a successful upload. */
+  showSaveHint?: boolean;
+  /** Optional callback when the public URL changes (e.g. attraction drafts). */
+  onUrlChange?: (url: string) => void;
 }) {
   const [preview, setPreview] = useState(defaultUrl);
   const [url, setUrl] = useState(defaultUrl);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [dirty, setDirty] = useState(false);
+
+  useEffect(() => {
+    setUrl(defaultUrl);
+    setPreview(defaultUrl);
+    setDirty(false);
+    setError(null);
+  }, [defaultUrl]);
+
+  const applyUrl = (next: string, markDirty: boolean) => {
+    setUrl(next);
+    setPreview(next);
+    setDirty(markDirty);
+    onUrlChange?.(next);
+  };
+
+  const clearImage = () => {
+    applyUrl("", true);
+    setError(null);
+  };
 
   return (
     <div className="grid gap-2 text-sm">
@@ -38,21 +98,33 @@ export function ImageUploadField({
 
       {preview ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={preview} alt="" className="h-36 w-full rounded-xl border border-border object-cover" />
+        <img
+          src={preview}
+          alt=""
+          className={
+            previewFit === "contain"
+              ? "h-36 w-full rounded-xl border border-border bg-muted/30 object-contain p-2"
+              : "h-36 w-full rounded-xl border border-border object-cover"
+          }
+        />
       ) : null}
 
-      {/* Public URL after direct upload — form actions only receive this string */}
+      {/* Public URL after upload — form actions only receive this string */}
       <input type="hidden" name={name} value={url} />
 
       <label className="grid gap-1">
         <span className="text-xs text-muted-foreground">
-          {url ? "Replace image (optional)" : "Upload image"}
+          {url ? "Replace image" : "Upload image"}
           {required && !url ? " *" : ""}
-          {uploading ? " — uploading…" : ""}
+          {uploading ? " — uploading…" : dirty && url ? " — ready to save" : ""}
         </span>
         <input
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
+          accept={
+            bucket === "brand"
+              ? "image/jpeg,image/png,image/webp,image/gif,image/svg+xml,.jpg,.jpeg,.png,.webp,.gif,.svg"
+              : "image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif"
+          }
           required={required && !url}
           disabled={uploading}
           className="rounded-lg border border-border bg-background px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1 file:text-sm file:text-primary-foreground disabled:opacity-60"
@@ -71,11 +143,9 @@ export function ImageUploadField({
               return;
             }
 
-            const allowed =
-              bucket === "brand"
-                ? ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"]
-                : ["image/jpeg", "image/png", "image/webp", "image/gif"];
-            if (!allowed.includes(file.type)) {
+            const contentType = file.type || mimeFromName(file.name) || "";
+            const allowed = allowedTypes(bucket);
+            if (!contentType || !allowed.includes(contentType)) {
               setError(
                 bucket === "brand"
                   ? "Only JPEG, PNG, WebP, GIF, or SVG images are allowed"
@@ -91,21 +161,55 @@ export function ImageUploadField({
 
             try {
               const supabase = createClient();
+              const {
+                data: { user },
+                error: userError,
+              } = await supabase.auth.getUser();
+
+              if (userError || !user) {
+                const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+                if (refreshError || !refreshed.session) {
+                  setError("Your admin session expired. Please sign in again, then retry the upload.");
+                  setPreview(url || defaultUrl);
+                  input.value = "";
+                  return;
+                }
+              }
+
               const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
               const path = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
               const { error: uploadError } = await supabase.storage.from(bucket).upload(path, file, {
-                contentType: file.type,
+                contentType,
                 upsert: false,
               });
+
               if (uploadError) {
-                setError(uploadError.message || "Upload failed. Please try again.");
+                // Fallback for small files if browser storage auth fails
+                if (file.size <= 4 * 1024 * 1024) {
+                  const body = new FormData();
+                  body.set("file", file);
+                  body.set("bucket", bucket);
+                  const res = await fetch("/api/admin/upload", {
+                    method: "POST",
+                    body,
+                    credentials: "same-origin",
+                  });
+                  const payload = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+                  if (res.ok && payload.url) {
+                    applyUrl(payload.url, true);
+                    return;
+                  }
+                  setError(payload.error || uploadError.message || "Upload failed. Please try again.");
+                } else {
+                  setError(uploadError.message || "Upload failed. Please try again.");
+                }
                 setPreview(url || defaultUrl);
                 input.value = "";
                 return;
               }
+
               const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-              setUrl(data.publicUrl);
-              setPreview(data.publicUrl);
+              applyUrl(data.publicUrl, true);
             } catch (err) {
               setError(err instanceof Error ? err.message : "Upload failed. Please try again.");
               setPreview(url || defaultUrl);
@@ -118,7 +222,36 @@ export function ImageUploadField({
           }}
         />
       </label>
+
+      {(url || showDownload || allowClear) && (
+        <div className="flex flex-wrap gap-2">
+          {url && showDownload ? (
+            <a
+              href={url}
+              download
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted"
+            >
+              Download
+            </a>
+          ) : null}
+          {url && allowClear ? (
+            <button
+              type="button"
+              onClick={clearImage}
+              className="rounded-full border border-border px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+            >
+              Remove image
+            </button>
+          ) : null}
+        </div>
+      )}
+
       {error ? <p className="text-xs text-red-600">{error}</p> : null}
+      {!error && showSaveHint && dirty && url ? (
+        <p className="text-xs text-amber-700">Image uploaded — click Save image to apply it on the site.</p>
+      ) : null}
     </div>
   );
 }
