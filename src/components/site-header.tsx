@@ -40,7 +40,7 @@ const HEADER_PAD_Y = "pt-2 pb-1";
 
 function BrandMark({
   logo,
-  compact = false,
+  compact: _compact = false,
   onClick,
 }: {
   logo: string;
@@ -52,19 +52,15 @@ function BrandMark({
     <Link
       href="/"
       onClick={onClick}
-      className="inline-flex max-w-[9.5rem] items-center justify-center leading-none sm:max-w-[11rem]"
+      className="inline-flex h-[4.5rem] w-[5rem] shrink-0 items-center justify-center leading-none"
       aria-label={t("brand")}
     >
       <Image
         src={logo}
         alt={t("brand")}
-        width={176}
-        height={64}
-        className={cn(
-          // Hard caps so dashboard uploads (often large / padded) stay compact in the header
-          "h-auto w-auto max-w-full object-contain",
-          compact ? "max-h-10 sm:max-h-11" : "max-h-11 xl:max-h-12",
-        )}
+        width={80}
+        height={72}
+        className="h-full w-full object-contain"
         priority
         unoptimized={logo.startsWith("http")}
       />
