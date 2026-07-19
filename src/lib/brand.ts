@@ -17,8 +17,9 @@ export const LOGO_FRAME = {
   /** Outer display box — 8.5rem × 9.5rem */
   className: "h-[8.5rem] w-[9.5rem]",
   /**
-   * Scale up inside the box so transparent padding in uploaded PNGs
-   * does not read as empty space above/below the mark.
+   * Scale from the bottom so transparent PNG padding does not leave a
+   * large empty band between the mark and the search bar.
    */
-  imageClassName: "h-full w-full origin-center scale-[1.32] object-contain",
+  imageClassName:
+    "h-full w-full origin-bottom scale-[1.4] object-contain object-bottom",
 } as const;
