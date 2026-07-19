@@ -35,12 +35,8 @@ function navLinkClass(active: boolean) {
   );
 }
 
-/**
- * Header chrome: half of the prior 2px air — 1px so the logo almost
- * touches the top/bottom edge (and search) without actually touching.
- */
-const HEADER_GAP = "gap-px"; // 1px between logo and search (was 2px)
-const HEADER_PAD_Y = "py-px"; // 1px top and bottom (was 2px)
+/** No vertical air around the logo — flush top/bottom on every breakpoint. */
+const HEADER_GAP = "gap-0";
 
 function BrandMark({
   logo,
@@ -180,13 +176,8 @@ export function SiteHeader({
       )}
     >
       {/* Desktop — centered logo + search (Book inside search pill) */}
-      <div
-        className={cn(
-          "mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-start gap-6 px-4 lg:grid lg:px-6",
-          HEADER_PAD_Y,
-        )}
-      >
-        <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 pt-2">
+      <div className="mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-end gap-6 px-4 lg:grid lg:px-6">
+        <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 pb-1">
           <Link href="/" className={navLinkClass(pathname === "/" || pathname === "")}>
             {t("nav.home")}
           </Link>
@@ -197,7 +188,7 @@ export function SiteHeader({
           </Link>
         </nav>
 
-        <div className={cn("mx-3 flex w-[360px] flex-col items-center xl:w-[400px]", HEADER_GAP)}>
+        <div className={cn("mx-3 flex w-[360px] flex-col items-center xl:w-[400px]", HEADER_GAP, "pb-1")}>
           <BrandMark logo={logo} />
           <HeaderSearch
             catalog={catalog}
@@ -214,7 +205,7 @@ export function SiteHeader({
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-1 pt-2">
+        <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-1 pb-1">
           <div className="relative">
             <button
               type="button"
@@ -261,13 +252,7 @@ export function SiteHeader({
       </div>
 
       {/* Mobile — logo, then one-line burger | search | Book */}
-      <div
-        className={cn(
-          "mx-auto flex max-w-7xl flex-col px-3 lg:hidden",
-          HEADER_GAP,
-          HEADER_PAD_Y,
-        )}
-      >
+      <div className={cn("mx-auto flex max-w-7xl flex-col px-3 lg:hidden", HEADER_GAP)}>
         <div className="flex justify-center">
           <BrandMark logo={logo} compact onClick={closeMenu} />
         </div>
