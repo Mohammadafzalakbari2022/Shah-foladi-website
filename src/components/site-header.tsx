@@ -235,7 +235,7 @@ export function SiteHeader({
             </button>
             {aboutOpen && (
               <div
-                className="absolute left-0 top-full z-50 min-w-[180px] rounded-xl border border-border bg-background p-2 shadow-lg"
+                className="nav-panel absolute left-0 top-full z-50 min-w-[180px] rounded-xl border border-border bg-background p-2 shadow-lg"
                 onMouseEnter={() => setAboutOpen(true)}
                 onMouseLeave={() => setAboutOpen(false)}
               >
@@ -305,7 +305,7 @@ export function SiteHeader({
       {open && (
         <div
           ref={menuRef}
-          className="relative z-50 max-h-[min(70dvh,calc(100dvh-9rem))] overflow-y-auto overscroll-contain border-t border-border bg-background px-4 py-4 shadow-lg [-webkit-overflow-scrolling:touch] lg:hidden"
+          className="nav-panel relative z-50 max-h-[min(70dvh,calc(100dvh-9rem))] overflow-y-auto overscroll-contain border-t border-border bg-background px-4 py-4 shadow-lg [-webkit-overflow-scrolling:touch] lg:hidden"
         >
             <nav className="flex flex-col gap-0.5">
               <Link href="/" onClick={closeMenu} className="py-3 text-base font-medium">

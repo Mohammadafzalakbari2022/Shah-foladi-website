@@ -9,9 +9,9 @@ export async function uploadAdminFile(file: File, bucket: StorageBucket) {
     return { ok: false as const, error: "No file selected" };
   }
 
-  const maxBytes = 8 * 1024 * 1024;
+  const maxBytes = 20 * 1024 * 1024;
   if (file.size > maxBytes) {
-    return { ok: false as const, error: "File must be under 8 MB" };
+    return { ok: false as const, error: "File must be under 20 MB" };
   }
 
   const allowed =

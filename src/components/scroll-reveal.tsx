@@ -9,7 +9,7 @@ type ScrollRevealProps = {
   delay?: number;
   as?: "div" | "section" | "article";
   variant?: "rise" | "scale" | "slide";
-  /** When true (default), re-animate every time the block enters the viewport */
+  /** When true, re-animate every time the block enters the viewport */
   repeat?: boolean;
 };
 
@@ -19,7 +19,7 @@ export function ScrollReveal({
   delay = 0,
   as: Tag = "div",
   variant = "rise",
-  repeat = true,
+  repeat = false,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
 

@@ -101,54 +101,61 @@ export default async function HomePage({
 
   try {
     const supabase = await createClient();
-    const { data } = await supabase
-      .from("packages")
-      .select("*")
-      .eq("is_published", true)
-      .order("duration_days")
-      .limit(6);
+    const [
+      { data },
+      { data: heroData },
+      { data: galleryData },
+      { data: serviceData },
+      { data: faqData },
+      { data: reviewData },
+    ] = await Promise.all([
+      supabase
+        .from("packages")
+        .select(
+          "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url, route_label, duration_days, price_from",
+        )
+        .eq("is_published", true)
+        .order("duration_days")
+        .limit(6),
+      supabase
+        .from("hero_slides")
+        .select(
+          "image_url, title_en, title_dari, title_pashto, subtitle_en, subtitle_dari, subtitle_pashto, cta_primary_label_en, cta_primary_href, cta_secondary_label_en, cta_secondary_href",
+        )
+        .eq("is_published", true)
+        .order("sort_order"),
+      supabase
+        .from("gallery_images")
+        .select("image_url, title_en, location_tag")
+        .eq("is_published", true)
+        .order("sort_order")
+        .limit(12),
+      supabase
+        .from("services")
+        .select("slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url, icon_key")
+        .eq("is_published", true)
+        .order("sort_order")
+        .limit(4),
+      supabase
+        .from("faqs")
+        .select("id, question_en, question_dari, question_pashto, answer_en, answer_dari, answer_pashto")
+        .eq("is_published", true)
+        .order("sort_order")
+        .limit(4),
+      // Fetch 11 to detect "more than 10" without loading the full list on the homepage
+      supabase
+        .from("visitor_reviews")
+        .select("id, full_name, country, rating, review_text")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false })
+        .limit(11),
+    ]);
+
     if (data?.length) packages = data;
-
-    const { data: heroData } = await supabase
-      .from("hero_slides")
-      .select(
-        "image_url, title_en, title_dari, title_pashto, subtitle_en, subtitle_dari, subtitle_pashto, cta_primary_label_en, cta_primary_href, cta_secondary_label_en, cta_secondary_href",
-      )
-      .eq("is_published", true)
-      .order("sort_order");
     if (heroData?.length) heroSlides = heroData as HeroSlide[];
-
-    const { data: galleryData } = await supabase
-      .from("gallery_images")
-      .select("image_url, title_en, location_tag")
-      .eq("is_published", true)
-      .order("sort_order")
-      .limit(12);
     gallery = (galleryData ?? []).filter((g) => g.image_url) as GalleryRow[];
-
-    const { data: serviceData } = await supabase
-      .from("services")
-      .select("slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url, icon_key")
-      .eq("is_published", true)
-      .order("sort_order")
-      .limit(4);
     services = (serviceData ?? []) as ServiceRow[];
-
-    const { data: faqData } = await supabase
-      .from("faqs")
-      .select("id, question_en, question_dari, question_pashto, answer_en, answer_dari, answer_pashto")
-      .eq("is_published", true)
-      .order("sort_order")
-      .limit(4);
     faqPreview = (faqData ?? []) as FaqPreview[];
-
-    // Fetch 11 to detect "more than 10" without loading the full list on the homepage
-    const { data: reviewData } = await supabase
-      .from("visitor_reviews")
-      .select("id, full_name, country, rating, review_text")
-      .eq("is_published", true)
-      .order("created_at", { ascending: false })
-      .limit(11);
     visitorReviews = (reviewData ?? []) as VisitorReview[];
   } catch {
     // placeholders

@@ -42,7 +42,7 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
         <input name="title_en" placeholder={t("titlePlaceholder")} className="rounded-lg border border-border px-3 py-2" />
         <input name="location_tag" placeholder="Location tag (e.g. Bamyan)" className="rounded-lg border border-border px-3 py-2" />
         <div className="sm:col-span-2">
-          <ImageUploadField label={t("uploadImage")} hint="Upload JPEG, PNG, WebP, or GIF under 8 MB." required />
+          <ImageUploadField label={t("uploadImage")} hint="Upload JPEG, PNG, WebP, or GIF under 20 MB." required />
         </div>
         <input name="sort_order" type="number" placeholder={t("sortOrder")} defaultValue={0} className="rounded-lg border border-border px-3 py-2" />
         <label className="flex items-center gap-2 text-sm">

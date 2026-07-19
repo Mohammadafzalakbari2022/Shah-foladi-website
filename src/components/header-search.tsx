@@ -97,7 +97,7 @@ export function HeaderSearch({
       </form>
 
       {open && query.trim() && (
-        <div className="absolute end-0 top-full z-[60] mt-2 w-[min(92vw,340px)] rounded-2xl border border-border bg-background p-2 shadow-xl">
+        <div className="nav-panel absolute end-0 top-full z-[60] mt-2 w-[min(92vw,340px)] rounded-2xl border border-border bg-background p-2 shadow-xl">
           {results.length === 0 ? (
             <p className="px-3 py-4 text-sm text-muted-foreground">{t("search.noResults")}</p>
           ) : (

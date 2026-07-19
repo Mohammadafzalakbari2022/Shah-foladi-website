@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { BRAND_COLORS } from "@/lib/brand";
 import { brandAccent, brandPrimary, brandSecondary } from "@/lib/colors";
@@ -86,7 +87,7 @@ const defaults: SiteSettings = {
   payment_whatsapp_note_en: "Please confirm my booking and payment details before I transfer money.",
 };
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   try {
     const supabase = await createClient();
     const { data } = await supabase.from("site_settings").select("*").eq("id", 1).maybeSingle();
@@ -105,7 +106,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   } catch {
     return defaults;
   }
-}
+});
 
 /**
  * CSS variables applied site-wide. Defaults = current Peace Hope brand palette.

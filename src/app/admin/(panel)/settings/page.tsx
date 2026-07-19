@@ -5,6 +5,7 @@ import { updateSiteSettings } from "@/app/admin/actions/settings";
 import { getTranslations } from "next-intl/server";
 import { BrandColorsEditor } from "@/components/admin/brand-colors-editor";
 import { AdminSubmitForm } from "@/components/admin/admin-submit-form";
+import { ImageUploadField } from "@/components/admin/image-upload-field";
 
 export default async function AdminSettingsPage() {
   await requireAdmin();
@@ -62,22 +63,13 @@ export default async function AdminSettingsPage() {
         <Input label="Google reviews URL" name="google_reviews_url" defaultValue={s.google_reviews_url ?? ""} />
 
         <h2 className="pt-4 font-medium">{t("branding")}</h2>
-        <label className="grid gap-1 text-sm">
-          <span className="font-medium">{t("uploadLogo")}</span>
-          <span className="text-xs text-muted-foreground">
-            Upload a transparent PNG (recommended). Replaces the default centered header logo site-wide.
-          </span>
-          {s.logo_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={s.logo_url} alt="Current logo" className="mt-1 h-16 w-16 rounded-lg border border-border object-contain" />
-          ) : null}
-          <input
-            name="logo_file"
-            type="file"
-            accept="image/png,image/jpeg,image/webp,image/svg+xml"
-            className="rounded-lg border border-border bg-background px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1 file:text-sm file:text-primary-foreground"
-          />
-        </label>
+        <ImageUploadField
+          label={t("uploadLogo")}
+          name="logo_url"
+          defaultUrl={s.logo_url ?? ""}
+          bucket="brand"
+          hint="Upload a transparent PNG (recommended), under 20 MB. Replaces the default centered header logo site-wide."
+        />
         <BrandColorsEditor
           primary={brandPrimary(s.primary_color)}
           secondary={brandSecondary(s.secondary_color)}

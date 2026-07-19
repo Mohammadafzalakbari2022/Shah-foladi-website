@@ -39,14 +39,14 @@ function parseTestimonials(raw: string) {
 export async function updateSiteSettings(formData: FormData): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
 
-  let logoUrl: string | null = null;
+  let logoUrl: string | null = String(formData.get("logo_url") ?? "").trim() || null;
   const logoFile = formData.get("logo_file");
   if (logoFile instanceof File && logoFile.size > 0) {
     const { uploadAdminFile } = await import("@/lib/admin/upload");
     const uploaded = await uploadAdminFile(logoFile, "brand");
     if (!uploaded.ok) return actionFail(uploaded.error);
     logoUrl = uploaded.url;
-  } else {
+  } else if (!logoUrl) {
     const current = await getSiteSettings();
     logoUrl = current.logo_url;
   }

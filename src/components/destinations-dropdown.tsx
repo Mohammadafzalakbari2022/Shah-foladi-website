@@ -84,7 +84,7 @@ export function DestinationsDropdown({ destinations }: { destinations: NavTourIt
       {open && (
         <div
           role="menu"
-          className="absolute top-full z-50 mt-2 w-[min(95vw,320px)] rounded-2xl border border-border bg-background p-2 shadow-xl"
+          className="nav-panel absolute top-full z-50 mt-2 w-[min(95vw,320px)] rounded-2xl border border-border bg-background p-2 shadow-xl"
           onMouseEnter={cancelClose}
           onMouseLeave={scheduleClose}
         >
