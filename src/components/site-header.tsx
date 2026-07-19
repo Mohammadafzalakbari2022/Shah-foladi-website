@@ -36,12 +36,11 @@ function navLinkClass(active: boolean) {
 }
 
 /**
- * Header chrome (same on mobile + desktop):
- * - Top / bottom of header: 1px
- * - Logo → search: 1px
+ * Header chrome: half of the prior 2px air — 1px so the logo almost
+ * touches the top/bottom edge (and search) without actually touching.
  */
-const HEADER_GAP = "gap-px"; // 1px between logo and search
-const HEADER_PAD_Y = "py-px"; // 1px top and bottom
+const HEADER_GAP = "gap-px"; // 1px between logo and search (was 2px)
+const HEADER_PAD_Y = "py-px"; // 1px top and bottom (was 2px)
 
 function BrandMark({
   logo,
@@ -58,7 +57,7 @@ function BrandMark({
       href="/"
       onClick={onClick}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center leading-none",
+        "m-0 inline-flex shrink-0 items-center justify-center p-0 leading-none",
         LOGO_FRAME.className,
       )}
       aria-label={t("brand")}
