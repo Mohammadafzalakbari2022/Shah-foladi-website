@@ -36,7 +36,7 @@ function navLinkClass(active: boolean) {
 }
 
 /** Minimal air around the logo so it never touches edges or the search row. */
-const HEADER_GAP = "gap-px"; // 1px below logo, above search
+const HEADER_GAP = "gap-0.5"; // 2px below logo, above search
 
 function BrandMark({
   logo,
@@ -53,7 +53,7 @@ function BrandMark({
       href="/"
       onClick={onClick}
       className={cn(
-        "m-0 my-px inline-flex shrink-0 items-center justify-center p-0 leading-none",
+        "m-0 my-0.5 inline-flex shrink-0 items-center justify-center p-0 leading-none",
         LOGO_FRAME.className,
       )}
       aria-label={t("brand")}
