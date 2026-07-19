@@ -37,11 +37,11 @@ function navLinkClass(active: boolean) {
 
 /**
  * Header chrome (same on mobile + desktop):
- * - Top / bottom of header: 4px / 2px (bottom slightly tighter)
- * - Logo → search: 2px
+ * - Top / bottom of header: 1px
+ * - Logo → search: 1px
  */
-const HEADER_GAP = "gap-0.5"; // 2px between logo and search
-const HEADER_PAD_Y = "pt-1 pb-0.5"; // 4px top, 2px bottom
+const HEADER_GAP = "gap-px"; // 1px between logo and search
+const HEADER_PAD_Y = "py-px"; // 1px top and bottom
 
 function BrandMark({
   logo,
