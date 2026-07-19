@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
 import { actionFail, actionOk, type ActionResult } from "@/lib/admin/action-result";
+import { CACHE_TAGS } from "@/lib/cache-tags";
+import { revalidateCms, revalidatePublicPaths } from "@/lib/revalidate-cms";
 
 export async function setReviewPublished(id: string, isPublished: boolean): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
@@ -12,10 +14,8 @@ export async function setReviewPublished(id: string, isPublished: boolean): Prom
     .eq("id", id);
   if (error) return actionFail(error.message);
   revalidatePath("/admin/reviews");
-  revalidatePath("/");
-  revalidatePath("/en");
-  revalidatePath("/dari");
-  revalidatePath("/ps");
+  revalidateCms([CACHE_TAGS.reviews, CACHE_TAGS.homepage]);
+  revalidatePublicPaths("/reviews", "/");
   return actionOk(isPublished ? "Review published" : "Review unpublished");
 }
 
@@ -32,6 +32,7 @@ export async function deleteReview(id: string): Promise<ActionResult> {
   const { error } = await supabase.from("visitor_reviews").delete().eq("id", id);
   if (error) return actionFail(error.message);
   revalidatePath("/admin/reviews");
-  revalidatePath("/");
+  revalidateCms([CACHE_TAGS.reviews, CACHE_TAGS.homepage]);
+  revalidatePublicPaths("/reviews", "/");
   return actionOk("Review deleted");
 }

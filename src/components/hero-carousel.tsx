@@ -53,7 +53,7 @@ export function HeroCarousel({
       ? slides
       : [
           {
-            image_url: "/brand/logo-transparent.png",
+            image_url: "/brand/logo-header.png",
             title_en: "Shah Foladi Travel",
             subtitle_en: "Explore Afghanistan with confidence.",
             cta_primary_href: "/packages",

@@ -4,8 +4,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { ContentCard } from "@/components/content-card";
 import { localizedField, placeholderPackages } from "@/lib/content";
-import { createClient } from "@/lib/supabase/server";
 import { getSiteSettings } from "@/lib/site-settings";
+import { getCachedHomepageContent } from "@/lib/cms-cache";
 import type { Locale } from "@/i18n/config";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -90,7 +90,7 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const settings = await getSiteSettings();
+  const [settings, home] = await Promise.all([getSiteSettings(), getCachedHomepageContent()]);
 
   let packages = placeholderPackages;
   let heroSlides: HeroSlide[] = HERO_FALLBACK;
@@ -99,67 +99,12 @@ export default async function HomePage({
   let faqPreview: FaqPreview[] = [];
   let visitorReviews: VisitorReview[] = [];
 
-  try {
-    const supabase = await createClient();
-    const [
-      { data },
-      { data: heroData },
-      { data: galleryData },
-      { data: serviceData },
-      { data: faqData },
-      { data: reviewData },
-    ] = await Promise.all([
-      supabase
-        .from("packages")
-        .select(
-          "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url, route_label, duration_days, price_from",
-        )
-        .eq("is_published", true)
-        .order("duration_days")
-        .limit(6),
-      supabase
-        .from("hero_slides")
-        .select(
-          "image_url, title_en, title_dari, title_pashto, subtitle_en, subtitle_dari, subtitle_pashto, cta_primary_label_en, cta_primary_href, cta_secondary_label_en, cta_secondary_href",
-        )
-        .eq("is_published", true)
-        .order("sort_order"),
-      supabase
-        .from("gallery_images")
-        .select("image_url, title_en, location_tag")
-        .eq("is_published", true)
-        .order("sort_order")
-        .limit(12),
-      supabase
-        .from("services")
-        .select("slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url, icon_key")
-        .eq("is_published", true)
-        .order("sort_order")
-        .limit(4),
-      supabase
-        .from("faqs")
-        .select("id, question_en, question_dari, question_pashto, answer_en, answer_dari, answer_pashto")
-        .eq("is_published", true)
-        .order("sort_order")
-        .limit(4),
-      // Fetch 11 to detect "more than 10" without loading the full list on the homepage
-      supabase
-        .from("visitor_reviews")
-        .select("id, full_name, country, rating, review_text")
-        .eq("is_published", true)
-        .order("created_at", { ascending: false })
-        .limit(11),
-    ]);
-
-    if (data?.length) packages = data;
-    if (heroData?.length) heroSlides = heroData as HeroSlide[];
-    gallery = (galleryData ?? []).filter((g) => g.image_url) as GalleryRow[];
-    services = (serviceData ?? []) as ServiceRow[];
-    faqPreview = (faqData ?? []) as FaqPreview[];
-    visitorReviews = (reviewData ?? []) as VisitorReview[];
-  } catch {
-    // placeholders
-  }
+  if (home.packages.length) packages = home.packages as typeof packages;
+  if (home.heroSlides.length) heroSlides = home.heroSlides;
+  gallery = home.gallery as GalleryRow[];
+  services = home.services as ServiceRow[];
+  faqPreview = home.faqs as FaqPreview[];
+  visitorReviews = home.reviews as VisitorReview[];
 
   const aboutTeaser =
     (locale === "dari" && settings.about_teaser_dari) ||
@@ -226,21 +171,20 @@ export default async function HomePage({
           </div>
         </ScrollReveal>
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {packages.map((item, i) => (
-            <ScrollReveal key={item.slug} delay={i * 80} variant={i % 3 === 0 ? "scale" : i % 3 === 1 ? "slide" : "rise"}>
-              <ContentCard
-                href={`/packages/${item.slug}`}
-                title={localizedField(item, locale, "title")}
-                summary={localizedField(item, locale, "summary")}
-                imageUrl={item.image_url}
-                meta={
-                  ("route_label" in item && item.route_label
-                    ? String(item.route_label)
-                    : `${t("common.from")} $${item.price_from} · ${item.duration_days} ${t("common.days")}`) as string
-                }
-                cta={t("common.learnMore")}
-              />
-            </ScrollReveal>
+          {packages.map((item) => (
+            <ContentCard
+              key={item.slug}
+              href={`/packages/${item.slug}`}
+              title={localizedField(item, locale, "title")}
+              summary={localizedField(item, locale, "summary")}
+              imageUrl={item.image_url}
+              meta={
+                ("route_label" in item && item.route_label
+                  ? String(item.route_label)
+                  : `${t("common.from")} $${item.price_from} · ${item.duration_days} ${t("common.days")}`) as string
+              }
+              cta={t("common.learnMore")}
+            />
           ))}
         </div>
       </section>
@@ -258,11 +202,7 @@ export default async function HomePage({
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {whyUs.slice(0, 4).map((item, i) => {
             const Icon = whyIcons[i % whyIcons.length];
-            return (
-              <ScrollReveal key={`${item.title}-${i}`} delay={i * 80}>
-                <Feature icon={Icon} title={item.title} body={item.body} />
-              </ScrollReveal>
-            );
+            return <Feature key={`${item.title}-${i}`} icon={Icon} title={item.title} body={item.body} />;
           })}
         </div>
       </section>
@@ -308,17 +248,16 @@ export default async function HomePage({
             </div>
           </ScrollReveal>
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-            {services.map((item, i) => (
-              <ScrollReveal key={item.slug} delay={i * 60}>
-                <ServiceCard
-                  slug={item.slug}
-                  title={localizedField(item, locale, "title")}
-                  summary={localizedField(item, locale, "summary")}
-                  iconKey={item.icon_key}
-                  askLabel={t("sections.bookService")}
-                  href="/book"
-                />
-              </ScrollReveal>
+            {services.map((item) => (
+              <ServiceCard
+                key={item.slug}
+                slug={item.slug}
+                title={localizedField(item, locale, "title")}
+                summary={localizedField(item, locale, "summary")}
+                iconKey={item.icon_key}
+                askLabel={t("sections.bookService")}
+                href="/book"
+              />
             ))}
           </div>
         </section>
@@ -329,7 +268,7 @@ export default async function HomePage({
           <ScrollReveal>
             <div className="flex max-w-3xl items-start gap-5">
               <Image
-                src="/brand/logo-transparent.png"
+                src="/brand/logo-header.png"
                 alt={t("brand")}
                 width={128}
                 height={128}
@@ -365,9 +304,8 @@ export default async function HomePage({
             </div>
           </ScrollReveal>
           <div className="grid gap-6 md:grid-cols-2">
-            {visibleReviews.map((item, i) => (
-              <ScrollReveal key={item.id} delay={i * 60}>
-                <blockquote className="pressable rounded-3xl border border-border bg-card p-6">
+            {visibleReviews.map((item) => (
+              <blockquote key={item.id} className="pressable rounded-3xl border border-border bg-card p-6">
                   <MessageSquareQuote className="mb-3 h-5 w-5 text-primary/50" aria-hidden />
                   <div className="flex items-center gap-3">
                     <ReviewAvatar name={item.full_name} />
@@ -385,12 +323,10 @@ export default async function HomePage({
                   </div>
                   <p className="mt-4 text-muted-foreground leading-relaxed">&ldquo;{item.review_text}&rdquo;</p>
                 </blockquote>
-              </ScrollReveal>
             ))}
             {visitorReviews.length === 0 &&
               visibleTestimonials.map((item, i) => (
-                <ScrollReveal key={`${item.name}-${i}`} delay={i * 80}>
-                  <blockquote className="pressable rounded-3xl border border-border bg-card p-6">
+                  <blockquote key={`${item.name}-${i}`} className="pressable rounded-3xl border border-border bg-card p-6">
                     <MessageSquareQuote className="mb-3 h-5 w-5 text-primary/50" aria-hidden />
                     <div className="flex items-center gap-3">
                       <ReviewAvatar name={item.name} avatarUrl={item.avatar_url} />
@@ -405,7 +341,6 @@ export default async function HomePage({
                     </div>
                     <p className="mt-4 text-muted-foreground leading-relaxed">&ldquo;{item.quote}&rdquo;</p>
                   </blockquote>
-                </ScrollReveal>
               ))}
           </div>
           {showMoreReviews ? (
@@ -449,7 +384,7 @@ export default async function HomePage({
             </div>
           </ScrollReveal>
           <div className="space-y-3">
-            {faqPreview.map((faq, i) => {
+            {faqPreview.map((faq) => {
               const q =
                 (locale === "dari" && faq.question_dari) ||
                 (locale === "ps" && faq.question_pashto) ||
@@ -460,12 +395,10 @@ export default async function HomePage({
                 faq.answer_en ||
                 "";
               return (
-                <ScrollReveal key={faq.id} delay={i * 50}>
-                  <details className="rounded-2xl border border-border bg-card px-5 py-4">
-                    <summary className="cursor-pointer font-medium">{q}</summary>
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a}</p>
-                  </details>
-                </ScrollReveal>
+                <details key={faq.id} className="rounded-2xl border border-border bg-card px-5 py-4">
+                  <summary className="cursor-pointer font-medium">{q}</summary>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a}</p>
+                </details>
               );
             })}
           </div>

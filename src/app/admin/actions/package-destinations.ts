@@ -43,5 +43,6 @@ export async function setPackageDestinations(packageId: string, entries: Package
   }
 
   revalidatePath("/admin/packages");
-  revalidatePath("/en");
+  const { revalidateContentTable } = await import("@/lib/revalidate-cms");
+  revalidateContentTable("packages");
 }

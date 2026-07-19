@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import { getSiteUrl, languageAlternates, normalizePath } from "@/lib/seo";
 
 const staticPaths = [
@@ -50,7 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const [{ data: packages }, { data: destinations }, { data: posts }] = await Promise.all([
       supabase.from("packages").select("slug, updated_at").eq("is_published", true),
       supabase.from("destinations").select("slug, updated_at").eq("is_published", true),

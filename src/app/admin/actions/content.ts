@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
 import { slugify } from "@/lib/admin/notify";
 import { actionFail, actionOk, type ActionResult } from "@/lib/admin/action-result";
+import { CACHE_TAGS } from "@/lib/cache-tags";
+import { revalidateCms, revalidateContentTable, revalidatePublicPaths } from "@/lib/revalidate-cms";
 
 export type ContentTable =
   | "packages"
@@ -320,10 +322,7 @@ export async function upsertContent(
   }
 
   revalidatePath(adminPathFor[table]);
-  revalidatePath("/en");
-  revalidatePath("/");
-  revalidatePath("/en/packages");
-  revalidatePath("/en/destinations");
+  revalidateContentTable(table);
   return actionOk(id ? "Changes saved" : "Created successfully");
 }
 
@@ -332,6 +331,7 @@ export async function deleteContent(table: ContentTable, id: string): Promise<Ac
   const { error } = await supabase.from(table).delete().eq("id", id);
   if (error) return actionFail(error.message);
   revalidatePath(adminPathFor[table]);
+  revalidateContentTable(table);
   return actionOk("Deleted");
 }
 
@@ -371,10 +371,8 @@ export async function upsertGalleryImage(formData: FormData, id?: string): Promi
     if (!inserted?.length) return actionFail("Insert failed — permission denied.");
   }
   revalidatePath("/admin/gallery");
-  revalidatePath("/");
-  revalidatePath("/en/gallery");
-  revalidatePath("/dari/gallery");
-  revalidatePath("/ps/gallery");
+  revalidateCms([CACHE_TAGS.gallery, CACHE_TAGS.homepage]);
+  revalidatePublicPaths("/gallery", "/");
   return actionOk(id ? "Gallery image updated" : "Gallery image added");
 }
 
@@ -425,10 +423,8 @@ export async function deleteGalleryImage(id: string): Promise<ActionResult> {
   }
 
   revalidatePath("/admin/gallery");
-  revalidatePath("/");
-  revalidatePath("/en/gallery");
-  revalidatePath("/dari/gallery");
-  revalidatePath("/ps/gallery");
+  revalidateCms([CACHE_TAGS.gallery, CACHE_TAGS.homepage]);
+  revalidatePublicPaths("/gallery", "/");
   return actionOk("Image deleted");
 }
 
@@ -481,10 +477,8 @@ export async function upsertHeroSlide(formData: FormData, id?: string): Promise<
   }
 
   revalidatePath("/admin/hero");
-  revalidatePath("/");
-  revalidatePath("/en");
-  revalidatePath("/dari");
-  revalidatePath("/ps");
+  revalidateCms([CACHE_TAGS.hero, CACHE_TAGS.homepage]);
+  revalidatePublicPaths("/");
   return actionOk(slideId ? "Hero slide updated" : "Hero slide added");
 }
 
@@ -493,9 +487,7 @@ export async function deleteHeroSlide(id: string): Promise<ActionResult> {
   const { error } = await supabase.from("hero_slides").delete().eq("id", id);
   if (error) return actionFail(error.message);
   revalidatePath("/admin/hero");
-  revalidatePath("/");
-  revalidatePath("/en");
-  revalidatePath("/dari");
-  revalidatePath("/ps");
+  revalidateCms([CACHE_TAGS.hero, CACHE_TAGS.homepage]);
+  revalidatePublicPaths("/");
   return actionOk("Hero slide deleted");
 }

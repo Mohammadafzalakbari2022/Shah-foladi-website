@@ -75,7 +75,7 @@ export default async function BlogDetailPage({
           publisher: {
             "@type": "Organization",
             name: "Shah Foladi Travel",
-            logo: `${getSiteUrl()}/brand/logo-transparent.png`,
+            logo: `${getSiteUrl()}/brand/logo-header.png`,
           },
         }}
       />

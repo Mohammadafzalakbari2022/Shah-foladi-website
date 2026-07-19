@@ -6,6 +6,8 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { brandAccent, brandPrimary, brandSecondary } from "@/lib/colors";
 import { BRAND_COLORS } from "@/lib/brand";
 import { actionFail, actionOk, type ActionResult } from "@/lib/admin/action-result";
+import { CACHE_TAGS } from "@/lib/cache-tags";
+import { revalidateCms, revalidatePublicPaths } from "@/lib/revalidate-cms";
 
 function parseJsonLines(raw: string) {
   return raw
@@ -94,11 +96,8 @@ export async function updateSiteSettings(formData: FormData): Promise<ActionResu
   const { error } = await supabase.from("site_settings").update(payload).eq("id", 1);
   if (error) return actionFail(error.message);
 
-  revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
-  for (const locale of ["en", "dari", "ps"]) {
-    revalidatePath(`/${locale}`, "layout");
-  }
+  revalidateCms([CACHE_TAGS.siteSettings]);
   return actionOk("Settings saved");
 }
 
@@ -120,7 +119,8 @@ export async function updateLegalDocument(docType: string, formData: FormData): 
   if (error) return actionFail(error.message);
 
   revalidatePath("/admin/agreements");
-  revalidatePath("/en/agreements");
+  revalidateCms([CACHE_TAGS.agreements]);
+  revalidatePublicPaths("/agreements");
   return actionOk("Agreement saved");
 }
 
@@ -139,10 +139,7 @@ export async function resetBrandColors(): Promise<ActionResult> {
 
   if (error) return actionFail(error.message);
 
-  revalidatePath("/", "layout");
   revalidatePath("/admin/settings");
-  for (const locale of ["en", "dari", "ps"]) {
-    revalidatePath(`/${locale}`, "layout");
-  }
+  revalidateCms([CACHE_TAGS.siteSettings]);
   return actionOk("Default colors restored");
 }

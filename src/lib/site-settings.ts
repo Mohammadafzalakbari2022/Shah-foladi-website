@@ -1,5 +1,7 @@
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { BRAND_COLORS } from "@/lib/brand";
 import { brandAccent, brandPrimary, brandSecondary } from "@/lib/colors";
 
@@ -87,13 +89,12 @@ const defaults: SiteSettings = {
   payment_whatsapp_note_en: "Please confirm my booking and payment details before I transfer money.",
 };
 
-export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
+async function fetchSiteSettings(): Promise<SiteSettings> {
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data } = await supabase.from("site_settings").select("*").eq("id", 1).maybeSingle();
     if (!data) return defaults;
 
-    // Spread can overwrite defaults with null — coalesce brand colors back to Peace Hope defaults
     return {
       ...defaults,
       ...data,
@@ -106,7 +107,15 @@ export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   } catch {
     return defaults;
   }
+}
+
+const getCachedSiteSettings = unstable_cache(fetchSiteSettings, ["cms-site-settings"], {
+  revalidate: 120,
+  tags: [CACHE_TAGS.siteSettings, CACHE_TAGS.all],
 });
+
+/** Cross-request Data Cache + per-request React.cache dedupe. Cookie-free. */
+export const getSiteSettings = cache(() => getCachedSiteSettings());
 
 /**
  * CSS variables applied site-wide. Defaults = current Peace Hope brand palette.

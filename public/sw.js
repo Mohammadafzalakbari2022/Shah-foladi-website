@@ -1,4 +1,4 @@
-const CACHE = "shah-foladi-static-v9";
+const CACHE = "shah-foladi-static-v10";
 
 const PRECACHE = [
   "/manifest.webmanifest",
@@ -72,8 +72,28 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache-first for static image/font assets only
-  if (/\.(png|jpe?g|webp|ico|svg|woff2?|gif|avif)$/i.test(url.pathname)) {
+  // Network-first for CMS media / brand (avoid stale gallery after admin edits)
+  if (
+    url.pathname.startsWith("/media/") ||
+    url.pathname.startsWith("/brand/") ||
+    /\.(png|jpe?g|webp|gif|avif)$/i.test(url.pathname)
+  ) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok && (url.pathname.startsWith("/icons/") || url.pathname === "/favicon.ico")) {
+            const clone = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request).then((c) => c || Response.error())),
+    );
+    return;
+  }
+
+  // Cache-first for fonts / small static icons only
+  if (/\.(ico|svg|woff2?)$/i.test(url.pathname) || url.pathname.startsWith("/icons/")) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>

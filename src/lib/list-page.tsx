@@ -2,7 +2,9 @@ import type { Locale } from "@/i18n/config";
 import { ContentCard } from "@/components/content-card";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { localizedField } from "@/lib/content";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
+import { unstable_cache } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 type ListPageProps = {
@@ -13,6 +15,23 @@ type ListPageProps = {
   fallback: Array<Record<string, unknown>>;
   field?: "title" | "name";
 };
+
+function cachedPublishedRows(table: string) {
+  return unstable_cache(
+    async () => {
+      const supabase = createPublicClient();
+      const { data } = await supabase
+        .from(table)
+        .select(
+          "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url",
+        )
+        .eq("is_published", true);
+      return data ?? [];
+    },
+    [`cms-list-${table}`],
+    { revalidate: 120, tags: [CACHE_TAGS.all, `cms:${table}`] },
+  )();
+}
 
 export async function renderListPage({
   params,
@@ -28,9 +47,8 @@ export async function renderListPage({
 
   let items = fallback;
   try {
-    const supabase = await createClient();
-    const { data } = await supabase.from(table).select("*").eq("is_published", true);
-    if (data?.length) items = data;
+    const data = await cachedPublishedRows(table);
+    if (data.length) items = data;
   } catch {
     // placeholders
   }
@@ -43,20 +61,15 @@ export async function renderListPage({
         </div>
       </ScrollReveal>
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {items.map((item, i) => (
-          <ScrollReveal
+        {items.map((item) => (
+          <ContentCard
             key={String(item.slug)}
-            delay={(i % 6) * 70}
-            variant={i % 3 === 0 ? "scale" : i % 3 === 1 ? "slide" : "rise"}
-          >
-            <ContentCard
-              href={`${basePath}/${item.slug}`}
-              title={localizedField(item as never, locale, field)}
-              summary={localizedField(item as never, locale, field === "name" ? "bio" : "summary")}
-              imageUrl={item.image_url as string | undefined}
-              cta={t("common.learnMore")}
-            />
-          </ScrollReveal>
+            href={`${basePath}/${item.slug}`}
+            title={localizedField(item as never, locale, field)}
+            summary={localizedField(item as never, locale, field === "name" ? "bio" : "summary")}
+            imageUrl={item.image_url as string | undefined}
+            cta={t("common.learnMore")}
+          />
         ))}
       </div>
     </div>

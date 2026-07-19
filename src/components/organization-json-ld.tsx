@@ -13,7 +13,7 @@ export async function OrganizationJsonLd() {
         "@type": "TravelAgency",
         name: "Shah Foladi Travel",
         url: siteUrl,
-        logo: `${siteUrl}/brand/logo-transparent.png`,
+        logo: `${siteUrl}/brand/logo-header.png`,
         image: `${siteUrl}/media/peace-hope/hero/bamyan-highlands.jpg`,
         description:
           "Local Afghanistan tour company offering curated packages, destinations, and booking support.",
