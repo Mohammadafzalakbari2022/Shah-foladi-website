@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "tvazkvptzmnfxnrnuscs.supabase.co" },
     ],
   },
+  // Gallery/admin uploads go through Server Actions (default limit is 1 MB)
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "10mb",
+    },
+    proxyClientMaxBodySize: "10mb",
+  },
   async headers() {
     return [
       {

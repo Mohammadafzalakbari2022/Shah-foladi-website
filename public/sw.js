@@ -1,4 +1,4 @@
-const CACHE = "shah-foladi-static-v8";
+const CACHE = "shah-foladi-static-v9";
 
 const PRECACHE = [
   "/manifest.webmanifest",
@@ -33,8 +33,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Never intercept the admin dashboard (auth cookies + large uploads)
+  if (url.pathname.startsWith("/admin")) return;
+
   // Only real page navigations — do NOT treat RSC/data fetches as documents
-  // (Accept: text/html on those caused false 503 "Offline" on /gallery etc.)
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).catch(async () => {
@@ -90,6 +92,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Default: network only (no fake 503 for API/locale routes)
-  event.respondWith(fetch(request));
+  // Default: network only — always resolve so FetchEvent never rejects
+  event.respondWith(fetch(request).catch(() => Response.error()));
 });
