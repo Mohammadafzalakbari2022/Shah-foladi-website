@@ -47,6 +47,7 @@ export function ImageUploadField({
   bucket = "gallery",
   previewFit = "cover",
   previewFrameClassName,
+  previewImageClassName,
   showDownload = true,
   allowClear = true,
   showSaveHint = true,
@@ -61,8 +62,10 @@ export function ImageUploadField({
   required?: boolean;
   bucket?: StorageBucket;
   previewFit?: "cover" | "contain";
-  /** Fixed preview/placeholder box (e.g. logo 6rem × 7rem). Always shown. */
+  /** Fixed preview/placeholder box (e.g. logo 8.5rem × 9.5rem). Always shown. */
   previewFrameClassName?: string;
+  /** Image classes inside the fixed frame (e.g. logo crop/scale). */
+  previewImageClassName?: string;
   showDownload?: boolean;
   allowClear?: boolean;
   /** Show “click Save image” hint after a successful upload. */
@@ -111,7 +114,11 @@ export function ImageUploadField({
         <div className={frameClass}>
           {preview ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview} alt="" className={cn(LOGO_FRAME.imageClassName)} />
+            <img
+              src={preview}
+              alt=""
+              className={previewImageClassName ?? "h-full w-full object-contain"}
+            />
           ) : (
             <span className="px-2 text-center text-[11px] text-muted-foreground">8.5 × 9.5 rem preview</span>
           )}
