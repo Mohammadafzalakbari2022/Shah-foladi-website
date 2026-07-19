@@ -7,6 +7,7 @@ import { BrandColorsEditor } from "@/components/admin/brand-colors-editor";
 import { AdminSubmitForm } from "@/components/admin/admin-submit-form";
 import { ImageUploadField } from "@/components/admin/image-upload-field";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
+import { LOGO_FRAME } from "@/lib/brand";
 
 export default async function AdminSettingsPage() {
   await requireAdmin();
@@ -45,7 +46,8 @@ export default async function AdminSettingsPage() {
             defaultUrl={s.logo_url ?? ""}
             bucket="brand"
             previewFit="contain"
-            hint="Upload a transparent PNG (recommended), under 20 MB. Then click Save logo — this does not use the settings Save button below."
+            previewFrameClassName={LOGO_FRAME.className}
+            hint="Preview matches the site header (6 × 7 rem). Upload a transparent PNG, then click Save logo."
           />
           <div className="flex flex-wrap gap-3">
             <button type="submit" className="w-fit rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">

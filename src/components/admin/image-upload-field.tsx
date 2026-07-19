@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 
@@ -45,6 +46,7 @@ export function ImageUploadField({
   required = false,
   bucket = "gallery",
   previewFit = "cover",
+  previewFrameClassName,
   showDownload = true,
   allowClear = true,
   showSaveHint = true,
@@ -59,6 +61,8 @@ export function ImageUploadField({
   required?: boolean;
   bucket?: StorageBucket;
   previewFit?: "cover" | "contain";
+  /** Fixed preview/placeholder box (e.g. logo 6rem × 7rem). Always shown. */
+  previewFrameClassName?: string;
   showDownload?: boolean;
   allowClear?: boolean;
   /** Show “click Save image” hint after a successful upload. */
@@ -91,12 +95,28 @@ export function ImageUploadField({
     setError(null);
   };
 
+  const frameClass = previewFrameClassName
+    ? cn(
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/30",
+        previewFrameClassName,
+      )
+    : null;
+
   return (
     <div className="grid gap-2 text-sm">
       <span className="font-medium">{label}</span>
       <p className="text-xs text-muted-foreground">{hint}</p>
 
-      {preview ? (
+      {frameClass ? (
+        <div className={frameClass}>
+          {preview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="" className="h-full w-full object-contain p-1" />
+          ) : (
+            <span className="px-2 text-center text-[11px] text-muted-foreground">6 × 7 rem preview</span>
+          )}
+        </div>
+      ) : preview ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={preview}

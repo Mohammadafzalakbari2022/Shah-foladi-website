@@ -11,6 +11,7 @@ import { PackageDropdown, type NavTourItem } from "./package-dropdown";
 import { DestinationsDropdown } from "./destinations-dropdown";
 import { HeaderSearch } from "./header-search";
 import type { CatalogItem } from "@/lib/catalog-search";
+import { LOGO_FRAME } from "@/lib/brand";
 
 /** Fallback mark when no custom logo is set in Admin → Settings. */
 const HEADER_LOGO = "/brand/logo-header.png";
@@ -52,14 +53,17 @@ function BrandMark({
     <Link
       href="/"
       onClick={onClick}
-      className="inline-flex h-[4.5rem] w-[5rem] shrink-0 items-center justify-center leading-none"
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center leading-none",
+        LOGO_FRAME.className,
+      )}
       aria-label={t("brand")}
     >
       <Image
         src={logo}
         alt={t("brand")}
-        width={80}
-        height={72}
+        width={LOGO_FRAME.widthRem * 16}
+        height={LOGO_FRAME.heightRem * 16}
         className="h-full w-full object-contain"
         priority
         unoptimized={logo.startsWith("http")}
