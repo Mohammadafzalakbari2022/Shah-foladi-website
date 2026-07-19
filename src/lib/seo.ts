@@ -2,17 +2,24 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { locales, type Locale } from "@/i18n/config";
 
-const FALLBACK_SITE = "https://shah-foladi-website.vercel.app";
+/** Canonical production domain — single source of truth for all SEO URLs */
+const FALLBACK_SITE = "https://www.shahfoladi.com";
 const DEFAULT_OG_IMAGE = "/media/peace-hope/hero/bamyan-highlands.jpg";
 
 export function getSiteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL || FALLBACK_SITE).replace(/\/$/, "");
 }
 
+/** True for Vercel preview / development deployments (should not be indexed) */
+export function isNonProductionDeployment() {
+  const env = process.env.VERCEL_ENV;
+  return env === "preview" || env === "development";
+}
+
 /** BCP-47 language tags for <html lang> / content language */
 export function htmlLang(locale: Locale): string {
   if (locale === "dari") return "fa-AF";
-  if (locale === "ps") return "ps";
+  if (locale === "ps") return "ps-AF";
   return "en";
 }
 
@@ -37,14 +44,17 @@ export function absoluteUrl(locale: Locale, path = ""): string {
   return `${getSiteUrl()}${localePath(locale, path)}`;
 }
 
-/** hreflang map — `fa` maps to our `/dari` routes */
+/**
+ * hreflang map — route prefixes stay `/en`, `/dari`, `/ps`;
+ * BCP-47 codes are `en`, `fa-AF`, `ps-AF`, plus `x-default` → English.
+ */
 export function languageAlternates(path = ""): Record<string, string> {
   const site = getSiteUrl();
   const suffix = normalizePath(path);
   return {
     en: `${site}/en${suffix}`,
-    fa: `${site}/dari${suffix}`,
-    ps: `${site}/ps${suffix}`,
+    "fa-AF": `${site}/dari${suffix}`,
+    "ps-AF": `${site}/ps${suffix}`,
     "x-default": `${site}/en${suffix}`,
   };
 }
@@ -78,6 +88,7 @@ export function buildMetadata({
   const url = absoluteUrl(locale, path);
   const ogImage = absoluteAsset(image || DEFAULT_OG_IMAGE);
   const languages = languageAlternates(path);
+  const blockIndexing = noIndex || isNonProductionDeployment();
 
   return {
     title,
@@ -108,7 +119,7 @@ export function buildMetadata({
       description,
       images: [ogImage],
     },
-    robots: noIndex
+    robots: blockIndexing
       ? { index: false, follow: false }
       : {
           index: true,
@@ -125,9 +136,7 @@ export function buildMetadata({
 }
 
 export function sitemapLanguageAlternates(path = ""): Record<string, string> {
-  const map = languageAlternates(path);
-  // Sitemap alternates should not include x-default key in some validators — keep it; Next supports it
-  return map;
+  return languageAlternates(path);
 }
 
 export { locales, DEFAULT_OG_IMAGE };

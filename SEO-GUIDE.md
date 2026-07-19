@@ -37,9 +37,9 @@ Technical SEO is already built into the Next.js app. Your work is mostly **domai
 
 Languages:
 
-- English → `/en/...`
-- Dari → `/dari/...` (hreflang tag `fa`)
-- Pashto → `/ps/...` (hreflang tag `ps`)
+- English → `/en/...` (hreflang `en`, also `x-default`)
+- Dari → `/dari/...` (hreflang `fa-AF`)
+- Pashto → `/ps/...` (hreflang `ps-AF`)
 - Default for unknown locales → English (`x-default`)
 
 ---
@@ -64,7 +64,7 @@ Pick **one** preferred domain shape and stick to it:
 2. Add or update:
 
 ```txt
-NEXT_PUBLIC_SITE_URL=https://www.your-real-domain.com
+NEXT_PUBLIC_SITE_URL=https://www.shahfoladi.com
 ```
 
 Use your real domain (no trailing slash).
@@ -225,7 +225,7 @@ Robots: `src/app/robots.ts`
    - `<title>...`
    - `<meta name="description" ...>`
    - `<link rel="canonical" ...>`
-   - `hreflang` alternates (`en`, `fa`, `ps`, `x-default`)
+   - `hreflang` alternates (`en`, `fa-AF`, `ps-AF`, `x-default`)
 3. Open `/sitemap.xml` and `/robots.txt`
 4. Run [Rich Results Test](https://search.google.com/test/rich-results) on:
    - Home
@@ -265,7 +265,7 @@ Robots: `src/app/robots.ts`
 ## Quick copy-paste env template
 
 ```txt
-NEXT_PUBLIC_SITE_URL=https://www.your-real-domain.com
+NEXT_PUBLIC_SITE_URL=https://www.shahfoladi.com
 NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=paste_from_search_console
 ```
 

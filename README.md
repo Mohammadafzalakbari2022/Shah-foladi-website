@@ -46,12 +46,13 @@ npm run dev
 
 ## Vercel deployment
 
-Vercel automatically loads `.env.production` from the repo on deploy. These public Supabase variables are already committed:
+Vercel automatically loads `.env.production` from the repo on deploy. These public variables are already committed:
 
+- `NEXT_PUBLIC_SITE_URL` (`https://www.shahfoladi.com`)
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-You can import the GitHub repo and deploy without manually adding env vars for the public site.
+You can import the GitHub repo and deploy without manually adding env vars for the public site. Still set `NEXT_PUBLIC_SITE_URL` in the Vercel project dashboard so production always uses the canonical domain even if env files change.
 
 For server-only admin features later, add `SUPABASE_SERVICE_ROLE_KEY` in the Vercel dashboard (never commit it).
 

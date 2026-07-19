@@ -1,8 +1,20 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl } from "@/lib/seo";
+import { getSiteUrl, isNonProductionDeployment } from "@/lib/seo";
 
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = getSiteUrl();
+
+  // Preview / development deployments must not be indexed
+  if (isNonProductionDeployment()) {
+    return {
+      rules: [
+        {
+          userAgent: "*",
+          disallow: "/",
+        },
+      ],
+    };
+  }
 
   return {
     rules: [

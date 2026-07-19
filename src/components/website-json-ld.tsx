@@ -12,7 +12,7 @@ export function WebsiteJsonLd() {
         "@type": "WebSite",
         name: "Shah Foladi Travel",
         url: siteUrl,
-        inLanguage: ["en", "fa-AF", "ps"],
+        inLanguage: ["en", "fa-AF", "ps-AF"],
         potentialAction: {
           "@type": "SearchAction",
           target: {

@@ -1,7 +1,7 @@
 # Shah Foladi Website — Handover
 
 ## Live URLs
-- **Public site:** https://shah-foladi-website.vercel.app
+- **Public site:** https://www.shahfoladi.com
 - **Admin:** `/admin/login`
 
 ## Stack
@@ -13,6 +13,7 @@ See `docs/ADMIN_GUIDE.md`. Admin users must exist in `admin_users` (linked to Su
 ## Environment variables (Vercel)
 | Variable | Purpose |
 |----------|---------|
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL (`https://www.shahfoladi.com`) |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public API key |
 | `RESEND_API_KEY` | Optional booking email alerts |

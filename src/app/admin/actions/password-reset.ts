@@ -4,6 +4,7 @@ import { createHash, randomInt } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient, hasServiceRole } from "@/lib/supabase/admin";
 import { getSiteSettings } from "@/lib/site-settings";
+import { getSiteUrl } from "@/lib/seo";
 import { env } from "@/lib/env";
 
 function hashOtp(code: string) {
@@ -103,7 +104,7 @@ export async function requestAdminPasswordReset(emailRaw: string) {
       // continue to local path below
     } else if (edge.error?.includes("RESEND") || edge.error) {
       // try link fallback when OTP email cannot be sent
-      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shah-foladi-website.vercel.app";
+      const siteUrl = getSiteUrl();
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${siteUrl}/admin/reset-password`,
       });
@@ -121,7 +122,7 @@ export async function requestAdminPasswordReset(emailRaw: string) {
   }
 
   if (!hasServiceRole()) {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://shah-foladi-website.vercel.app";
+    const siteUrl = getSiteUrl();
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${siteUrl}/admin/reset-password`,
     });

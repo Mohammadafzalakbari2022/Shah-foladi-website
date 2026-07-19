@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+const PRODUCTION_HOST = "www.shahfoladi.com";
+const LEGACY_VERCEL_HOST = "shah-foladi-website.vercel.app";
+const APEX_HOST = "shahfoladi.com";
+
 const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
@@ -18,6 +22,24 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "20mb",
     },
     proxyClientMaxBodySize: "20mb",
+  },
+  async redirects() {
+    return [
+      // Old production Vercel hostname → canonical custom domain (preserves path + query)
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: LEGACY_VERCEL_HOST }],
+        destination: `https://${PRODUCTION_HOST}/:path*`,
+        permanent: true,
+      },
+      // Apex → www (safe; does not affect localhost or preview *.vercel.app hosts)
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: APEX_HOST }],
+        destination: `https://${PRODUCTION_HOST}/:path*`,
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [

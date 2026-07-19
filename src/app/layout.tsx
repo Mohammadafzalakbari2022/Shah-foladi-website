@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Outfit } from "next/font/google";
-import { getSiteUrl } from "@/lib/seo";
+import { getSiteUrl, isNonProductionDeployment, languageAlternates } from "@/lib/seo";
 import { BRAND_COLORS } from "@/lib/brand";
 import "./globals.css";
 
@@ -17,6 +17,8 @@ const outfit = Outfit({
 });
 
 const siteUrl = getSiteUrl();
+const homeAlternates = languageAlternates("");
+const previewNoIndex = isNonProductionDeployment();
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -76,7 +78,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: siteUrl,
+    url: `${siteUrl}/en`,
     siteName: "Shah Foladi Travel",
     title: "Shah Foladi Travel | Explore Afghanistan",
     description:
@@ -97,25 +99,22 @@ export const metadata: Metadata = {
       "Local Afghanistan tours with curated packages, destinations, and trusted on-ground support.",
     images: ["/media/peace-hope/hero/bamyan-highlands.jpg"],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
-  },
+  robots: previewNoIndex
+    ? { index: false, follow: false }
+    : {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          "max-image-preview": "large",
+          "max-snippet": -1,
+          "max-video-preview": -1,
+        },
+      },
   alternates: {
-    canonical: `${siteUrl}/en`,
-    languages: {
-      en: `${siteUrl}/en`,
-      fa: `${siteUrl}/dari`,
-      ps: `${siteUrl}/ps`,
-      "x-default": `${siteUrl}/en`,
-    },
+    canonical: homeAlternates.en,
+    languages: homeAlternates,
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
