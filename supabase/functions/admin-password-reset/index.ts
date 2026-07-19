@@ -73,17 +73,8 @@ Deno.serve(async (req) => {
       });
       if (insertError) return json({ ok: false, error: insertError.message }, 500);
 
-      const { data: settings } = await admin
-        .from("site_settings")
-        .select("notification_email")
-        .eq("id", 1)
-        .maybeSingle();
-
-      const recipients = new Set<string>();
-      if (settings?.notification_email) {
-        recipients.add(String(settings.notification_email).trim().toLowerCase());
-      }
-      recipients.add(String(adminRow.email).trim().toLowerCase());
+      // OTP only to the admin login email (Resend test mode allows one recipient)
+      const recipients = [String(adminRow.email).trim().toLowerCase()];
 
       const resendKey = Deno.env.get("RESEND_API_KEY");
       if (!resendKey) {
@@ -107,7 +98,7 @@ Deno.serve(async (req) => {
         },
         body: JSON.stringify({
           from: "Shah Foladi <onboarding@resend.dev>",
-          to: [...recipients],
+          to: recipients,
           subject: "Admin password reset code — Shah Foladi",
           text,
         }),
@@ -121,8 +112,7 @@ Deno.serve(async (req) => {
       return json({
         ok: true,
         mode: "otp",
-        message:
-          "A 6-digit code was sent to the company notification email. Enter it below with your new password.",
+        message: "A 6-digit code was sent to your admin email. Enter it below with your new password.",
       });
     }
 

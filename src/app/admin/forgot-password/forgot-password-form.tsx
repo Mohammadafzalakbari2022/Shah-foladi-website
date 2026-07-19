@@ -73,7 +73,7 @@ export function ForgotPasswordForm() {
           <h1 className="text-2xl font-semibold">Reset password</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {step === "request"
-              ? "Enter your admin email. A one-time code will be sent to the company notification inbox."
+              ? "Enter your admin email. A one-time code will be sent to that address."
               : "Enter the 6-digit code from the email and choose a new password."}
           </p>
         </div>

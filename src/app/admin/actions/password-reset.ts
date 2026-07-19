@@ -3,7 +3,6 @@
 import { createHash, randomInt } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient, hasServiceRole } from "@/lib/supabase/admin";
-import { getSiteSettings } from "@/lib/site-settings";
 import { getSiteUrl } from "@/lib/seo";
 import { env } from "@/lib/env";
 
@@ -70,8 +69,7 @@ async function callResetEdgeFunction(body: Record<string, unknown>) {
 }
 
 /**
- * Step 1: request a 6-digit OTP emailed to the company notification inbox
- * (and the admin account email when different).
+ * Step 1: request a 6-digit OTP emailed to the admin login address.
  */
 export async function requestAdminPasswordReset(emailRaw: string) {
   const email = emailRaw.trim().toLowerCase();
@@ -124,19 +122,14 @@ export async function requestAdminPasswordReset(emailRaw: string) {
 
     if (insertError) return { ok: false as const, error: insertError.message };
 
-    const settings = await getSiteSettings();
-    const recipients = new Set<string>();
-    if (settings.notification_email) recipients.add(settings.notification_email.trim().toLowerCase());
-    recipients.add(adminRow.email.trim().toLowerCase());
-
-    const sent = await sendResetEmail([...recipients], code);
+    // OTP goes only to the admin login email (avoid cached notification_email / Resend test limits)
+    const sent = await sendResetEmail([adminRow.email.trim().toLowerCase()], code);
     if (!sent.ok) return sent;
 
     return {
       ok: true as const,
       mode: "otp" as const,
-      message:
-        "A 6-digit code was sent to the company notification email. Enter it below with your new password.",
+      message: "A 6-digit code was sent to your admin email. Enter it below with your new password.",
     };
   }
 
@@ -153,7 +146,7 @@ export async function requestAdminPasswordReset(emailRaw: string) {
         mode: (edge.mode ?? "otp") as "otp" | "link",
         message:
           edge.message ??
-          "A 6-digit code was sent to the company notification email. Enter it below with your new password.",
+          "A 6-digit code was sent to your admin email. Enter it below with your new password.",
       };
     }
   } catch {
