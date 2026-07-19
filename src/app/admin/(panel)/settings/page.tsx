@@ -47,7 +47,7 @@ export default async function AdminSettingsPage() {
             bucket="brand"
             previewFit="contain"
             previewFrameClassName={LOGO_FRAME.className}
-            hint="Preview matches the site header (6 × 7 rem). Upload a transparent PNG, then click Save logo."
+            hint="Preview matches the site header (8.5 × 9.5 rem). Upload a transparent PNG, then click Save logo."
           />
           <div className="flex flex-wrap gap-3">
             <button type="submit" className="w-fit rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">

@@ -12,8 +12,8 @@ export type BrandColorKey = keyof typeof BRAND_COLORS;
 
 /** Fixed logo frame (height × width) for header and admin upload preview. */
 export const LOGO_FRAME = {
-  heightRem: 6,
-  widthRem: 7,
-  /** Tailwind classes for the 6rem × 7rem display box */
-  className: "h-[6rem] w-[7rem]",
+  heightRem: 8.5,
+  widthRem: 9.5,
+  /** Tailwind classes for the 8.5rem × 9.5rem display box */
+  className: "h-[8.5rem] w-[9.5rem]",
 } as const;

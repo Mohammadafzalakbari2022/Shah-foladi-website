@@ -35,9 +35,9 @@ function navLinkClass(active: boolean) {
   );
 }
 
-/** Shared rhythm: top pad / BrandMark↔search / bottom pad */
+/** Shared rhythm: logo↔search gap matches search↔header-edge (pb) */
 const HEADER_GAP = "gap-1";
-const HEADER_PAD_Y = "pt-2 pb-1";
+const HEADER_PAD_Y = "pt-1 pb-1";
 
 function BrandMark({
   logo,
@@ -179,11 +179,11 @@ export function SiteHeader({
       {/* Desktop — centered logo + search (Book inside search pill) */}
       <div
         className={cn(
-          "mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 lg:grid lg:px-6",
+          "mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-start gap-6 px-4 lg:grid lg:px-6",
           HEADER_PAD_Y,
         )}
       >
-        <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+        <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 pt-2">
           <Link href="/" className={navLinkClass(pathname === "/" || pathname === "")}>
             {t("nav.home")}
           </Link>
@@ -211,7 +211,7 @@ export function SiteHeader({
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-1">
+        <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-1 pt-2">
           <div className="relative">
             <button
               type="button"

@@ -113,7 +113,7 @@ export function ImageUploadField({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={preview} alt="" className="h-full w-full object-contain p-1" />
           ) : (
-            <span className="px-2 text-center text-[11px] text-muted-foreground">6 × 7 rem preview</span>
+            <span className="px-2 text-center text-[11px] text-muted-foreground">8.5 × 9.5 rem preview</span>
           )}
         </div>
       ) : preview ? (
