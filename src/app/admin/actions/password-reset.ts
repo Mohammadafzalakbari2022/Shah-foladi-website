@@ -87,7 +87,64 @@ export async function requestAdminPasswordReset(emailRaw: string) {
     };
   }
 
-  // Prefer edge function (has service role in Supabase)
+  async function sendOtpViaVercel() {
+    if (!hasServiceRole() || !process.env.RESEND_API_KEY) {
+      return null;
+    }
+
+    const admin = createServiceClient();
+    const { data: adminRow } = await admin
+      .from("admin_users")
+      .select("user_id, email")
+      .ilike("email", email)
+      .maybeSingle();
+
+    if (!adminRow) {
+      return {
+        ok: true as const,
+        message: "If this email is registered as an admin, a reset code has been sent to the company inbox.",
+      };
+    }
+
+    const code = generateOtp();
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+
+    await admin
+      .from("admin_password_otps")
+      .update({ consumed_at: new Date().toISOString() })
+      .eq("email", adminRow.email)
+      .is("consumed_at", null);
+
+    const { error: insertError } = await admin.from("admin_password_otps").insert({
+      email: adminRow.email,
+      user_id: adminRow.user_id,
+      code_hash: hashOtp(code),
+      expires_at: expiresAt,
+    });
+
+    if (insertError) return { ok: false as const, error: insertError.message };
+
+    const settings = await getSiteSettings();
+    const recipients = new Set<string>();
+    if (settings.notification_email) recipients.add(settings.notification_email.trim().toLowerCase());
+    recipients.add(adminRow.email.trim().toLowerCase());
+
+    const sent = await sendResetEmail([...recipients], code);
+    if (!sent.ok) return sent;
+
+    return {
+      ok: true as const,
+      mode: "otp" as const,
+      message:
+        "A 6-digit code was sent to the company notification email. Enter it below with your new password.",
+    };
+  }
+
+  // Prefer Vercel env (RESEND_API_KEY + SUPABASE_SERVICE_ROLE_KEY) when both are set
+  const local = await sendOtpViaVercel();
+  if (local) return local;
+
+  // Next: Supabase Edge Function (needs RESEND_API_KEY in Edge Function secrets)
   try {
     const edge = await callResetEdgeFunction({ action: "request", email });
     if (edge.ok) {
@@ -99,34 +156,15 @@ export async function requestAdminPasswordReset(emailRaw: string) {
           "A 6-digit code was sent to the company notification email. Enter it below with your new password.",
       };
     }
-    // If edge fails due to missing Resend there, fall through to local / link
-    if (hasServiceRole() && process.env.RESEND_API_KEY) {
-      // continue to local path below
-    } else if (edge.error?.includes("RESEND") || edge.error) {
-      // try link fallback when OTP email cannot be sent
-      const siteUrl = getSiteUrl();
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${siteUrl}/admin/reset-password`,
-      });
-      if (!error) {
-        return {
-          ok: true as const,
-          mode: "link" as const,
-          message: "A password reset link has been sent to your email. Open it to set a new password.",
-        };
-      }
-      return { ok: false as const, error: edge.error || error?.message || "Reset failed." };
-    }
   } catch {
-    // fall through
+    // fall through to Supabase Auth link
   }
 
-  if (!hasServiceRole()) {
-    const siteUrl = getSiteUrl();
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${siteUrl}/admin/reset-password`,
-    });
-    if (error) return { ok: false as const, error: error.message };
+  const siteUrl = getSiteUrl();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${siteUrl}/admin/reset-password`,
+  });
+  if (!error) {
     return {
       ok: true as const,
       mode: "link" as const,
@@ -134,51 +172,10 @@ export async function requestAdminPasswordReset(emailRaw: string) {
     };
   }
 
-  const admin = createServiceClient();
-  const { data: adminRow } = await admin
-    .from("admin_users")
-    .select("user_id, email")
-    .ilike("email", email)
-    .maybeSingle();
-
-  if (!adminRow) {
-    return {
-      ok: true as const,
-      message: "If this email is registered as an admin, a reset code has been sent to the company inbox.",
-    };
-  }
-
-  const code = generateOtp();
-  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-
-  await admin
-    .from("admin_password_otps")
-    .update({ consumed_at: new Date().toISOString() })
-    .eq("email", adminRow.email)
-    .is("consumed_at", null);
-
-  const { error: insertError } = await admin.from("admin_password_otps").insert({
-    email: adminRow.email,
-    user_id: adminRow.user_id,
-    code_hash: hashOtp(code),
-    expires_at: expiresAt,
-  });
-
-  if (insertError) return { ok: false as const, error: insertError.message };
-
-  const settings = await getSiteSettings();
-  const recipients = new Set<string>();
-  if (settings.notification_email) recipients.add(settings.notification_email.trim().toLowerCase());
-  recipients.add(adminRow.email.trim().toLowerCase());
-
-  const sent = await sendResetEmail([...recipients], code);
-  if (!sent.ok) return sent;
-
   return {
-    ok: true as const,
-    mode: "otp" as const,
-    message:
-      "A 6-digit code was sent to the company notification email. Enter it below with your new password.",
+    ok: false as const,
+    error:
+      "Email service is not configured. Add RESEND_API_KEY and SUPABASE_SERVICE_ROLE_KEY in Vercel (Production), redeploy, and also add RESEND_API_KEY under Supabase → Edge Functions → Secrets.",
   };
 }
 
