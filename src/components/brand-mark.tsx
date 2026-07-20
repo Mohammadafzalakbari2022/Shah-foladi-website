@@ -25,11 +25,11 @@ export async function BrandMark({
       onClick={onClick}
       className={cn(
         "m-0 inline-flex shrink-0 items-center justify-center p-0 leading-none",
-        !src && "font-display text-lg font-semibold tracking-tight text-primary",
-        src && LOGO_FRAME.className,
+        LOGO_FRAME.className,
+        !src && "border border-dashed border-border/60 bg-muted/20",
         className,
       )}
-      aria-label={t("brand")}
+      aria-label={src ? t("brand") : undefined}
     >
       {src ? (
         isRemoteLogo(src) ? (
@@ -41,6 +41,7 @@ export async function BrandMark({
             sizes={`${width}px`}
             priority
             fetchPriority="high"
+            unoptimized
             className={LOGO_FRAME.imageClassName}
           />
         ) : (
@@ -55,7 +56,7 @@ export async function BrandMark({
           />
         )
       ) : (
-        <span>{t("brand")}</span>
+        <span className="sr-only">{t("brand")}</span>
       )}
     </Link>
   );

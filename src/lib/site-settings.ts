@@ -31,6 +31,7 @@ export type SiteSettings = {
   address_dari: string | null;
   address_pashto: string | null;
   logo_url: string | null;
+  updated_at: string | null;
   primary_color: string | null;
   secondary_color: string | null;
   accent_color: string | null;
@@ -61,6 +62,7 @@ const defaults: SiteSettings = {
   address_dari: "کابل، افغانستان",
   address_pashto: "کابل، افغانستان",
   logo_url: null,
+  updated_at: null,
   primary_color: BRAND_COLORS.primary,
   secondary_color: BRAND_COLORS.secondary,
   accent_color: BRAND_COLORS.accent,
@@ -97,7 +99,7 @@ const defaults: SiteSettings = {
 
 /** Columns safe for anon/public reads — excludes notification_email. */
 const PUBLIC_SETTINGS_SELECT =
-  "id,whatsapp,phone,email,address_en,address_dari,address_pashto,logo_url,primary_color,secondary_color,accent_color,telegram_url,social_tiktok,social_instagram,social_facebook,social_x,social_youtube,social_linkedin,tripadvisor_url,google_reviews_url,about_teaser_en,about_teaser_dari,about_teaser_pashto,why_us,testimonials,glass_look_enabled,payment_bank_name,payment_account_name,payment_account_number,payment_iban,payment_swift,payment_currency,payment_instructions_en,payment_instructions_dari,payment_instructions_pashto,payment_whatsapp_note_en,hesabpay_enabled,offline_payment_enabled";
+  "id,whatsapp,phone,email,address_en,address_dari,address_pashto,logo_url,updated_at,primary_color,secondary_color,accent_color,telegram_url,social_tiktok,social_instagram,social_facebook,social_x,social_youtube,social_linkedin,tripadvisor_url,google_reviews_url,about_teaser_en,about_teaser_dari,about_teaser_pashto,why_us,testimonials,glass_look_enabled,payment_bank_name,payment_account_name,payment_account_number,payment_iban,payment_swift,payment_currency,payment_instructions_en,payment_instructions_dari,payment_instructions_pashto,payment_whatsapp_note_en,hesabpay_enabled,offline_payment_enabled";
 
 async function fetchSiteSettings(): Promise<SiteSettings> {
   try {
@@ -144,6 +146,7 @@ function normalizeSiteSettings(data: Record<string, unknown>): SiteSettings {
     hesabpay_enabled: Boolean(row.hesabpay_enabled),
     offline_payment_enabled: row.offline_payment_enabled !== false,
     logo_url: typeof row.logo_url === "string" && row.logo_url.trim() ? row.logo_url.trim() : null,
+    updated_at: typeof row.updated_at === "string" && row.updated_at.trim() ? row.updated_at.trim() : null,
     notification_email: null,
   };
 }

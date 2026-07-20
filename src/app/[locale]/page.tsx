@@ -259,7 +259,7 @@ export default async function HomePage({
             <div className="flex max-w-3xl items-start gap-5">
               {isUsableImageUrl(settings.logo_url) ? (
                 <Image
-                  src={resolveHeaderLogo(settings.logo_url)!}
+                  src={resolveHeaderLogo(settings.logo_url, settings.updated_at)!}
                   alt={t("brand")}
                   width={128}
                   height={128}

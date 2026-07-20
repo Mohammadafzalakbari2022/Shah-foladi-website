@@ -28,6 +28,7 @@ export function SiteLogoUploadForm({
       imageFieldName="logo_url"
     >
       <ImageUploadField
+        key={defaultUrl || "no-logo"}
         ref={imageRef}
         label={uploadLabel}
         name="logo_url"
@@ -44,11 +45,11 @@ export function SiteLogoUploadForm({
         </button>
         {defaultUrl ? (
           <AdminDeleteButton
-            label="Restore default logo"
-            confirmTitle="Restore default logo?"
-            confirmMessage="Remove the custom logo and use the built-in brand mark again?"
-            confirmLabel="Restore default"
-            successMessage="Default logo restored"
+            label="Remove logo"
+            confirmTitle="Remove logo?"
+            confirmMessage="Remove the site logo from the header? The header will show empty until you upload a new logo."
+            confirmLabel="Remove logo"
+            successMessage="Logo removed"
             action={clearSiteLogo}
           />
         ) : null}

@@ -67,7 +67,7 @@ export default async function LocaleLayout({
   const cssVars = siteSettingsCssVars(settings);
   const { packages: navPackages, destinations: navDestinations, catalog: headerCatalog } =
     nav;
-  const headerLogo = resolveHeaderLogo(settings.logo_url);
+  const headerLogo = resolveHeaderLogo(settings.logo_url, settings.updated_at);
 
   // Apply brand colors on :root so Tailwind `bg-primary` / `text-primary` resolve site-wide
   const rootColorCss = Object.entries(cssVars)

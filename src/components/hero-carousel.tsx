@@ -39,34 +39,25 @@ function pickSubtitle(slide: HeroSlide, locale: Locale) {
   return slide.subtitle_en ?? "";
 }
 
-export function HeroCarousel({
-  slides,
+function HeroCarouselEmpty() {
+  return (
+    <section className="relative flex min-h-[min(72vh,640px)] items-center justify-center overflow-hidden bg-muted/40">
+      <ILoveAfghanistan className="opacity-90" />
+    </section>
+  );
+}
+
+function HeroCarouselSlides({
+  items,
   locale,
   fallbackPrimaryCta,
   fallbackSecondaryCta,
 }: {
-  slides: HeroSlide[];
+  items: HeroSlide[];
   locale: Locale;
   fallbackPrimaryCta: string;
   fallbackSecondaryCta: string;
 }) {
-  const imageSlides = slides.filter((slide) => isUsableImageUrl(slide.image_url));
-  const items =
-    imageSlides.length > 0
-      ? imageSlides
-      : slides.length > 0
-        ? [{ ...slides[0]!, image_url: "" }]
-        : [
-            {
-              image_url: "",
-              title_en: "Shah Foladi Travel",
-              subtitle_en: "Explore Afghanistan with confidence.",
-              cta_primary_href: "/packages",
-              cta_secondary_href: "/book",
-            },
-          ];
-
-  const [index, setIndex] = useState(0);
   const [flash, setFlash] = useState(false);
   const [dragPx, setDragPx] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -162,20 +153,16 @@ export function HeroCarousel({
               className="relative h-full w-full min-w-full shrink-0 overflow-hidden"
               aria-hidden={i !== activeIndex}
             >
-              {isUsableImageUrl(item.image_url) ? (
-                <div className="absolute inset-0 scale-[1.12]">
-                  <CmsMediaImage
-                    src={item.image_url}
-                    alt={pickTitle(item, locale)}
-                    fill
-                    priority={i === 0}
-                    className="object-cover object-center"
-                    sizes="100vw"
-                  />
-                </div>
-              ) : (
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/80 via-primary/60 to-secondary/70" />
-              )}
+              <div className="absolute inset-0 scale-[1.12]">
+                <CmsMediaImage
+                  src={item.image_url}
+                  alt={pickTitle(item, locale)}
+                  fill
+                  priority={i === 0}
+                  className="object-cover object-center"
+                  sizes="100vw"
+                />
+              </div>
             </div>
           ))}
         </div>
@@ -255,5 +242,29 @@ export function HeroCarousel({
 
       <ILoveAfghanistan key={activeIndex} />
     </section>
+  );
+}
+
+export function HeroCarousel({
+  slides,
+  locale,
+  fallbackPrimaryCta,
+  fallbackSecondaryCta,
+}: {
+  slides: HeroSlide[];
+  locale: Locale;
+  fallbackPrimaryCta: string;
+  fallbackSecondaryCta: string;
+}) {
+  const items = slides.filter((slide) => isUsableImageUrl(slide.image_url));
+  if (items.length === 0) return <HeroCarouselEmpty />;
+
+  return (
+    <HeroCarouselSlides
+      items={items}
+      locale={locale}
+      fallbackPrimaryCta={fallbackPrimaryCta}
+      fallbackSecondaryCta={fallbackSecondaryCta}
+    />
   );
 }

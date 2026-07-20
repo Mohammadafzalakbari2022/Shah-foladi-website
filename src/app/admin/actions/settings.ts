@@ -121,7 +121,7 @@ export async function updateSiteLogo(formData: FormData): Promise<ActionResult> 
   // Bust layout + all locales — logo lives in the shared locale layout header.
   revalidateCms([CACHE_TAGS.siteSettings, CACHE_TAGS.all]);
   revalidatePublicPaths("/");
-  return actionOk(logoUrl ? "Logo saved" : "Logo removed — default logo restored");
+  return actionOk(logoUrl ? "Logo saved" : "Logo removed");
 }
 
 export async function clearSiteLogo(): Promise<ActionResult> {
@@ -141,7 +141,7 @@ export async function clearSiteLogo(): Promise<ActionResult> {
   revalidatePath("/admin/settings");
   revalidateCms([CACHE_TAGS.siteSettings]);
   revalidatePublicPaths("/");
-  return actionOk("Logo removed — default logo restored");
+  return actionOk("Logo removed");
 }
 
 export async function updateLegalDocument(docType: string, formData: FormData): Promise<ActionResult> {

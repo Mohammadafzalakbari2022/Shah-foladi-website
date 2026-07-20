@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useTransition, type ReactNode, type RefObject } from "react";
 import { useAdminFeedback } from "@/components/admin/admin-feedback";
 import type { ActionResult } from "@/lib/admin/action-result";
@@ -37,6 +38,7 @@ export function AdminSubmitForm({
   imageLabel?: string;
 }) {
   const feedback = useAdminFeedback();
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
 
   return (
@@ -64,6 +66,7 @@ export function AdminSubmitForm({
           const ok = await feedback.run(() => action(fd), { successMessage });
           if (ok) {
             imageRef?.current?.markSaved();
+            router.refresh();
             onSuccess?.();
           }
         });

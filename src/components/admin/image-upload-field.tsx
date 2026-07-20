@@ -100,9 +100,9 @@ export const ImageUploadField = forwardRef<
   const justUploadedRef = useRef(false);
 
   const readStoredUrl = () => {
-    const fromHidden = hiddenRef.current?.value?.trim() ?? "";
     const fromRef = urlRef.current.trim();
-    return fromHidden || fromRef;
+    if (fromRef) return fromRef;
+    return hiddenRef.current?.value?.trim() ?? "";
   };
 
   const writeStoredUrl = (next: string) => {
@@ -141,19 +141,31 @@ export const ImageUploadField = forwardRef<
     onUploadingChange?.(uploading);
   }, [uploading, onUploadingChange]);
 
-  // Sync from server only when the saved URL changes — never clobber an in-progress upload.
+  // Sync from server when props catch up — never clobber an in-progress upload or a
+  // just-saved URL while parent props are still stale (common after Save logo/image).
   useEffect(() => {
-    if (dirtyRef.current) return;
-    urlRef.current = defaultUrl;
-    savedUrlRef.current = defaultUrl;
-    setUrl(defaultUrl);
-    setPreview(defaultUrl);
+    if (dirtyRef.current || uploadingRef.current) return;
+
+    const serverUrl = (defaultUrl ?? "").trim();
+    const localUrl = urlRef.current.trim();
+    const savedUrl = savedUrlRef.current.trim();
+
+    if (localUrl && localUrl === savedUrl && serverUrl !== localUrl) {
+      return;
+    }
+
+    if (serverUrl === savedUrl && serverUrl === localUrl) return;
+
+    urlRef.current = serverUrl;
+    savedUrlRef.current = serverUrl;
+    setUrl(serverUrl);
+    setPreview(serverUrl);
     setDirty(false);
     dirtyRef.current = false;
     justUploadedRef.current = false;
     setError(null);
     setPreviewNote(null);
-    writeStoredUrl(defaultUrl);
+    writeStoredUrl(serverUrl);
   }, [defaultUrl]);
 
   useEffect(() => {
@@ -324,12 +336,12 @@ export const ImageUploadField = forwardRef<
             if (!file) {
               setError(null);
               setPreviewNote(null);
-              setPreview(url || defaultUrl);
+              setPreview(url);
               return;
             }
             if (file.size > MAX_BYTES) {
               setError("Image must be under 20 MB. Please compress or resize it, then try again.");
-              setPreview(url || defaultUrl);
+              setPreview(url);
               input.value = "";
               return;
             }
@@ -337,7 +349,7 @@ export const ImageUploadField = forwardRef<
             const validated = validateImageFile(file, bucket);
             if (!validated.ok) {
               setError(validated.error);
-              setPreview(url || defaultUrl);
+              setPreview(url);
               input.value = "";
               return;
             }
