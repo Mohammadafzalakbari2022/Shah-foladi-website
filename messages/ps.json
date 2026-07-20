@@ -455,7 +455,6 @@
       "telegramUrl": "د ټیلیګرام پته",
       "notificationEmail": "د خبرتیا برېښنالیک",
       "addressEn": "پته (انګلیسي)",
-      "logoUrl": "د لوګو پته",
       "uploadLogo": "لوګو پورته کړئ",
       "primaryColor": "اصلي رنګ",
       "secondaryColor": "دوهم رنګ",
@@ -527,7 +526,7 @@
       "excerptEn": "برخه (انګلیسي)",
       "contentEn": "منځپانګه (انګلیسي)",
       "daysJson": "د ورځو JSON",
-      "imageUrl": "د انځور پته"
+      "image": "انځور"
     },
     "journey": {
       "activeRoute": "فعاله د سفر لاره",
@@ -538,7 +537,6 @@
       "addStop": "ولایت تمځای زیات کړئ",
       "provincePlaceholder": "ولایت (لکه کابل)",
       "titlePlaceholder": "د ښودلو سرلیک انګلیسي",
-      "imagePlaceholder": "د ولایت انځور پته (کله چې وین ورسیږي)",
       "orderPlaceholder": "ترتیب",
       "mobileOffset": "موبایل جابجایی (چپ/راست %)",
       "desktopOffset": "ډیسکټاپ جابجایی (پورته/ښکته %)",
@@ -548,7 +546,6 @@
     },
     "gallery": {
       "titlePlaceholder": "سرلیک",
-      "imageUrlPlaceholder": "د انځور پته (یا لاندې پورته کړئ)",
       "uploadImage": "انځور پورته کړئ",
       "sortOrder": "ترتیب",
       "addImage": "انځور زیات کړئ"

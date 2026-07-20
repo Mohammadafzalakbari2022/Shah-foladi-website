@@ -485,7 +485,6 @@
       "telegramUrl": "Telegram URL",
       "notificationEmail": "Notification email",
       "addressEn": "Address (EN)",
-      "logoUrl": "Logo URL",
       "uploadLogo": "Upload logo",
       "primaryColor": "Primary color",
       "secondaryColor": "Secondary color",
@@ -559,7 +558,7 @@
       "excerptEn": "Excerpt (EN)",
       "contentEn": "Content (EN)",
       "daysJson": "Days JSON",
-      "imageUrl": "Image URL"
+      "image": "Image"
     },
     "journey": {
       "activeRoute": "Active journey route",
@@ -570,7 +569,6 @@
       "addStop": "Add province stop",
       "provincePlaceholder": "Province (e.g. Kabul)",
       "titlePlaceholder": "Display title EN",
-      "imagePlaceholder": "Province image URL (shown when van arrives)",
       "orderPlaceholder": "Order",
       "mobileOffset": "Mobile offset (left/right %)",
       "desktopOffset": "Desktop offset (up/down %)",
@@ -580,7 +578,6 @@
     },
     "gallery": {
       "titlePlaceholder": "Title",
-      "imageUrlPlaceholder": "Image URL (or upload below)",
       "uploadImage": "Upload image",
       "sortOrder": "Sort order",
       "addImage": "Add image"

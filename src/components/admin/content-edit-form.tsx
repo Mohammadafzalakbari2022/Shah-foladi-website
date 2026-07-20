@@ -91,7 +91,7 @@ export function ContentEditForm({
             <ImageUploadField
               ref={coverImageRef}
               key={id}
-              label={t("imageUrl")}
+              label={t("image")}
               defaultUrl={String(item?.image_url ?? "")}
               hint="Upload JPEG, PNG, WebP, or GIF under 20 MB, wait for “ready to save”, then click Save image."
               showSaveHint
@@ -310,7 +310,7 @@ export function ContentEditForm({
         {!id && table !== "faqs" && (
           <ImageUploadField
             ref={newItemImageRef}
-            label={t("imageUrl")}
+            label={t("image")}
             defaultUrl={String(item?.image_url ?? "")}
             hint="Upload an image from your computer (JPEG, PNG, WebP, or GIF), wait for “ready to save”, then save the new item."
             showSaveHint={false}

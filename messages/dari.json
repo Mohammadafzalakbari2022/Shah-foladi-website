@@ -455,7 +455,6 @@
       "telegramUrl": "آدرس تلگرام",
       "notificationEmail": "ایمیل اعلان",
       "addressEn": "آدرس (انگلیسی)",
-      "logoUrl": "آدرس لوگو",
       "uploadLogo": "بارگذاری لوگو",
       "primaryColor": "رنگ اصلی",
       "secondaryColor": "رنگ ثانویه",
@@ -527,7 +526,7 @@
       "excerptEn": "گزیده (انگلیسی)",
       "contentEn": "محتوا (انگلیسی)",
       "daysJson": "JSON روزها",
-      "imageUrl": "آدرس تصویر"
+      "image": "تصویر"
     },
     "journey": {
       "activeRoute": "مسیر سفر فعال",
@@ -538,7 +537,6 @@
       "addStop": "افزودن توقف ولایت",
       "provincePlaceholder": "ولایت (مثلاً کابل)",
       "titlePlaceholder": "عنوان نمایشی انگلیسی",
-      "imagePlaceholder": "آدرس تصویر ولایت (هنگام رسیدن ون)",
       "orderPlaceholder": "ترتیب",
       "mobileOffset": "جابجایی موبایل (چپ/راست %)",
       "desktopOffset": "جابجایی دسکتاپ (بالا/پایین %)",
@@ -548,7 +546,6 @@
     },
     "gallery": {
       "titlePlaceholder": "عنوان",
-      "imageUrlPlaceholder": "آدرس تصویر (یا بارگذاری در زیر)",
       "uploadImage": "بارگذاری تصویر",
       "sortOrder": "ترتیب",
       "addImage": "افزودن تصویر"
