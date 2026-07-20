@@ -39,10 +39,6 @@ update public.destination_attractions
 set image_url = null
 where coalesce(image_url, '') <> '';
 
-update public.journey_stops
-set image_url = null
-where coalesce(image_url, '') <> '';
-
 update public.hero_slides
 set image_url = null
 where coalesce(image_url, '') <> '';
