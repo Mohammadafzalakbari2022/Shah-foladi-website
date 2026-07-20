@@ -107,7 +107,6 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
             ? minorToMajor(BigInt(booking.quoted_amount_minor))
             : ""
         }
-        defaultCurrency={booking.quoted_currency ?? liveCatalog?.currency ?? "USD"}
         catalogPriceLabel={catalogLabel}
         catalogEditHref={catalogEditHref}
         hasCatalogPrice={Boolean(liveCatalog ?? booking.reference_price_minor)}

@@ -10,9 +10,8 @@ describe("money", () => {
     expect(minorToMajor(BigInt(89050))).toBe("890.50");
   });
 
-  it("formats USD and AFN", () => {
+  it("formats USD", () => {
     expect(formatMoney(BigInt(10000), "USD", "en")).toContain("100");
-    expect(formatMoney(BigInt(10000), "AFN", "en")).toContain("AFN");
   });
 });
 

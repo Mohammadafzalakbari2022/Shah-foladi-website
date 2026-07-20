@@ -6,6 +6,7 @@ import { slugify } from "@/lib/admin/notify";
 import { actionFail, actionOk, type ActionResult } from "@/lib/admin/action-result";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { revalidateCms, revalidateContentTable, revalidatePublicPaths } from "@/lib/revalidate-cms";
+import { normalizeStoredImageUrl } from "@/lib/cms-media";
 
 export type ContentTable =
   | "packages"
@@ -42,7 +43,7 @@ async function resolveImageUrl(formData: FormData, existingUrl?: string | null) 
     if (uploaded.ok) return uploaded.url;
   }
   // Keep existing uploaded URL when editing without a new file
-  const hidden = String(formData.get("image_url") ?? "") || null;
+  const hidden = normalizeStoredImageUrl(String(formData.get("image_url") ?? "") || null);
   return hidden || existingUrl || null;
 }
 
@@ -120,7 +121,7 @@ export async function upsertContent(
     important_notes_pashto: String(formData.get("important_notes_pashto") ?? "") || null,
     travel_style: hasTravelStyle ? travelStyle : null,
     price_from: formData.get("price_from") ? Number(formData.get("price_from")) : null,
-    price_currency: String(formData.get("price_currency") ?? "USD") === "AFN" ? "AFN" : "USD",
+    price_currency: "USD",
     duration_days: formData.get("duration_days") ? Number(formData.get("duration_days")) : null,
     nights: formData.get("nights") ? Number(formData.get("nights")) : null,
     days: formData.get("days") ? Number(formData.get("days")) : null,
@@ -312,7 +313,7 @@ export async function updateContentImage(
   if (!id) return actionFail("Save the item first, then upload an image.");
 
   const { supabase } = await requireAdmin();
-  const imageUrl = String(formData.get("image_url") ?? "").trim() || null;
+  const imageUrl = normalizeStoredImageUrl(String(formData.get("image_url") ?? "").trim());
 
   const { data: updated, error } = await supabase
     .from(table)
@@ -334,7 +335,7 @@ export async function updateGalleryImageOnly(id: string, formData: FormData): Pr
   const { supabase } = await requireAdmin();
   if (!id) return actionFail("Missing image id.");
 
-  const imageUrl = String(formData.get("image_url") ?? "").trim();
+  const imageUrl = normalizeStoredImageUrl(String(formData.get("image_url") ?? "").trim());
   if (!imageUrl) return actionFail("Please upload an image first.");
 
   const { data: updated, error } = await supabase
@@ -357,7 +358,7 @@ export async function updateHeroSlideImage(id: string, formData: FormData): Prom
   const { supabase } = await requireAdmin();
   if (!id) return actionFail("Missing slide id.");
 
-  const imageUrl = String(formData.get("image_url") ?? "").trim();
+  const imageUrl = normalizeStoredImageUrl(String(formData.get("image_url") ?? "").trim());
   if (!imageUrl) return actionFail("Please upload an image first.");
 
   const { error } = await supabase.from("hero_slides").update({ image_url: imageUrl }).eq("id", id);
@@ -372,7 +373,7 @@ export async function updateHeroSlideImage(id: string, formData: FormData): Prom
 export async function upsertGalleryImage(formData: FormData, id?: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
 
-  let imageUrl = String(formData.get("image_url") ?? "");
+  let imageUrl = normalizeStoredImageUrl(String(formData.get("image_url") ?? ""));
   const file = formData.get("image_file");
   if (file instanceof File && file.size > 0) {
     const { uploadAdminFile } = await import("@/lib/admin/upload");
@@ -465,7 +466,7 @@ export async function deleteGalleryImage(id: string): Promise<ActionResult> {
 export async function upsertHeroSlide(formData: FormData, id?: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
 
-  let imageUrl = String(formData.get("image_url") ?? "");
+  let imageUrl = normalizeStoredImageUrl(String(formData.get("image_url") ?? ""));
   const file = formData.get("image_file");
   if (file instanceof File && file.size > 0) {
     const { uploadHeroImage } = await import("@/lib/admin/upload");

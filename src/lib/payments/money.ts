@@ -1,8 +1,8 @@
-/** Supported checkout currencies */
-export const PAYMENT_CURRENCIES = ["USD", "AFN"] as const;
-export type PaymentCurrency = (typeof PAYMENT_CURRENCIES)[number];
+/** All prices and payments use USD. */
+export const PAYMENT_CURRENCY = "USD" as const;
+export type PaymentCurrency = typeof PAYMENT_CURRENCY;
 
-/** Minor units: USD cents, AFN pul (2 decimal places). */
+/** Minor units: USD cents (2 decimal places). */
 export function majorToMinor(amount: string | number, _currency: PaymentCurrency): bigint {
   const normalized = String(amount).trim().replace(/,/g, "");
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) {
@@ -34,5 +34,5 @@ export function minorToProviderAmount(amountMinor: bigint): number {
 }
 
 export function isPaymentCurrency(value: string): value is PaymentCurrency {
-  return (PAYMENT_CURRENCIES as readonly string[]).includes(value);
+  return value === PAYMENT_CURRENCY;
 }

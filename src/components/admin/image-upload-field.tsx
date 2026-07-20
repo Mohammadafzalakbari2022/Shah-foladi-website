@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -53,6 +53,7 @@ export function ImageUploadField({
   showSaveHint = true,
   heroCrop = false,
   onUrlChange,
+  onUploadingChange,
 }: {
   label?: string;
   name?: string;
@@ -75,12 +76,19 @@ export function ImageUploadField({
   heroCrop?: boolean;
   /** Optional callback when the public URL changes (e.g. attraction drafts). */
   onUrlChange?: (url: string) => void;
+  /** Fires while a file upload is in progress (disable parent submit buttons). */
+  onUploadingChange?: (uploading: boolean) => void;
 }) {
   const [preview, setPreview] = useState(defaultUrl);
   const [url, setUrl] = useState(defaultUrl);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const hiddenRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    onUploadingChange?.(uploading);
+  }, [uploading, onUploadingChange]);
 
   useEffect(() => {
     setUrl(defaultUrl);
@@ -93,6 +101,7 @@ export function ImageUploadField({
     setUrl(next);
     setPreview(next);
     setDirty(markDirty);
+    if (hiddenRef.current) hiddenRef.current.value = next;
     onUrlChange?.(next);
   };
 
@@ -140,7 +149,7 @@ export function ImageUploadField({
       ) : null}
 
       {/* Public URL after upload — form actions only receive this string */}
-      <input type="hidden" name={name} value={url} />
+      <input ref={hiddenRef} type="hidden" name={name} value={url} />
 
       <label className="grid gap-1">
         <span className="text-xs text-muted-foreground">

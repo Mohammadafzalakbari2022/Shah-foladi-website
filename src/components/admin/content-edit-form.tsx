@@ -163,17 +163,7 @@ export function ContentEditForm({
         {extraFields.includes("price") && (
           <>
             <Field label={t("catalogPrice")} name="price_from" type="number" defaultValue={String(item?.price_from ?? "")} />
-            <label className="grid gap-1 text-sm">
-              <span>{t("catalogPriceCurrency")}</span>
-              <select
-                name="price_currency"
-                defaultValue={String(item?.price_currency ?? "USD")}
-                className="rounded-lg border border-border bg-background px-3 py-2"
-              >
-                <option value="USD">USD</option>
-                <option value="AFN">AFN</option>
-              </select>
-            </label>
+            <input type="hidden" name="price_currency" value="USD" />
             {extraFields.includes("durationDays") || table === "packages" ? (
               <Field label={t("durationDays")} name="duration_days" type="number" defaultValue={String(item?.duration_days ?? "")} />
             ) : null}

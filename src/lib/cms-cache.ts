@@ -11,6 +11,7 @@ import { placeholderPackages } from "@/lib/content";
 import { mergePlaceholdersWithCatalogPrices } from "@/lib/catalog-price-display";
 import { devPlaceholdersEnabled } from "@/lib/dev-placeholders";
 import { resolveUpcomingTourPrices } from "@/lib/payments/catalog-price";
+import { isUsableImageUrl } from "@/lib/cms-media";
 
 export type NavCatalog = {
   packages: NavTourItem[];
@@ -245,8 +246,8 @@ async function fetchHomepageContent(): Promise<HomepageContent> {
 
     return {
       packages: featuredPackages,
-      heroSlides: (heroData ?? []) as HeroSlide[],
-      gallery: (galleryData ?? []).filter((g) => g.image_url) as HomepageContent["gallery"],
+      heroSlides: ((heroData ?? []) as HeroSlide[]).filter((slide) => isUsableImageUrl(slide.image_url)),
+      gallery: (galleryData ?? []).filter((g) => isUsableImageUrl(g.image_url)) as HomepageContent["gallery"],
       services: (serviceData ?? []) as HomepageContent["services"],
       faqs: (faqData ?? []) as HomepageContent["faqs"],
       reviews: (reviewData ?? []) as HomepageContent["reviews"],

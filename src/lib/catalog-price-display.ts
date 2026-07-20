@@ -1,14 +1,13 @@
 import type { Locale } from "@/i18n/config";
-import { isPaymentCurrency, type PaymentCurrency } from "@/lib/payments/money";
+import type { PaymentCurrency } from "@/lib/payments/money";
 
 export type CatalogPriceFields = {
   price_from?: number | null;
   price_currency?: string | null;
 };
 
-export function catalogCurrency(value: string | null | undefined): PaymentCurrency {
-  const raw = value ?? "";
-  return isPaymentCurrency(raw) ? raw : "USD";
+export function catalogCurrency(_value?: string | null): PaymentCurrency {
+  return "USD";
 }
 
 function intlLocale(locale?: string): string {
@@ -17,16 +16,16 @@ function intlLocale(locale?: string): string {
   return "en";
 }
 
-/** e.g. "$890" or "75,000 AFN" */
+/** e.g. "$890" */
 export function formatCatalogPriceAmount(
   priceFrom: number,
-  currency: PaymentCurrency,
+  _currency?: PaymentCurrency,
   locale?: string,
 ): string {
   return new Intl.NumberFormat(intlLocale(locale), {
     style: "currency",
-    currency,
-    maximumFractionDigits: currency === "AFN" ? 0 : 2,
+    currency: "USD",
+    maximumFractionDigits: 2,
   }).format(priceFrom);
 }
 

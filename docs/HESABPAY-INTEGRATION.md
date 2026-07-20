@@ -94,7 +94,7 @@ supabase db push
 2. **Settings → HesabPay merchant & API** — enter sandbox/production URLs, API key, merchant ID, optional PIN/webhook secret.
 3. Copy **webhook URL** shown in settings: `https://www.shahfoladi.com/api/payments/hesabpay/webhook`
 4. Register webhook in [HesabPay Developer Portal](https://developers.hesab.com).
-5. On each booking, set **Payable amount** (USD or AFN).
+5. On each booking, set **Payable amount** (USD).
 
 ---
 

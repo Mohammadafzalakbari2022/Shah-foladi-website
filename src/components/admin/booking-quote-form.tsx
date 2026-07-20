@@ -9,7 +9,6 @@ import type { ActionResult } from "@/lib/admin/action-result";
 export function BookingQuoteForm({
   bookingId,
   defaultAmount,
-  defaultCurrency,
   catalogPriceLabel,
   catalogEditHref,
   hasCatalogPrice,
@@ -19,7 +18,6 @@ export function BookingQuoteForm({
 }: {
   bookingId: string;
   defaultAmount: string;
-  defaultCurrency: string;
   catalogPriceLabel?: string | null;
   catalogEditHref?: string | null;
   hasCatalogPrice: boolean;
@@ -66,10 +64,10 @@ export function BookingQuoteForm({
             await feedback.run(() => action(bookingId, fd), { successMessage: "Total amount due saved" });
           });
         }}
-        className="mt-4 grid gap-3 sm:grid-cols-3"
+        className="mt-4 grid gap-3 sm:grid-cols-2"
       >
         <label className="grid gap-1 text-sm sm:col-span-2">
-          <span className="text-xs text-muted-foreground">Total due for this booking</span>
+          <span className="text-xs text-muted-foreground">Total due for this booking (USD)</span>
           <input
             name="quoted_amount"
             type="text"
@@ -79,17 +77,7 @@ export function BookingQuoteForm({
             className="rounded-lg border border-border bg-background px-3 py-2"
           />
         </label>
-        <label className="grid gap-1 text-sm">
-          <span className="text-xs text-muted-foreground">Currency</span>
-          <select
-            name="quoted_currency"
-            defaultValue={defaultCurrency || "USD"}
-            className="rounded-lg border border-border bg-background px-3 py-2"
-          >
-            <option value="USD">USD</option>
-            <option value="AFN">AFN</option>
-          </select>
-        </label>
+        <input type="hidden" name="quoted_currency" value="USD" />
         <button
           type="submit"
           disabled={pending}
@@ -118,7 +106,7 @@ export function BookingQuoteForm({
   );
 }
 
-export function formatQuoteDisplay(amountMinor: number | null, currency: string | null): string {
-  if (amountMinor == null || !currency) return "";
-  return `${minorToMajor(BigInt(amountMinor))} ${currency}`;
+export function formatQuoteDisplay(amountMinor: number | null, _currency: string | null): string {
+  if (amountMinor == null) return "";
+  return `$${minorToMajor(BigInt(amountMinor))}`;
 }

@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { ILoveAfghanistan } from "@/components/animations/i-love-afghanistan";
+import { CmsMediaImage } from "@/components/cms-media-image";
+import { DEFAULT_HERO_IMAGE, isUsableImageUrl } from "@/lib/cms-media";
 
 const AUTO_INTERVAL_MS = 6000;
 const SLIDE_MS = 420;
@@ -48,12 +49,13 @@ export function HeroCarousel({
   fallbackPrimaryCta: string;
   fallbackSecondaryCta: string;
 }) {
+  const publishedSlides = slides.filter((slide) => isUsableImageUrl(slide.image_url));
   const items =
-    slides.length > 0
-      ? slides
+    publishedSlides.length > 0
+      ? publishedSlides
       : [
           {
-            image_url: "/brand/logo-header.png",
+            image_url: DEFAULT_HERO_IMAGE,
             title_en: "Shah Foladi Travel",
             subtitle_en: "Explore Afghanistan with confidence.",
             cta_primary_href: "/packages",
@@ -156,8 +158,9 @@ export function HeroCarousel({
               aria-hidden={i !== index}
             >
               <div className="absolute inset-0 scale-[1.12]">
-                <Image
+                <CmsMediaImage
                   src={item.image_url}
+                  fallback={DEFAULT_HERO_IMAGE}
                   alt={pickTitle(item, locale)}
                   fill
                   priority={i === 0}

@@ -69,7 +69,7 @@ export async function updateBookingQuote(
   }
 
   if (!isPaymentCurrency(currency)) {
-    return actionFail("Currency must be USD or AFN");
+    return actionFail("Currency must be USD");
   }
 
   let amountMinor: bigint;

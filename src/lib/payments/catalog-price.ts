@@ -52,9 +52,8 @@ export async function resolveUpcomingTourPrices(
   return prices;
 }
 
-function toCatalog(priceFrom: number | string | null | undefined, currency: string | null | undefined): CatalogPrice | null {
-  const cur = currency === "AFN" ? "AFN" : "USD";
-  const snap = snapshotFromPackagePrice(priceFrom, cur);
+function toCatalog(priceFrom: number | string | null | undefined): CatalogPrice | null {
+  const snap = snapshotFromPackagePrice(priceFrom, "USD");
   if (!snap) return null;
   return { price_minor: snap.reference_price_minor, currency: snap.reference_price_currency };
 }
@@ -73,7 +72,7 @@ export async function fetchCatalogPriceForBooking(
       .select("price_from, price_currency")
       .eq("slug", referenceSlug)
       .maybeSingle();
-    return toCatalog(data?.price_from ?? null, data?.price_currency);
+    return toCatalog(data?.price_from ?? null);
   }
 
   if (referenceType === "upcoming") {
@@ -83,7 +82,7 @@ export async function fetchCatalogPriceForBooking(
       .eq("slug", referenceSlug)
       .maybeSingle();
 
-    const tourPrice = toCatalog(data?.price_from ?? null, data?.price_currency);
+    const tourPrice = toCatalog(data?.price_from ?? null);
     if (tourPrice) return tourPrice;
 
     if (data?.package_id) {
@@ -92,7 +91,7 @@ export async function fetchCatalogPriceForBooking(
         .select("price_from, price_currency")
         .eq("id", data.package_id)
         .maybeSingle();
-      return toCatalog(pkg?.price_from ?? null, pkg?.price_currency);
+      return toCatalog(pkg?.price_from ?? null);
     }
   }
 

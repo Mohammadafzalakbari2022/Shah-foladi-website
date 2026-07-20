@@ -79,11 +79,11 @@ export async function createHesabPayAttempt(opts: {
     throw new PaymentServiceError("Payment amount has not been set by our team yet", "amount_not_set");
   }
 
-  if (booking.quoted_currency !== "USD" && booking.quoted_currency !== "AFN") {
+  if (booking.quoted_currency !== "USD") {
     throw new PaymentServiceError("Unsupported payment currency", "invalid_currency");
   }
 
-  const currency = booking.quoted_currency as PaymentCurrency;
+  const currency: PaymentCurrency = "USD";
   const quotedMinor = BigInt(booking.quoted_amount_minor);
   const paidMinor = BigInt(booking.amount_paid_minor ?? 0);
 

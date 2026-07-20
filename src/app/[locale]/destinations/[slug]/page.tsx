@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { CmsMediaImage } from "@/components/cms-media-image";
+import { isUsableImageUrl } from "@/lib/cms-media";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -61,10 +62,10 @@ export default async function DestinationDetailPage({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 md:px-6">
-      {typeof item.image_url === "string" && item.image_url && (
+      {isUsableImageUrl(typeof item.image_url === "string" ? item.image_url : null) && (
         <div className="media-zoom group relative mb-8 aspect-[16/7] rounded-[2rem]">
-          <Image
-            src={item.image_url}
+          <CmsMediaImage
+            src={String(item.image_url)}
             alt={localizedField(item as never, locale, "title")}
             fill
             className="object-cover"

@@ -3,6 +3,17 @@ import type { NextConfig } from "next";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
+function supabaseImagePattern() {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  if (!raw) return null;
+  try {
+    const hostname = new URL(raw).hostname;
+    return hostname ? ({ protocol: "https" as const, hostname }) : null;
+  } catch {
+    return null;
+  }
+}
+
 const PRODUCTION_HOST = "www.shahfoladi.com";
 const LEGACY_VERCEL_HOST = "shah-foladi-website.vercel.app";
 const APEX_HOST = "shahfoladi.com";
@@ -30,7 +41,7 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
-      { protocol: "https", hostname: "tvazkvptzmnfxnrnuscs.supabase.co" },
+      ...(supabaseImagePattern() ? [supabaseImagePattern()!] : []),
     ],
   },
   // Gallery/admin uploads go through Server Actions (professional images up to ~20 MB)
