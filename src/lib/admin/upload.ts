@@ -1,35 +1,11 @@
 import { requireAdmin } from "@/lib/admin/auth";
+import { friendlyImageProcessError, validateImageFile } from "@/lib/admin/image-upload-validation";
 import { processHeroUpload } from "@/lib/admin/image-process";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type StorageBucket = "gallery" | "brand" | "journey";
 
 const MAX_BYTES = 20 * 1024 * 1024;
-
-function mimeFromName(name: string): string | null {
-  const ext = name.split(".").pop()?.toLowerCase();
-  switch (ext) {
-    case "jpg":
-    case "jpeg":
-      return "image/jpeg";
-    case "png":
-      return "image/png";
-    case "webp":
-      return "image/webp";
-    case "gif":
-      return "image/gif";
-    case "svg":
-      return "image/svg+xml";
-    default:
-      return null;
-  }
-}
-
-function allowedTypes(bucket: StorageBucket) {
-  return bucket === "brand"
-    ? ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"]
-    : ["image/jpeg", "image/png", "image/webp", "image/gif"];
-}
 
 export async function uploadToBucket(
   supabase: SupabaseClient,
@@ -44,17 +20,9 @@ export async function uploadToBucket(
     return { ok: false as const, error: "File must be under 20 MB" };
   }
 
-  const contentType = file.type || mimeFromName(file.name) || "";
-  const allowed = allowedTypes(bucket);
-  if (!contentType || !allowed.includes(contentType)) {
-    return {
-      ok: false as const,
-      error:
-        bucket === "brand"
-          ? "Only JPEG, PNG, WebP, GIF, or SVG images are allowed"
-          : "Only JPEG, PNG, WebP, or GIF images are allowed",
-    };
-  }
+  const validated = validateImageFile(file, bucket);
+  if (!validated.ok) return { ok: false as const, error: validated.error };
+  const contentType = validated.contentType;
 
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
   const path = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
@@ -87,6 +55,9 @@ export async function uploadHeroImage(file: File) {
     return { ok: false as const, error: "File must be under 20 MB" };
   }
 
+  const validated = validateImageFile(file, "gallery");
+  if (!validated.ok) return { ok: false as const, error: validated.error };
+
   try {
     const { buffer, contentType, ext } = await processHeroUpload(file);
     const path = `hero/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
@@ -100,9 +71,10 @@ export async function uploadHeroImage(file: File) {
     const { data } = supabase.storage.from("gallery").getPublicUrl(path);
     return { ok: true as const, url: data.publicUrl };
   } catch (err) {
+    const raw = err instanceof Error ? err.message : "Hero image processing failed";
     return {
       ok: false as const,
-      error: err instanceof Error ? err.message : "Hero image processing failed",
+      error: friendlyImageProcessError(raw),
     };
   }
 }

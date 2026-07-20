@@ -1,9 +1,9 @@
-/** Default header mark when Admin → Settings has no custom logo. */
-export const DEFAULT_HEADER_LOGO = "/brand/logo-header.png";
+import { isUsableImageUrl } from "@/lib/cms-media";
 
-export function resolveHeaderLogo(logoUrl?: string | null) {
+/** Admin-uploaded logo only — no bundled default mark. */
+export function resolveHeaderLogo(logoUrl?: string | null): string | null {
   const trimmed = logoUrl?.trim();
-  return trimmed || DEFAULT_HEADER_LOGO;
+  return trimmed && isUsableImageUrl(trimmed) ? trimmed : null;
 }
 
 export function isRemoteLogo(src: string) {

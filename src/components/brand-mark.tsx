@@ -11,7 +11,7 @@ export async function BrandMark({
   className,
   onClick,
 }: {
-  src: string;
+  src: string | null;
   className?: string;
   onClick?: () => void;
 }) {
@@ -25,32 +25,37 @@ export async function BrandMark({
       onClick={onClick}
       className={cn(
         "m-0 inline-flex shrink-0 items-center justify-center p-0 leading-none",
-        LOGO_FRAME.className,
+        !src && "font-display text-lg font-semibold tracking-tight text-primary",
+        src && LOGO_FRAME.className,
         className,
       )}
       aria-label={t("brand")}
     >
-      {isRemoteLogo(src) ? (
-        <Image
-          src={src}
-          alt={t("brand")}
-          width={width}
-          height={height}
-          sizes={`${width}px`}
-          priority
-          fetchPriority="high"
-          className={LOGO_FRAME.imageClassName}
-        />
+      {src ? (
+        isRemoteLogo(src) ? (
+          <Image
+            src={src}
+            alt={t("brand")}
+            width={width}
+            height={height}
+            sizes={`${width}px`}
+            priority
+            fetchPriority="high"
+            className={LOGO_FRAME.imageClassName}
+          />
+        ) : (
+          <img
+            src={src}
+            alt={t("brand")}
+            width={width}
+            height={height}
+            decoding="async"
+            fetchPriority="high"
+            className={LOGO_FRAME.imageClassName}
+          />
+        )
       ) : (
-        <img
-          src={src}
-          alt={t("brand")}
-          width={width}
-          height={height}
-          decoding="async"
-          fetchPriority="high"
-          className={LOGO_FRAME.imageClassName}
-        />
+        <span>{t("brand")}</span>
       )}
     </Link>
   );

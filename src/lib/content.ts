@@ -50,7 +50,7 @@ export const placeholderPackages = [
     price_from: null as number | null,
     price_currency: null as string | null,
     duration_days: 5,
-    image_url: "/media/peace-hope/packages/kabul-bamyan-5-day.jpg",
+    image_url: null as string | null,
   },
   {
     slug: "kabul-cultural-weekend",
@@ -59,7 +59,7 @@ export const placeholderPackages = [
     price_from: null as number | null,
     price_currency: null as string | null,
     duration_days: 3,
-    image_url: "/media/peace-hope/destinations/kabul.jpg",
+    image_url: null as string | null,
   },
 ];
 
@@ -68,13 +68,13 @@ export const placeholderDestinations = [
     slug: "bamiyan",
     title_en: "Bamiyan",
     summary_en: "Mountain serenity, Buddhist heritage, and breathtaking highland scenery.",
-    image_url: "/media/peace-hope/destinations/bamyan.jpg",
+    image_url: null as string | null,
   },
   {
     slug: "herat",
     title_en: "Herat",
     summary_en: "Timurid architecture, vibrant bazaars, and centuries of artistic tradition.",
-    image_url: "/media/peace-hope/destinations/herat.jpg",
+    image_url: null as string | null,
   },
 ];
 
@@ -84,7 +84,7 @@ export const placeholderHotels = [
     title_en: "Serene Kabul Hotel",
     summary_en: "Boutique comfort in the heart of the capital.",
     location_en: "Kabul",
-    image_url: "/media/peace-hope/destinations/kabul.jpg",
+    image_url: null as string | null,
   },
 ];
 

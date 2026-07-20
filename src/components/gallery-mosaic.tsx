@@ -3,9 +3,8 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { isUsableImageUrl } from "@/lib/cms-media";
 import { cn } from "@/lib/utils";
-
-const FALLBACK = "/media/peace-hope/destinations/bamyan.jpg";
 
 export type GalleryMosaicItem = {
   image_url: string;
@@ -28,12 +27,13 @@ export function GalleryMosaic({
   viewAllHref?: string;
   viewAllLabel?: string;
 }) {
-  if (items.length === 0) return null;
+  const usableItems = items.filter((item) => isUsableImageUrl(item.image_url));
+  if (usableItems.length === 0) return null;
 
   return (
     <div className="space-y-6">
       <div className="columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4">
-        {items.map((item, i) => (
+        {usableItems.map((item, i) => (
           <MosaicTile
             key={`${item.image_url}-${i}`}
             item={item}
@@ -62,10 +62,11 @@ function MosaicTile({
   href?: string;
   stagger: number;
 }) {
-  const [src, setSrc] = useState(item.image_url || FALLBACK);
+  const [failed, setFailed] = useState(false);
   const label = item.title || item.location_tag || "Gallery";
 
-  // Push some tiles down so the wall feels irregular (cooler than a flat grid)
+  if (failed) return null;
+
   const offsetClass =
     stagger === 1
       ? "mt-4 sm:mt-8"
@@ -86,15 +87,14 @@ function MosaicTile({
 
   const media = (
     <>
-      {/* Intrinsic ratio via width/height + h-auto → little forced cropping */}
       <Image
-        src={src}
+        src={item.image_url}
         alt={label}
         width={900}
         height={1200}
         className="h-auto w-full object-cover object-center"
         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-        onError={() => setSrc(FALLBACK)}
+        onError={() => setFailed(true)}
       />
       {(item.title || item.location_tag) && (
         <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-3 pb-3 pt-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100">

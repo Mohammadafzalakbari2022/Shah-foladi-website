@@ -8,6 +8,8 @@ import { localizedField, placeholderPackages } from "@/lib/content";
 import { formatPackageCardMeta } from "@/lib/catalog-price-display";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getCachedHomepageContent } from "@/lib/cms-cache";
+import { isUsableImageUrl } from "@/lib/cms-media";
+import { resolveHeaderLogo } from "@/lib/logo";
 import type { Locale } from "@/i18n/config";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -255,13 +257,15 @@ export default async function HomePage({
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <ScrollReveal>
             <div className="flex max-w-3xl items-start gap-5">
-              <Image
-                src="/brand/logo-header.png"
-                alt={t("brand")}
-                width={128}
-                height={128}
-                className="h-24 w-24 shrink-0 object-contain sm:h-28 sm:w-28"
-              />
+              {isUsableImageUrl(settings.logo_url) ? (
+                <Image
+                  src={resolveHeaderLogo(settings.logo_url)!}
+                  alt={t("brand")}
+                  width={128}
+                  height={128}
+                  className="h-24 w-24 shrink-0 object-contain sm:h-28 sm:w-28"
+                />
+              ) : null}
               <div className="min-w-0">
                 <h2 className="text-3xl font-semibold tracking-tight">{t("sections.aboutTeaser")}</h2>
                 <p className="mt-4 text-muted-foreground leading-relaxed">{aboutTeaser}</p>

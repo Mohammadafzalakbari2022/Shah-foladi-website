@@ -3,9 +3,8 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { isUsableImageUrl } from "@/lib/cms-media";
 import { cn } from "@/lib/utils";
-
-const FALLBACK_IMAGE = "/media/peace-hope/destinations/bamyan.jpg";
 
 type ContentCardProps = {
   href: string;
@@ -26,7 +25,9 @@ export function ContentCard({
   cta = "Learn more",
   className,
 }: ContentCardProps) {
-  const [src, setSrc] = useState(imageUrl || FALLBACK_IMAGE);
+  const initialSrc = isUsableImageUrl(imageUrl) ? imageUrl : null;
+  const [src, setSrc] = useState(initialSrc);
+  const showImage = Boolean(src);
 
   return (
     <Link
@@ -39,14 +40,16 @@ export function ContentCard({
     >
       <article>
         <div className="media-zoom relative aspect-[16/10] bg-muted">
-          <Image
-            src={src}
-            alt={title}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 33vw"
-            onError={() => setSrc(FALLBACK_IMAGE)}
-          />
+          {showImage ? (
+            <Image
+              src={src!}
+              alt={title}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 33vw"
+              onError={() => setSrc(null)}
+            />
+          ) : null}
         </div>
         <div className="space-y-3 p-6">
           {meta && <p className="text-xs uppercase tracking-[0.2em] text-secondary">{meta}</p>}

@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { friendlyImageProcessError } from "@/lib/admin/image-upload-validation";
 
 /** Hero carousel frame — 16:9 center crop trims excess top/bottom (or sides). */
 const HERO_ASPECT = 16 / 9;
@@ -16,7 +17,7 @@ export async function processHeroUpload(file: File): Promise<{
   const height = meta.height ?? 0;
 
   if (width === 0 || height === 0) {
-    throw new Error("Invalid image dimensions");
+    throw new Error(friendlyImageProcessError("Invalid image dimensions"));
   }
 
   let cropW = width;

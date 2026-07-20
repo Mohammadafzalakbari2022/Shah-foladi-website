@@ -1,8 +1,3 @@
-/** Default fallback when a CMS image URL is missing or fails to load. */
-export const CMS_IMAGE_FALLBACK = "/media/peace-hope/destinations/bamyan.jpg";
-
-export const DEFAULT_HERO_IMAGE = "/media/peace-hope/hero/bamyan-highlands.jpg";
-
 /** Hostname for Supabase Storage public URLs (from NEXT_PUBLIC_SUPABASE_URL). */
 export function supabaseStorageHostname(): string | null {
   const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -35,10 +30,7 @@ export function normalizeStoredImageUrl(raw: string | null | undefined): string 
   return url;
 }
 
-/** Pick the first usable image URL or a fallback. */
-export function resolveImageSrc(
-  url: string | null | undefined,
-  fallback: string = CMS_IMAGE_FALLBACK,
-): string {
-  return isUsableImageUrl(url) ? url : fallback;
+/** Return a usable image URL or null — no stock/placeholder fallbacks. */
+export function resolveImageSrc(url: string | null | undefined): string | null {
+  return isUsableImageUrl(url) ? url : null;
 }

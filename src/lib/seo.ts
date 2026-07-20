@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { locales, type Locale } from "@/i18n/config";
+import { isUsableImageUrl } from "@/lib/cms-media";
 
 /** Canonical production domain — single source of truth for all SEO URLs */
 const FALLBACK_SITE = "https://www.shahfoladi.com";
-const DEFAULT_OG_IMAGE = "/media/peace-hope/hero/bamyan-highlands.jpg";
 
 export function getSiteUrl() {
   return (process.env.NEXT_PUBLIC_SITE_URL || FALLBACK_SITE).replace(/\/$/, "");
@@ -59,8 +59,8 @@ export function languageAlternates(path = ""): Record<string, string> {
   };
 }
 
-export function absoluteAsset(url?: string | null): string {
-  if (!url) return `${getSiteUrl()}${DEFAULT_OG_IMAGE}`;
+export function absoluteAsset(url?: string | null): string | null {
+  if (!isUsableImageUrl(url)) return null;
   if (url.startsWith("http://") || url.startsWith("https://")) return url;
   return `${getSiteUrl()}${url.startsWith("/") ? url : `/${url}`}`;
 }
@@ -86,7 +86,7 @@ export function buildMetadata({
   type = "website",
 }: BuildMetadataInput): Metadata {
   const url = absoluteUrl(locale, path);
-  const ogImage = absoluteAsset(image || DEFAULT_OG_IMAGE);
+  const ogImage = absoluteAsset(image);
   const languages = languageAlternates(path);
   const blockIndexing = noIndex || isNonProductionDeployment();
 
@@ -104,20 +104,24 @@ export function buildMetadata({
       siteName: "Shah Foladi Travel",
       title,
       description,
-      images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: title,
-        },
-      ],
+      ...(ogImage
+        ? {
+            images: [
+              {
+                url: ogImage,
+                width: 1200,
+                height: 630,
+                alt: title,
+              },
+            ],
+          }
+        : {}),
     },
     twitter: {
-      card: "summary_large_image",
+      card: ogImage ? "summary_large_image" : "summary",
       title,
       description,
-      images: [ogImage],
+      ...(ogImage ? { images: [ogImage] } : {}),
     },
     robots: blockIndexing
       ? { index: false, follow: false }
@@ -139,7 +143,7 @@ export function sitemapLanguageAlternates(path = ""): Record<string, string> {
   return languageAlternates(path);
 }
 
-export { locales, DEFAULT_OG_IMAGE };
+export { locales };
 
 /** Shared metadata for static marketing pages under `[locale]/…` */
 export async function staticPageMetadata(

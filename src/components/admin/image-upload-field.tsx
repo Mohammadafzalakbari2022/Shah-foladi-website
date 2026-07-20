@@ -2,6 +2,7 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { validateImageFile } from "@/lib/admin/image-upload-validation";
 import { cn } from "@/lib/utils";
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -15,29 +16,16 @@ export type ImageUploadFieldHandle = {
   isDirty: () => boolean;
 };
 
-function mimeFromName(name: string): string | null {
-  const ext = name.split(".").pop()?.toLowerCase();
-  switch (ext) {
-    case "jpg":
-    case "jpeg":
-      return "image/jpeg";
-    case "png":
-      return "image/png";
-    case "webp":
-      return "image/webp";
-    case "gif":
-      return "image/gif";
-    case "svg":
-      return "image/svg+xml";
-    default:
-      return null;
-  }
-}
-
-function allowedTypes(bucket: StorageBucket) {
-  return bucket === "brand"
-    ? ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"]
-    : ["image/jpeg", "image/png", "image/webp", "image/gif"];
+/** After upload, try loading the public URL; keep local blob preview until it works. */
+function preloadRemotePreview(
+  publicUrl: string,
+  onReady: () => void,
+  onFailed: () => void,
+) {
+  const img = new Image();
+  img.onload = () => onReady();
+  img.onerror = () => onFailed();
+  img.src = publicUrl;
 }
 
 /**
@@ -95,12 +83,14 @@ export const ImageUploadField = forwardRef<
   const [preview, setPreview] = useState(defaultUrl);
   const [url, setUrl] = useState(defaultUrl);
   const [error, setError] = useState<string | null>(null);
+  const [previewNote, setPreviewNote] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [dirty, setDirty] = useState(false);
   const hiddenRef = useRef<HTMLInputElement>(null);
   const blobRef = useRef<string | null>(null);
   const dirtyRef = useRef(false);
   const uploadingRef = useRef(false);
+  const justUploadedRef = useRef(false);
 
   useImperativeHandle(ref, () => ({
     getUrl: () => hiddenRef.current?.value?.trim() ?? url.trim(),
@@ -120,7 +110,9 @@ export const ImageUploadField = forwardRef<
     setPreview(defaultUrl);
     setDirty(false);
     dirtyRef.current = false;
+    justUploadedRef.current = false;
     setError(null);
+    setPreviewNote(null);
     if (hiddenRef.current) hiddenRef.current.value = defaultUrl;
   }, [defaultUrl]);
 
@@ -140,7 +132,54 @@ export const ImageUploadField = forwardRef<
     setPreview(blobUrl);
   };
 
+  const commitPublicUrl = (next: string, markDirty: boolean) => {
+    setUrl(next);
+    setDirty(markDirty);
+    dirtyRef.current = markDirty;
+    if (hiddenRef.current) hiddenRef.current.value = next;
+    onUrlChange?.(next);
+    setError(null);
+    setPreviewNote(null);
+    justUploadedRef.current = markDirty;
+
+    preloadRemotePreview(
+      next,
+      () => {
+        if (blobRef.current) {
+          URL.revokeObjectURL(blobRef.current);
+          blobRef.current = null;
+        }
+        setPreview(next);
+        setPreviewNote(null);
+      },
+      () => {
+        setPreviewNote(
+          "Upload complete — preview is from your file. Click Save image; it will appear on the site after saving.",
+        );
+      },
+    );
+  };
+
   const applyUrl = (next: string, markDirty: boolean) => {
+    if (!next) {
+      if (blobRef.current) {
+        URL.revokeObjectURL(blobRef.current);
+        blobRef.current = null;
+      }
+      setUrl("");
+      setPreview("");
+      setDirty(markDirty);
+      dirtyRef.current = markDirty;
+      if (hiddenRef.current) hiddenRef.current.value = "";
+      onUrlChange?.("");
+      return;
+    }
+
+    if (markDirty && blobRef.current) {
+      commitPublicUrl(next, markDirty);
+      return;
+    }
+
     if (blobRef.current) {
       URL.revokeObjectURL(blobRef.current);
       blobRef.current = null;
@@ -154,8 +193,28 @@ export const ImageUploadField = forwardRef<
   };
 
   const clearImage = () => {
+    justUploadedRef.current = false;
     applyUrl("", true);
     setError(null);
+    setPreviewNote(null);
+  };
+
+  const handlePreviewError = () => {
+    if (preview.startsWith("blob:")) return;
+
+    if (justUploadedRef.current && url) {
+      setPreviewNote(
+        "Upload complete — preview is from your file. Click Save image; it will appear on the site after saving.",
+      );
+      return;
+    }
+
+    if (dirtyRef.current && url) {
+      setPreviewNote("Saved URL preview unavailable here — click Save image if you just uploaded, or re-upload.");
+      return;
+    }
+
+    setPreviewNote("Could not load the saved image preview. You can still upload a replacement.");
   };
 
   const frameClass = previewFrameClassName
@@ -178,12 +237,7 @@ export const ImageUploadField = forwardRef<
               src={preview}
               alt=""
               className={previewImageClassName ?? "h-full w-full object-contain"}
-              onError={() => {
-                if (preview.startsWith("blob:")) return;
-                setError(
-                  "Preview could not load this image URL. If you just uploaded, wait a moment and try Save — or re-upload.",
-                );
-              }}
+              onError={handlePreviewError}
             />
           ) : (
             <span className="px-2 text-center text-[11px] text-muted-foreground">No image yet</span>
@@ -199,12 +253,7 @@ export const ImageUploadField = forwardRef<
               ? "h-36 w-full rounded-xl border border-border bg-muted/30 object-contain p-2"
               : "h-36 w-full rounded-xl border border-border object-cover"
           }
-          onError={() => {
-            if (preview.startsWith("blob:")) return;
-            setError(
-              "Preview could not load this image URL. If you just uploaded, wait a moment and try Save — or re-upload.",
-            );
-          }}
+          onError={handlePreviewError}
         />
       ) : null}
 
@@ -232,6 +281,7 @@ export const ImageUploadField = forwardRef<
             const file = input.files?.[0];
             if (!file) {
               setError(null);
+              setPreviewNote(null);
               setPreview(url || defaultUrl);
               return;
             }
@@ -242,14 +292,10 @@ export const ImageUploadField = forwardRef<
               return;
             }
 
-            const contentType = file.type || mimeFromName(file.name) || "";
-            const allowed = allowedTypes(bucket);
-            if (!contentType || !allowed.includes(contentType)) {
-              setError(
-                bucket === "brand"
-                  ? "Only JPEG, PNG, WebP, GIF, or SVG images are allowed"
-                  : "Only JPEG, PNG, WebP, or GIF images are allowed",
-              );
+            const validated = validateImageFile(file, bucket);
+            if (!validated.ok) {
+              setError(validated.error);
+              setPreview(url || defaultUrl);
               input.value = "";
               return;
             }
@@ -257,6 +303,7 @@ export const ImageUploadField = forwardRef<
             setUploading(true);
             uploadingRef.current = true;
             setError(null);
+            setPreviewNote(null);
             setBlobPreview(file);
 
             const previousUrl = hiddenRef.current?.value?.trim() ?? url;
@@ -272,9 +319,10 @@ export const ImageUploadField = forwardRef<
                 });
                 const payload = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
                 if (res.ok && payload.url) {
-                  applyUrl(payload.url, true);
+                  commitPublicUrl(payload.url, true);
                   return;
                 }
+                justUploadedRef.current = false;
                 setError(payload.error || "Upload failed. Please try again.");
                 setPreview(previousUrl);
                 if (hiddenRef.current) hiddenRef.current.value = previousUrl;
@@ -302,12 +350,11 @@ export const ImageUploadField = forwardRef<
               const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
               const path = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
               const { error: uploadError } = await supabase.storage.from(bucket).upload(path, file, {
-                contentType,
+                contentType: validated.contentType,
                 upsert: false,
               });
 
               if (uploadError) {
-                // Fallback for small files if browser storage auth fails
                 if (file.size <= 4 * 1024 * 1024) {
                   const body = new FormData();
                   body.set("file", file);
@@ -319,13 +366,14 @@ export const ImageUploadField = forwardRef<
                   });
                   const payload = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
                   if (res.ok && payload.url) {
-                    applyUrl(payload.url, true);
+                    commitPublicUrl(payload.url, true);
                     return;
                   }
                   setError(payload.error || uploadError.message || "Upload failed. Please try again.");
                 } else {
                   setError(uploadError.message || "Upload failed. Please try again.");
                 }
+                justUploadedRef.current = false;
                 setPreview(previousUrl);
                 if (hiddenRef.current) hiddenRef.current.value = previousUrl;
                 input.value = "";
@@ -333,8 +381,9 @@ export const ImageUploadField = forwardRef<
               }
 
               const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-              applyUrl(data.publicUrl, true);
+              commitPublicUrl(data.publicUrl, true);
             } catch (err) {
+              justUploadedRef.current = false;
               setError(err instanceof Error ? err.message : "Upload failed. Please try again.");
               setPreview(previousUrl);
               if (hiddenRef.current) hiddenRef.current.value = previousUrl;
@@ -374,7 +423,8 @@ export const ImageUploadField = forwardRef<
       )}
 
       {error ? <p className="text-xs text-red-600">{error}</p> : null}
-      {!error && showSaveHint && dirty && url ? (
+      {!error && previewNote ? <p className="text-xs text-amber-700">{previewNote}</p> : null}
+      {!error && !previewNote && showSaveHint && dirty && url ? (
         <p className="text-xs text-amber-700">Image uploaded — click Save image to apply it on the site.</p>
       ) : null}
     </div>

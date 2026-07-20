@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { localizedField } from "@/lib/content";
 import { getCachedBlogPost } from "@/lib/cms-pages";
+import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
 import { absoluteUrl, buildMetadata, getSiteUrl } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
@@ -56,6 +57,13 @@ export default async function BlogDetailPage({
 
   if (!item) notFound();
 
+  const settings = await getSiteSettings();
+  const publisherLogo = isUsableImageUrl(settings.logo_url)
+    ? settings.logo_url!.startsWith("http")
+      ? settings.logo_url!
+      : `${getSiteUrl()}${settings.logo_url}`
+    : undefined;
+
   const body = localizedField(item as never, locale, "content") || localizedField(item as never, locale, "excerpt");
   const title = localizedField(item as never, locale, "title");
 
@@ -73,7 +81,7 @@ export default async function BlogDetailPage({
           publisher: {
             "@type": "Organization",
             name: "Shah Foladi Travel",
-            logo: `${getSiteUrl()}/brand/logo-header.png`,
+            ...(publisherLogo ? { logo: publisherLogo } : {}),
           },
         }}
       />

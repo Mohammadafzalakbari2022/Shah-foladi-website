@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { ILoveAfghanistan } from "@/components/animations/i-love-afghanistan";
 import { CmsMediaImage } from "@/components/cms-media-image";
-import { DEFAULT_HERO_IMAGE, isUsableImageUrl } from "@/lib/cms-media";
+import { isUsableImageUrl } from "@/lib/cms-media";
 
 const AUTO_INTERVAL_MS = 6000;
 const SLIDE_MS = 420;
@@ -49,19 +49,21 @@ export function HeroCarousel({
   fallbackPrimaryCta: string;
   fallbackSecondaryCta: string;
 }) {
-  const publishedSlides = slides.filter((slide) => isUsableImageUrl(slide.image_url));
+  const imageSlides = slides.filter((slide) => isUsableImageUrl(slide.image_url));
   const items =
-    publishedSlides.length > 0
-      ? publishedSlides
-      : [
-          {
-            image_url: DEFAULT_HERO_IMAGE,
-            title_en: "Shah Foladi Travel",
-            subtitle_en: "Explore Afghanistan with confidence.",
-            cta_primary_href: "/packages",
-            cta_secondary_href: "/book",
-          },
-        ];
+    imageSlides.length > 0
+      ? imageSlides
+      : slides.length > 0
+        ? [{ ...slides[0]!, image_url: "" }]
+        : [
+            {
+              image_url: "",
+              title_en: "Shah Foladi Travel",
+              subtitle_en: "Explore Afghanistan with confidence.",
+              cta_primary_href: "/packages",
+              cta_secondary_href: "/book",
+            },
+          ];
 
   const [index, setIndex] = useState(0);
   const [flash, setFlash] = useState(false);
@@ -157,17 +159,20 @@ export function HeroCarousel({
               className="relative h-full w-full min-w-full shrink-0 overflow-hidden"
               aria-hidden={i !== index}
             >
-              <div className="absolute inset-0 scale-[1.12]">
-                <CmsMediaImage
-                  src={item.image_url}
-                  fallback={DEFAULT_HERO_IMAGE}
-                  alt={pickTitle(item, locale)}
-                  fill
-                  priority={i === 0}
-                  className="object-cover object-center"
-                  sizes="100vw"
-                />
-              </div>
+              {isUsableImageUrl(item.image_url) ? (
+                <div className="absolute inset-0 scale-[1.12]">
+                  <CmsMediaImage
+                    src={item.image_url}
+                    alt={pickTitle(item, locale)}
+                    fill
+                    priority={i === 0}
+                    className="object-cover object-center"
+                    sizes="100vw"
+                  />
+                </div>
+              ) : (
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/80 via-primary/60 to-secondary/70" />
+              )}
             </div>
           ))}
         </div>

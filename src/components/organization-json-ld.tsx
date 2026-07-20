@@ -1,10 +1,12 @@
 import { getSiteSettings } from "@/lib/site-settings";
 import { getSiteUrl } from "@/lib/seo";
+import { isUsableImageUrl } from "@/lib/cms-media";
 import { JsonLd } from "@/components/json-ld";
 
 export async function OrganizationJsonLd() {
   const settings = await getSiteSettings();
   const siteUrl = getSiteUrl();
+  const logo = isUsableImageUrl(settings.logo_url) ? absoluteLogo(settings.logo_url, siteUrl) : undefined;
 
   return (
     <JsonLd
@@ -13,8 +15,7 @@ export async function OrganizationJsonLd() {
         "@type": "TravelAgency",
         name: "Shah Foladi Travel",
         url: siteUrl,
-        logo: `${siteUrl}/brand/logo-header.png`,
-        image: `${siteUrl}/media/peace-hope/hero/bamyan-highlands.jpg`,
+        ...(logo ? { logo } : {}),
         description:
           "Local Afghanistan tour company offering curated packages, destinations, and booking support.",
         telephone: settings.phone ?? undefined,
@@ -42,4 +43,9 @@ export async function OrganizationJsonLd() {
       }}
     />
   );
+}
+
+function absoluteLogo(url: string, siteUrl: string) {
+  if (url.startsWith("http://") || url.startsWith("https://")) return url;
+  return `${siteUrl}${url.startsWith("/") ? url : `/${url}`}`;
 }
