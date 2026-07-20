@@ -1,11 +1,20 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { friendlyImageProcessError, validateImageFileAsync } from "@/lib/admin/image-upload-validation";
 import { processHeroUpload, processSanitizedUpload } from "@/lib/admin/image-process";
+import { createServiceClient, hasServiceRole } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type StorageBucket = "gallery" | "brand" | "journey";
 
 const MAX_BYTES = 20 * 1024 * 1024;
+
+/**
+ * Prefer service-role for Storage writes after the caller has verified admin auth.
+ * Falls back to the user-scoped client when the service key is not configured (local).
+ */
+export function storageWriteClient(userClient: SupabaseClient): SupabaseClient {
+  return hasServiceRole() ? createServiceClient() : userClient;
+}
 
 export async function uploadToBucket(
   supabase: SupabaseClient,
@@ -44,12 +53,13 @@ export async function uploadToBucket(
 
 export async function uploadAdminFile(file: File, bucket: StorageBucket) {
   const { supabase } = await requireAdmin();
-  return uploadToBucket(supabase, file, bucket);
+  return uploadToBucket(storageWriteClient(supabase), file, bucket);
 }
 
 /** Upload a hero slide image — center-cropped to 16:9 so the carousel frame stays consistent. */
 export async function uploadHeroImage(file: File) {
-  const { supabase } = await requireAdmin();
+  const { supabase: userClient } = await requireAdmin();
+  const supabase = storageWriteClient(userClient);
 
   if (!file || file.size === 0) {
     return { ok: false as const, error: "No file selected" };

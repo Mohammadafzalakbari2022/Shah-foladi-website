@@ -359,79 +359,73 @@ export const ImageUploadField = forwardRef<
             };
 
             try {
-              if (heroCrop) {
-                const body = new FormData();
-                body.set("file", file);
-                const res = await fetch("/api/admin/upload/hero", {
-                  method: "POST",
-                  body,
-                  credentials: "same-origin",
-                });
-                const payload = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-                if (res.ok && payload.url) {
-                  await commitNewUpload(payload.url);
-                  return;
-                }
-                justUploadedRef.current = false;
-                setError(payload.error || "Upload failed. Please try again.");
-                setPreview(previousUrl);
-                writeStoredUrl(previousUrl);
-                input.value = "";
+              // Prefer same-origin server upload for every dashboard image.
+              // Browser → Supabase Storage often fails under Edge Tracking Prevention
+              // ("blocked access to storage") even when the admin session is valid.
+              const endpoint = heroCrop ? "/api/admin/upload/hero" : "/api/admin/upload";
+              const body = new FormData();
+              body.set("file", file);
+              if (!heroCrop) body.set("bucket", bucket);
+
+              const res = await fetch(endpoint, {
+                method: "POST",
+                body,
+                credentials: "same-origin",
+              });
+              const payload = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+              if (res.ok && payload.url) {
+                await commitNewUpload(payload.url);
                 return;
               }
 
-              const supabase = createClient();
-              const {
-                data: { user },
-                error: userError,
-              } = await supabase.auth.getUser();
+              // Fallback: direct Storage upload (local/dev without service role, etc.)
+              if (!heroCrop) {
+                const supabase = createClient();
+                const {
+                  data: { user },
+                  error: userError,
+                } = await supabase.auth.getUser();
 
-              if (userError || !user) {
-                const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
-                if (refreshError || !refreshed.session) {
-                  setError("Your admin session expired. Please sign in again, then retry the upload.");
-                  setPreview(previousUrl);
-                  writeStoredUrl(previousUrl);
-                  input.value = "";
-                  return;
-                }
-              }
-
-              const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-              const path = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-              const { error: uploadError } = await supabase.storage.from(bucket).upload(path, file, {
-                contentType: validated.contentType,
-                upsert: false,
-              });
-
-              if (uploadError) {
-                if (file.size <= 4 * 1024 * 1024) {
-                  const body = new FormData();
-                  body.set("file", file);
-                  body.set("bucket", bucket);
-                  const res = await fetch("/api/admin/upload", {
-                    method: "POST",
-                    body,
-                    credentials: "same-origin",
-                  });
-                  const payload = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-                  if (res.ok && payload.url) {
-                    await commitNewUpload(payload.url);
+                if (userError || !user) {
+                  const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+                  if (refreshError || !refreshed.session) {
+                    setError(
+                      payload.error ||
+                        "Your admin session expired. Please sign in again, then retry the upload.",
+                    );
+                    setPreview(previousUrl);
+                    writeStoredUrl(previousUrl);
+                    input.value = "";
                     return;
                   }
-                  setError(payload.error || uploadError.message || "Upload failed. Please try again.");
-                } else {
-                  setError(uploadError.message || "Upload failed. Please try again.");
                 }
-                justUploadedRef.current = false;
-                setPreview(previousUrl);
-                writeStoredUrl(previousUrl);
-                input.value = "";
-                return;
+
+                const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
+                const path = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+                const { error: uploadError } = await supabase.storage.from(bucket).upload(path, file, {
+                  contentType: validated.contentType,
+                  upsert: false,
+                });
+
+                if (!uploadError) {
+                  const { data } = supabase.storage.from(bucket).getPublicUrl(path);
+                  await commitNewUpload(data.publicUrl);
+                  return;
+                }
+
+                setError(
+                  payload.error ||
+                    uploadError.message ||
+                    "Upload failed. Please try again (JPEG/PNG under 20 MB).",
+                );
+              } else {
+                setError(payload.error || "Upload failed. Please try again.");
               }
 
-              const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-              await commitNewUpload(data.publicUrl);
+              justUploadedRef.current = false;
+              setPreview(previousUrl);
+              writeStoredUrl(previousUrl);
+              input.value = "";
             } catch (err) {
               justUploadedRef.current = false;
               setError(err instanceof Error ? err.message : "Upload failed. Please try again.");

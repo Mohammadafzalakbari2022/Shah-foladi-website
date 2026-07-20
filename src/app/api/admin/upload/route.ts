@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isAdminUser } from "@/lib/admin/is-admin-user";
-import { uploadToBucket, type StorageBucket } from "@/lib/admin/upload";
+import { storageWriteClient, uploadToBucket, type StorageBucket } from "@/lib/admin/upload";
 
 const BUCKETS = new Set<StorageBucket>(["gallery", "brand", "journey"]);
 
@@ -31,7 +31,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid storage bucket" }, { status: 400 });
   }
 
-  const uploaded = await uploadToBucket(supabase, file, bucketRaw as StorageBucket);
+  // Same-origin + service-role write avoids browser Tracking Prevention / Storage RLS flakes.
+  const uploaded = await uploadToBucket(
+    storageWriteClient(supabase),
+    file,
+    bucketRaw as StorageBucket,
+  );
   if (!uploaded.ok) {
     return NextResponse.json({ error: uploaded.error }, { status: 400 });
   }
