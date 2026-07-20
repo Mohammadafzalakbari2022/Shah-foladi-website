@@ -8,6 +8,11 @@ import { CACHE_TAGS } from "@/lib/cache-tags";
 import { revalidateCms, revalidateContentTable, revalidatePublicPaths } from "@/lib/revalidate-cms";
 import { normalizeStoredImageUrl } from "@/lib/cms-media";
 import { normalizeCtaHref } from "@/lib/site-cta-routes";
+import {
+  cleanupOrphanedCmsImages,
+  cleanupReplacedCmsImage,
+  removeStoredCmsImageIfOrphaned,
+} from "@/lib/admin/storage-cleanup";
 
 export type ContentTable =
   | "packages"
@@ -81,6 +86,7 @@ async function syncDestinationAttractions(
     (existing ?? []).map((row) => [String(row.id), (row.image_url as string | null) ?? null]),
   );
   const keepIds = new Set<string>();
+  const orphanUrls: string[] = [];
 
   const drafts = attractions.filter((a) => a.title_en?.trim());
   for (let i = 0; i < drafts.length; i++) {
@@ -89,6 +95,11 @@ async function syncDestinationAttractions(
     let imageUrl = normalizeStoredImageUrl(a.image_url ?? "") || null;
     if (!imageUrl && existingId) {
       imageUrl = existingById.get(existingId) ?? null;
+    }
+
+    if (existingId) {
+      const previousUrl = existingById.get(existingId);
+      if (previousUrl && previousUrl !== imageUrl) orphanUrls.push(previousUrl);
     }
 
     const row = {
@@ -119,11 +130,16 @@ async function syncDestinationAttractions(
   }
 
   const toDelete = [...existingById.keys()].filter((id) => !keepIds.has(id));
+  for (const id of toDelete) {
+    const previousUrl = existingById.get(id);
+    if (previousUrl) orphanUrls.push(previousUrl);
+  }
   if (toDelete.length) {
     const { error } = await supabase.from("destination_attractions").delete().in("id", toDelete);
     if (error) return { ok: false, error: error.message };
   }
 
+  await cleanupOrphanedCmsImages(supabase, orphanUrls);
   return { ok: true };
 }
 
@@ -366,8 +382,31 @@ export async function upsertContent(
 
 export async function deleteContent(table: ContentTable, id: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
+  if (!id) return actionFail("Missing id.");
+
+  const orphanUrls: string[] = [];
+
+  if (table !== "faqs") {
+    const { data: existing } = await supabase.from(table).select("image_url").eq("id", id).maybeSingle();
+    const cover = (existing as { image_url?: string | null } | null)?.image_url;
+    if (cover) orphanUrls.push(cover);
+  }
+
+  if (table === "destinations") {
+    const { data: attractions } = await supabase
+      .from("destination_attractions")
+      .select("image_url")
+      .eq("destination_id", id);
+    for (const row of attractions ?? []) {
+      if (row.image_url) orphanUrls.push(String(row.image_url));
+    }
+  }
+
   const { error } = await supabase.from(table).delete().eq("id", id);
   if (error) return actionFail(error.message);
+
+  await cleanupOrphanedCmsImages(supabase, orphanUrls);
+
   revalidatePath(adminPathFor[table]);
   revalidateContentTable(table);
   return actionOk("Deleted");
@@ -389,6 +428,9 @@ export async function updateContentImage(
     return actionFail("Invalid image URL. Please upload again and click Save image.");
   }
 
+  const { data: previous } = await supabase.from(table).select("image_url").eq("id", id).maybeSingle();
+  const previousUrl = (previous as { image_url?: string | null } | null)?.image_url ?? null;
+
   const { data: updated, error } = await supabase
     .from(table)
     .update({ image_url: imageUrl, updated_at: new Date().toISOString() })
@@ -406,6 +448,8 @@ export async function updateContentImage(
     return actionFail("Image was not removed correctly. Please try again.");
   }
 
+  await cleanupReplacedCmsImage(supabase, previousUrl, saved);
+
   revalidatePath(adminPathFor[table]);
   revalidatePath(`${adminPathFor[table]}/${id}`);
   revalidateContentTable(table);
@@ -422,6 +466,13 @@ export async function updateAttractionImage(attractionId: string, formData: Form
     return actionFail("Please upload an image first, wait for the upload to finish, then click Save image.");
   }
 
+  const { data: previous } = await supabase
+    .from("destination_attractions")
+    .select("image_url")
+    .eq("id", attractionId)
+    .maybeSingle();
+  const previousUrl = (previous as { image_url?: string | null } | null)?.image_url ?? null;
+
   const { data: updated, error } = await supabase
     .from("destination_attractions")
     .update({ image_url: imageUrl })
@@ -435,6 +486,8 @@ export async function updateAttractionImage(attractionId: string, formData: Form
   if (!saved || saved !== imageUrl) {
     return actionFail("Image URL was not saved correctly. Please try again.");
   }
+
+  await cleanupReplacedCmsImage(supabase, previousUrl, saved);
 
   revalidatePath("/admin/destinations");
   revalidateContentTable("destinations");
@@ -451,6 +504,9 @@ export async function updateGalleryImageOnly(id: string, formData: FormData): Pr
     return actionFail("Please upload an image first, wait for the upload to finish, then click Save image.");
   }
 
+  const { data: previous } = await supabase.from("gallery_images").select("image_url").eq("id", id).maybeSingle();
+  const previousUrl = (previous as { image_url?: string | null } | null)?.image_url ?? null;
+
   const { data: updated, error } = await supabase
     .from("gallery_images")
     .update({ image_url: imageUrl })
@@ -464,6 +520,8 @@ export async function updateGalleryImageOnly(id: string, formData: FormData): Pr
   if (!saved || saved !== imageUrl) {
     return actionFail("Image URL was not saved correctly. Please try again.");
   }
+
+  await cleanupReplacedCmsImage(supabase, previousUrl, saved);
 
   revalidatePath("/admin/gallery");
   revalidateCms([CACHE_TAGS.gallery, CACHE_TAGS.homepage]);
@@ -479,6 +537,9 @@ export async function updateHeroSlideImage(id: string, formData: FormData): Prom
   const imageUrl = normalizeStoredImageUrl(String(formData.get("image_url") ?? "").trim());
   if (!imageUrl) return actionFail("Please upload an image first, wait for the upload to finish, then click Save image.");
 
+  const { data: previous } = await supabase.from("hero_slides").select("image_url").eq("id", id).maybeSingle();
+  const previousUrl = (previous as { image_url?: string | null } | null)?.image_url ?? null;
+
   const { data: updated, error } = await supabase
     .from("hero_slides")
     .update({ image_url: imageUrl })
@@ -492,6 +553,8 @@ export async function updateHeroSlideImage(id: string, formData: FormData): Prom
   if (!saved || saved !== imageUrl) {
     return actionFail("Image URL was not saved correctly. Please try again.");
   }
+
+  await cleanupReplacedCmsImage(supabase, previousUrl, saved);
 
   revalidatePath("/admin/hero");
   revalidateCms([CACHE_TAGS.hero, CACHE_TAGS.homepage]);
@@ -584,22 +647,7 @@ export async function deleteGalleryImage(id: string): Promise<ActionResult> {
     return actionFail("Delete failed — row still present. Check admin permissions / RLS.");
   }
 
-  // Best-effort storage cleanup for Supabase-hosted gallery files
-  const imageUrl = existing.image_url as string | null;
-  if (imageUrl) {
-    const marker = "/storage/v1/object/public/gallery/";
-    const idx = imageUrl.indexOf(marker);
-    if (idx !== -1) {
-      const path = decodeURIComponent(imageUrl.slice(idx + marker.length).split("?")[0] ?? "");
-      if (path) {
-        try {
-          await supabase.storage.from("gallery").remove([path]);
-        } catch {
-          // Ignore storage cleanup failures — DB row is already gone
-        }
-      }
-    }
-  }
+  await removeStoredCmsImageIfOrphaned(supabase, existing.image_url as string | null);
 
   revalidatePath("/admin/gallery");
   revalidateCms([CACHE_TAGS.gallery, CACHE_TAGS.homepage]);
@@ -717,21 +765,7 @@ export async function deleteHeroSlide(id: string): Promise<ActionResult> {
   const { error } = await supabase.from("hero_slides").delete().eq("id", id);
   if (error) return actionFail(error.message);
 
-  const imageUrl = existing.image_url as string | null;
-  if (imageUrl) {
-    const marker = "/storage/v1/object/public/gallery/";
-    const idx = imageUrl.indexOf(marker);
-    if (idx !== -1) {
-      const path = decodeURIComponent(imageUrl.slice(idx + marker.length).split("?")[0] ?? "");
-      if (path) {
-        try {
-          await supabase.storage.from("gallery").remove([path]);
-        } catch {
-          // Ignore storage cleanup failures — DB row is already gone
-        }
-      }
-    }
-  }
+  await removeStoredCmsImageIfOrphaned(supabase, existing.image_url as string | null);
 
   revalidatePath("/admin/hero");
   revalidateCms([CACHE_TAGS.hero, CACHE_TAGS.homepage]);

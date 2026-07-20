@@ -7,6 +7,7 @@ import { BRAND_COLORS } from "@/lib/brand";
 import { actionFail, actionOk, type ActionResult } from "@/lib/admin/action-result";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { revalidateCms, revalidatePublicPaths } from "@/lib/revalidate-cms";
+import { cleanupReplacedCmsImage } from "@/lib/admin/storage-cleanup";
 
 function parseJsonLines(raw: string) {
   return raw
@@ -96,6 +97,9 @@ export async function updateSiteLogo(formData: FormData): Promise<ActionResult> 
 
   const logoUrl = String(formData.get("logo_url") ?? "").trim() || null;
 
+  const { data: previous } = await supabase.from("site_settings").select("logo_url").eq("id", 1).maybeSingle();
+  const previousUrl = (previous as { logo_url?: string | null } | null)?.logo_url ?? null;
+
   const { data: updated, error } = await supabase
     .from("site_settings")
     .update({ logo_url: logoUrl, updated_at: new Date().toISOString() })
@@ -110,6 +114,8 @@ export async function updateSiteLogo(formData: FormData): Promise<ActionResult> 
     return actionFail("Logo URL was not saved correctly. Please try again.");
   }
 
+  await cleanupReplacedCmsImage(supabase, previousUrl, saved ?? null);
+
   revalidatePath("/admin/settings");
   revalidateCms([CACHE_TAGS.siteSettings]);
   revalidatePublicPaths("/");
@@ -118,11 +124,17 @@ export async function updateSiteLogo(formData: FormData): Promise<ActionResult> 
 
 export async function clearSiteLogo(): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
+
+  const { data: previous } = await supabase.from("site_settings").select("logo_url").eq("id", 1).maybeSingle();
+  const previousUrl = (previous as { logo_url?: string | null } | null)?.logo_url ?? null;
+
   const { error } = await supabase
     .from("site_settings")
     .update({ logo_url: null, updated_at: new Date().toISOString() })
     .eq("id", 1);
   if (error) return actionFail(error.message);
+
+  await cleanupReplacedCmsImage(supabase, previousUrl, null);
 
   revalidatePath("/admin/settings");
   revalidateCms([CACHE_TAGS.siteSettings]);
