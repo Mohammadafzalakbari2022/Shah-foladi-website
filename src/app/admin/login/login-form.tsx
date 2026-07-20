@@ -10,9 +10,12 @@ export function AdminLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations("admin.login");
-  const [error, setError] = useState(
-    searchParams.get("error") === "unauthorized" ? t("unauthorized") : "",
-  );
+  const [error, setError] = useState(() => {
+    const code = searchParams.get("error");
+    if (code === "unauthorized") return t("unauthorized");
+    if (code === "session_expired") return t("sessionExpired");
+    return "";
+  });
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(formData: FormData) {

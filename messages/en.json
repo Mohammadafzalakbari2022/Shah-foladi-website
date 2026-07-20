@@ -511,7 +511,8 @@
       "signIn": "Sign in",
       "signingIn": "Signing in...",
       "forgotPassword": "Forgot password?",
-      "unauthorized": "This account is not authorized for admin access."
+      "unauthorized": "This account is not authorized for admin access.",
+      "sessionExpired": "Your session expired after being idle. Please sign in again."
     },
     "content": {
       "slug": "Slug",

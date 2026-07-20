@@ -1,6 +1,7 @@
 import { AdminHeader } from "@/components/admin/admin-header";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { AdminFeedbackProvider } from "@/components/admin/admin-feedback";
+import { AdminSessionKeepAlive } from "@/components/admin/admin-session-keepalive";
 import { requireAdmin } from "@/lib/admin/auth";
 
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
@@ -19,6 +20,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
 
   return (
     <AdminFeedbackProvider>
+      <AdminSessionKeepAlive />
       <div className="min-h-screen bg-muted/30 lg:flex">
         <AdminSidebar unseenBookings={unseenBookings ?? 0} unseenContacts={unseenContacts ?? 0} />
         <div className="min-w-0 flex-1 lg:ps-0">

@@ -1,6 +1,7 @@
 import { createBrowserClient } from "@supabase/ssr";
-import { env } from "@/lib/env";
+import { assertSupabasePublicEnv, publicSupabaseEnv } from "@/lib/env";
 
 export function createClient() {
-  return createBrowserClient(env.supabaseUrl, env.supabaseAnonKey);
+  assertSupabasePublicEnv();
+  return createBrowserClient(publicSupabaseEnv.supabaseUrl, publicSupabaseEnv.supabaseAnonKey);
 }

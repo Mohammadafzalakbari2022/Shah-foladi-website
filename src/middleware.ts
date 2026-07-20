@@ -3,7 +3,7 @@ import { NextResponse, NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { routing } from "./i18n/routing";
 import { defaultLocale, locales, type Locale } from "./i18n/config";
-import { env } from "./lib/env";
+import { assertSupabasePublicEnv, publicSupabaseEnv } from "./lib/env";
 import { isAdminUser } from "./lib/admin/is-admin-user";
 
 const intlMiddleware = createMiddleware(routing);
@@ -26,11 +26,13 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname.startsWith("/admin")) {
+    assertSupabasePublicEnv();
+
     let response = NextResponse.next({
       request: withSiteLocale(request, defaultLocale),
     });
 
-    const supabase = createServerClient(env.supabaseUrl, env.supabaseAnonKey, {
+    const supabase = createServerClient(publicSupabaseEnv.supabaseUrl, publicSupabaseEnv.supabaseAnonKey, {
       cookies: {
         getAll() {
           return request.cookies.getAll();
