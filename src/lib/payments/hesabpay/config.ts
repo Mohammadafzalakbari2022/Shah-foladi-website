@@ -23,7 +23,7 @@ export type ResolvedHesabPayConfig = {
   allowedCheckoutHosts: string[];
 };
 
-const DEFAULT_SANDBOX = "https://sandbox-api.hesab.com";
+const DEFAULT_SANDBOX = "https://api-sandbox.hesab.com";
 const DEFAULT_PRODUCTION = "https://api.hesab.com";
 
 export function resolveHesabPayConfig(

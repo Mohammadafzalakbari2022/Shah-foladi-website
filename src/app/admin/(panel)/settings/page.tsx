@@ -199,7 +199,7 @@ export default async function AdminSettingsPage() {
         <Input
           label="Sandbox API base URL"
           name="sandbox_api_base_url"
-          defaultValue={hesab?.sandbox_api_base_url ?? "https://sandbox-api.hesab.com"}
+          defaultValue={hesab?.sandbox_api_base_url ?? "https://api-sandbox.hesab.com"}
         />
         <Input
           label="Production API base URL"

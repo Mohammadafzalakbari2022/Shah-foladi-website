@@ -119,7 +119,7 @@ Guest pages:
 | Environment | Create session | Verify webhook |
 |-------------|----------------|----------------|
 | Production | `POST https://api.hesab.com/api/v1/payment/create-session` | `POST https://api.hesab.com/api/v1/hesab/webhooks/verify-signature` |
-| Sandbox | Configurable (default `https://sandbox-api.hesab.com`) | Same path on sandbox base |
+| Sandbox | Configurable (default `https://api-sandbox.hesab.com`) | Same path on sandbox base |
 
 Authorization: API key in request headers (`apikey`, `api-key`, `Authorization: Bearer`).
 
