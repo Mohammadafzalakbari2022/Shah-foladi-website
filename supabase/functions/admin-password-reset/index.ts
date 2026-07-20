@@ -73,13 +73,26 @@ Deno.serve(async (req) => {
       });
       if (insertError) return json({ ok: false, error: insertError.message }, 500);
 
-      // OTP only to the admin login email (Resend test mode allows one recipient)
-      const recipients = [String(adminRow.email).trim().toLowerCase()];
+      const { data: settings } = await admin
+        .from("site_settings")
+        .select("notification_email")
+        .eq("id", 1)
+        .maybeSingle();
+
+      const recipients = new Set<string>();
+      recipients.add(String(adminRow.email).trim().toLowerCase());
+      if (settings?.notification_email) {
+        recipients.add(String(settings.notification_email).trim().toLowerCase());
+      }
 
       const resendKey = Deno.env.get("RESEND_API_KEY");
       if (!resendKey) {
         return json({ ok: false, error: "Email service is not configured (RESEND_API_KEY)." }, 500);
       }
+
+      const fromAddress =
+        Deno.env.get("RESEND_FROM_EMAIL")?.trim() ||
+        "Shah Foladi <bookings@send.shahfoladi.com>";
 
       const text = [
         "Shah Foladi admin password reset",
@@ -97,8 +110,8 @@ Deno.serve(async (req) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: "Shah Foladi <onboarding@resend.dev>",
-          to: recipients,
+          from: fromAddress,
+          to: [...recipients],
           subject: "Admin password reset code — Shah Foladi",
           text,
         }),
@@ -112,7 +125,8 @@ Deno.serve(async (req) => {
       return json({
         ok: true,
         mode: "otp",
-        message: "A 6-digit code was sent to your admin email. Enter it below with your new password.",
+        message:
+          "A 6-digit code was sent to your admin / notification email. Enter it below with your new password.",
       });
     }
 

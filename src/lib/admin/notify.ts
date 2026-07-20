@@ -1,3 +1,5 @@
+import { getResendFromAddress } from "@/lib/resend";
+
 export function slugify(text: string) {
   return text
     .toLowerCase()
@@ -50,7 +52,7 @@ export async function notifyAdminNewBooking(payload: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: "Shah Foladi <onboarding@resend.dev>",
+        from: getResendFromAddress(),
         to: [payload.notificationEmail],
         subject: "New booking request — Shah Foladi",
         text: message,

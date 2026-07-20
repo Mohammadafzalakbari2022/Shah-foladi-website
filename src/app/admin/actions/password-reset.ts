@@ -4,6 +4,7 @@ import { createHash, randomInt } from "crypto";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient, hasServiceRole } from "@/lib/supabase/admin";
 import { getSiteUrl } from "@/lib/seo";
+import { getResendFromAddress } from "@/lib/resend";
 import { env } from "@/lib/env";
 
 function hashOtp(code: string) {
@@ -36,7 +37,7 @@ async function sendResetEmail(to: string[], code: string) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: "Shah Foladi <onboarding@resend.dev>",
+      from: getResendFromAddress(),
       to,
       subject: "Admin password reset code — Shah Foladi",
       text,
@@ -122,14 +123,27 @@ export async function requestAdminPasswordReset(emailRaw: string) {
 
     if (insertError) return { ok: false as const, error: insertError.message };
 
-    // OTP goes only to the admin login email (avoid cached notification_email / Resend test limits)
-    const sent = await sendResetEmail([adminRow.email.trim().toLowerCase()], code);
+    // Prefer notification inbox when set; always include the admin login email.
+    // Query site_settings directly (avoid Next.js Data Cache stale notification_email).
+    const { data: settings } = await admin
+      .from("site_settings")
+      .select("notification_email")
+      .eq("id", 1)
+      .maybeSingle();
+
+    const recipients = new Set<string>();
+    recipients.add(adminRow.email.trim().toLowerCase());
+    if (settings?.notification_email) {
+      recipients.add(settings.notification_email.trim().toLowerCase());
+    }
+
+    const sent = await sendResetEmail([...recipients], code);
     if (!sent.ok) return sent;
 
     return {
       ok: true as const,
       mode: "otp" as const,
-      message: "A 6-digit code was sent to your admin email. Enter it below with your new password.",
+      message: "A 6-digit code was sent to your admin / notification email. Enter it below with your new password.",
     };
   }
 
