@@ -165,8 +165,11 @@
     "location": "موقعیت",
     "afghanistan": "افغانستان",
     "language": "ژبه",
-    "languageHint": "انګلیسي، دری، یا پښتو وټاکئ",
+    "languageHint": "د سایت ژبې یا د پاڼې ژباړه",
     "siteLanguage": "د سایټ ژبه",
+    "translatePage": "پاڼه وژباړئ",
+    "translateHint": "په لومړي لیدنه کې د براوزر ژبه، یا لاندې بله ژبه وټاکئ",
+    "translateOriginal": "اصلي متن وښایاست",
     "bookNow": "اوس بک کړئ",
     "nights": "شپې"
   },

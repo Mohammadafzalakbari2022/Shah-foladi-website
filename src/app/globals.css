@@ -550,3 +550,41 @@ button.pressable:active {
   }
 }
 
+/* Google Translate — hidden engine; header dropdown drives translation */
+.sf-translate-engine {
+  position: fixed !important;
+  left: -9999px !important;
+  top: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+.sf-translate-engine .goog-te-gadget,
+.sf-translate-engine .goog-te-combo,
+.sf-translate-engine iframe,
+.sf-translate-engine span {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+
+.goog-te-banner-frame.skiptranslate,
+iframe.skiptranslate,
+body > .skiptranslate {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+html.translated-ltr,
+html.translated-rtl {
+  margin-top: 0 !important;
+}
+

@@ -167,8 +167,11 @@
     "location": "Location",
     "afghanistan": "Afghanistan",
     "language": "Language",
-    "languageHint": "Choose English, Dari, or Pashto",
-    "siteLanguage": "Site language"
+    "languageHint": "Site languages or translate this page",
+    "siteLanguage": "Site language",
+    "translatePage": "Translate page",
+    "translateHint": "Uses your browser language on first visit, or pick another language below",
+    "translateOriginal": "Show original"
   },
   "reviews": {
     "sectionTitle": "Share your review",

@@ -165,8 +165,11 @@
     "location": "موقعیت",
     "afghanistan": "افغانستان",
     "language": "زبان",
-    "languageHint": "انگلیسی، دری یا پښتو را انتخاب کنید",
+    "languageHint": "زبان‌های سایت یا ترجمه صفحه",
     "siteLanguage": "زبان سایت",
+    "translatePage": "ترجمه صفحه",
+    "translateHint": "در اولین بازدید بر اساس زبان مرورگر، یا زبان دیگری انتخاب کنید",
+    "translateOriginal": "نمایش متن اصلی",
     "bookNow": "همین حالا رزرو کنید",
     "nights": "شب"
   },
