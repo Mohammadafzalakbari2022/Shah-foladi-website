@@ -92,14 +92,21 @@ export async function updateSiteSettings(formData: FormData): Promise<ActionResu
 export async function updateSiteLogo(formData: FormData): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
 
-  // Logo files are uploaded via /api/admin/upload; this action only persists the URL.
-  const logoUrl: string | null = String(formData.get("logo_url") ?? "").trim() || null;
+  const logoUrl = String(formData.get("logo_url") ?? "").trim() || null;
 
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from("site_settings")
     .update({ logo_url: logoUrl, updated_at: new Date().toISOString() })
-    .eq("id", 1);
+    .eq("id", 1)
+    .select("id, logo_url");
+
   if (error) return actionFail(error.message);
+  if (!updated?.length) return actionFail("Update failed — settings not found.");
+
+  const saved = updated[0]?.logo_url as string | null | undefined;
+  if (logoUrl && saved !== logoUrl) {
+    return actionFail("Logo URL was not saved correctly. Please try again.");
+  }
 
   revalidatePath("/admin/settings");
   revalidateCms([CACHE_TAGS.siteSettings]);

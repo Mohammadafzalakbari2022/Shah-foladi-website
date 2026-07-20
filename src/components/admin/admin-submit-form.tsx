@@ -1,12 +1,16 @@
 "use client";
 
-import { useTransition, type ReactNode } from "react";
+import { useTransition, type ReactNode, type RefObject } from "react";
 import { useAdminFeedback } from "@/components/admin/admin-feedback";
 import type { ActionResult } from "@/lib/admin/action-result";
+import { ensureUploadFieldInFormData, requireUsableUploadUrl } from "@/lib/admin/form-upload-url";
+import type { ImageUploadFieldHandle } from "@/components/admin/image-upload-field";
 import { cn } from "@/lib/utils";
 
 /**
  * Form wrapper that shows success/error toasts for admin saves.
+ * Pass `imageRef` when the form includes an ImageUploadField so the uploaded URL
+ * is reliably included in FormData (React can omit hidden fields on submit).
  */
 export function AdminSubmitForm({
   action,
@@ -15,6 +19,10 @@ export function AdminSubmitForm({
   encType,
   children,
   onSuccess,
+  imageRef,
+  imageFieldName = "image_url",
+  requireImage = false,
+  imageLabel = "image",
 }: {
   action: (formData: FormData) => Promise<ActionResult | void>;
   successMessage?: string;
@@ -22,6 +30,11 @@ export function AdminSubmitForm({
   encType?: string;
   children: ReactNode;
   onSuccess?: () => void;
+  imageRef?: RefObject<ImageUploadFieldHandle | null>;
+  /** Hidden input name for the upload field (default `image_url`; logo uses `logo_url`). */
+  imageFieldName?: string;
+  requireImage?: boolean;
+  imageLabel?: string;
 }) {
   const feedback = useAdminFeedback();
   const [pending, startTransition] = useTransition();
@@ -32,6 +45,21 @@ export function AdminSubmitForm({
       encType={encType}
       aria-busy={pending}
       action={(fd) => {
+        if (imageRef?.current?.isUploading()) {
+          feedback.error("Still uploading", "Wait for the upload to finish, then save again.");
+          return;
+        }
+
+        const url = ensureUploadFieldInFormData(fd, imageRef?.current ?? null, imageFieldName);
+
+        if (requireImage) {
+          const check = requireUsableUploadUrl(url, imageLabel);
+          if (!check.ok) {
+            feedback.error("Upload required", check.error);
+            return;
+          }
+        }
+
         startTransition(async () => {
           const ok = await feedback.run(() => action(fd), { successMessage });
           if (ok) onSuccess?.();

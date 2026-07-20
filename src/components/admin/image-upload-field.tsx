@@ -1,12 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 const MAX_BYTES = 20 * 1024 * 1024;
 
 type StorageBucket = "gallery" | "brand" | "journey";
+
+export type ImageUploadFieldHandle = {
+  /** Current public URL (from hidden input — safe to read at form submit). */
+  getUrl: () => string;
+  isUploading: () => boolean;
+  isDirty: () => boolean;
+};
 
 function mimeFromName(name: string): string | null {
   const ext = name.split(".").pop()?.toLowerCase();
@@ -35,72 +42,113 @@ function allowedTypes(bucket: StorageBucket) {
 
 /**
  * Upload image directly to Supabase Storage (avoids Vercel/Server Action body limits),
- * then expose the public URL to a dedicated Save image form.
+ * then expose the public URL to the parent form via a hidden input.
  */
-export function ImageUploadField({
-  label = "Image",
-  name = "image_url",
-  fileName: _fileName = "image_file",
-  defaultUrl = "",
-  hint = "Upload an image file (JPEG, PNG, WebP, or GIF) under 20 MB.",
-  required = false,
-  bucket = "gallery",
-  previewFit = "cover",
-  previewFrameClassName,
-  previewImageClassName,
-  showDownload = true,
-  allowClear = true,
-  showSaveHint = true,
-  heroCrop = false,
-  onUrlChange,
-  onUploadingChange,
-}: {
-  label?: string;
-  name?: string;
-  /** Kept for form compatibility; file is uploaded on select and not re-posted. */
-  fileName?: string;
-  defaultUrl?: string;
-  hint?: string;
-  required?: boolean;
-  bucket?: StorageBucket;
-  previewFit?: "cover" | "contain";
-  /** Fixed preview/placeholder box (e.g. logo 8.5rem × 9.5rem). Always shown. */
-  previewFrameClassName?: string;
-  /** Image classes inside the fixed frame (e.g. logo crop/scale). */
-  previewImageClassName?: string;
-  showDownload?: boolean;
-  allowClear?: boolean;
-  /** Show “click Save image” hint after a successful upload. */
-  showSaveHint?: boolean;
-  /** When true, uploads are center-cropped to the hero carousel frame (16:9). */
-  heroCrop?: boolean;
-  /** Optional callback when the public URL changes (e.g. attraction drafts). */
-  onUrlChange?: (url: string) => void;
-  /** Fires while a file upload is in progress (disable parent submit buttons). */
-  onUploadingChange?: (uploading: boolean) => void;
-}) {
+export const ImageUploadField = forwardRef<
+  ImageUploadFieldHandle,
+  {
+    label?: string;
+    name?: string;
+    /** Kept for form compatibility; file is uploaded on select and not re-posted. */
+    fileName?: string;
+    defaultUrl?: string;
+    hint?: string;
+    required?: boolean;
+    bucket?: StorageBucket;
+    previewFit?: "cover" | "contain";
+    /** Fixed preview/placeholder box (e.g. logo 8.5rem × 9.5rem). Always shown. */
+    previewFrameClassName?: string;
+    /** Image classes inside the fixed frame (e.g. logo crop/scale). */
+    previewImageClassName?: string;
+    showDownload?: boolean;
+    allowClear?: boolean;
+    /** Show “click Save image” hint after a successful upload. */
+    showSaveHint?: boolean;
+    /** When true, uploads are center-cropped to the hero carousel frame (16:9). */
+    heroCrop?: boolean;
+    /** Optional callback when the public URL changes (e.g. attraction drafts). */
+    onUrlChange?: (url: string) => void;
+    /** Fires while a file upload is in progress (disable parent submit buttons). */
+    onUploadingChange?: (uploading: boolean) => void;
+  }
+>(function ImageUploadField(
+  {
+    label = "Image",
+    name = "image_url",
+    fileName: _fileName = "image_file",
+    defaultUrl = "",
+    hint = "Upload an image file (JPEG, PNG, WebP, or GIF) under 20 MB.",
+    required = false,
+    bucket = "gallery",
+    previewFit = "cover",
+    previewFrameClassName,
+    previewImageClassName,
+    showDownload = true,
+    allowClear = true,
+    showSaveHint = true,
+    heroCrop = false,
+    onUrlChange,
+    onUploadingChange,
+  },
+  ref,
+) {
   const [preview, setPreview] = useState(defaultUrl);
   const [url, setUrl] = useState(defaultUrl);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [dirty, setDirty] = useState(false);
   const hiddenRef = useRef<HTMLInputElement>(null);
+  const blobRef = useRef<string | null>(null);
+  const dirtyRef = useRef(false);
+  const uploadingRef = useRef(false);
+
+  useImperativeHandle(ref, () => ({
+    getUrl: () => hiddenRef.current?.value?.trim() ?? url.trim(),
+    isUploading: () => uploadingRef.current,
+    isDirty: () => dirtyRef.current,
+  }));
 
   useEffect(() => {
+    uploadingRef.current = uploading;
     onUploadingChange?.(uploading);
   }, [uploading, onUploadingChange]);
 
+  // Sync from server only when the saved URL changes — never clobber an in-progress upload.
   useEffect(() => {
+    if (dirtyRef.current) return;
     setUrl(defaultUrl);
     setPreview(defaultUrl);
     setDirty(false);
+    dirtyRef.current = false;
     setError(null);
+    if (hiddenRef.current) hiddenRef.current.value = defaultUrl;
   }, [defaultUrl]);
 
+  useEffect(() => {
+    return () => {
+      if (blobRef.current) {
+        URL.revokeObjectURL(blobRef.current);
+        blobRef.current = null;
+      }
+    };
+  }, []);
+
+  const setBlobPreview = (file: File) => {
+    if (blobRef.current) URL.revokeObjectURL(blobRef.current);
+    const blobUrl = URL.createObjectURL(file);
+    blobRef.current = blobUrl;
+    setPreview(blobUrl);
+  };
+
   const applyUrl = (next: string, markDirty: boolean) => {
+    if (blobRef.current) {
+      URL.revokeObjectURL(blobRef.current);
+      blobRef.current = null;
+    }
     setUrl(next);
     setPreview(next);
     setDirty(markDirty);
+    dirtyRef.current = markDirty;
     if (hiddenRef.current) hiddenRef.current.value = next;
     onUrlChange?.(next);
   };
@@ -130,9 +178,15 @@ export function ImageUploadField({
               src={preview}
               alt=""
               className={previewImageClassName ?? "h-full w-full object-contain"}
+              onError={() => {
+                if (preview.startsWith("blob:")) return;
+                setError(
+                  "Preview could not load this image URL. If you just uploaded, wait a moment and try Save — or re-upload.",
+                );
+              }}
             />
           ) : (
-            <span className="px-2 text-center text-[11px] text-muted-foreground">8.5 × 9.5 rem preview</span>
+            <span className="px-2 text-center text-[11px] text-muted-foreground">No image yet</span>
           )}
         </div>
       ) : preview ? (
@@ -145,11 +199,17 @@ export function ImageUploadField({
               ? "h-36 w-full rounded-xl border border-border bg-muted/30 object-contain p-2"
               : "h-36 w-full rounded-xl border border-border object-cover"
           }
+          onError={() => {
+            if (preview.startsWith("blob:")) return;
+            setError(
+              "Preview could not load this image URL. If you just uploaded, wait a moment and try Save — or re-upload.",
+            );
+          }}
         />
       ) : null}
 
-      {/* Public URL after upload — form actions only receive this string */}
-      <input ref={hiddenRef} type="hidden" name={name} value={url} />
+      {/* Uncontrolled hidden input — React controlled hidden fields can be omitted from FormData. */}
+      <input ref={hiddenRef} type="hidden" name={name} defaultValue={defaultUrl} />
 
       <label className="grid gap-1">
         <span className="text-xs text-muted-foreground">
@@ -195,8 +255,11 @@ export function ImageUploadField({
             }
 
             setUploading(true);
+            uploadingRef.current = true;
             setError(null);
-            setPreview(URL.createObjectURL(file));
+            setBlobPreview(file);
+
+            const previousUrl = hiddenRef.current?.value?.trim() ?? url;
 
             try {
               if (heroCrop) {
@@ -213,7 +276,8 @@ export function ImageUploadField({
                   return;
                 }
                 setError(payload.error || "Upload failed. Please try again.");
-                setPreview(url || defaultUrl);
+                setPreview(previousUrl);
+                if (hiddenRef.current) hiddenRef.current.value = previousUrl;
                 input.value = "";
                 return;
               }
@@ -228,7 +292,8 @@ export function ImageUploadField({
                 const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
                 if (refreshError || !refreshed.session) {
                   setError("Your admin session expired. Please sign in again, then retry the upload.");
-                  setPreview(url || defaultUrl);
+                  setPreview(previousUrl);
+                  if (hiddenRef.current) hiddenRef.current.value = previousUrl;
                   input.value = "";
                   return;
                 }
@@ -261,7 +326,8 @@ export function ImageUploadField({
                 } else {
                   setError(uploadError.message || "Upload failed. Please try again.");
                 }
-                setPreview(url || defaultUrl);
+                setPreview(previousUrl);
+                if (hiddenRef.current) hiddenRef.current.value = previousUrl;
                 input.value = "";
                 return;
               }
@@ -270,11 +336,12 @@ export function ImageUploadField({
               applyUrl(data.publicUrl, true);
             } catch (err) {
               setError(err instanceof Error ? err.message : "Upload failed. Please try again.");
-              setPreview(url || defaultUrl);
+              setPreview(previousUrl);
+              if (hiddenRef.current) hiddenRef.current.value = previousUrl;
               input.value = "";
             } finally {
               setUploading(false);
-              // Never leave the File in the form — avoids Server Action body limits
+              uploadingRef.current = false;
               input.value = "";
             }
           }}
@@ -312,4 +379,4 @@ export function ImageUploadField({
       ) : null}
     </div>
   );
-}
+});

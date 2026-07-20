@@ -313,16 +313,28 @@ export async function updateContentImage(
   if (!id) return actionFail("Save the item first, then upload an image.");
 
   const { supabase } = await requireAdmin();
-  const imageUrl = normalizeStoredImageUrl(String(formData.get("image_url") ?? "").trim());
+  const rawUrl = String(formData.get("image_url") ?? "").trim();
+  const imageUrl = rawUrl ? normalizeStoredImageUrl(rawUrl) : null;
+  if (rawUrl && !imageUrl) {
+    return actionFail("Invalid image URL. Please upload again and click Save image.");
+  }
 
   const { data: updated, error } = await supabase
     .from(table)
     .update({ image_url: imageUrl, updated_at: new Date().toISOString() })
     .eq("id", id)
-    .select("id");
+    .select("id, image_url");
 
   if (error) return actionFail(error.message);
   if (!updated?.length) return actionFail("Update failed — item not found or permission denied.");
+
+  const saved = (updated[0] as { image_url?: string | null }).image_url ?? null;
+  if (imageUrl && saved !== imageUrl) {
+    return actionFail("Image URL was not saved correctly. Please try again.");
+  }
+  if (!imageUrl && saved) {
+    return actionFail("Image was not removed correctly. Please try again.");
+  }
 
   revalidatePath(adminPathFor[table]);
   revalidatePath(`${adminPathFor[table]}/${id}`);
@@ -336,16 +348,23 @@ export async function updateGalleryImageOnly(id: string, formData: FormData): Pr
   if (!id) return actionFail("Missing image id.");
 
   const imageUrl = normalizeStoredImageUrl(String(formData.get("image_url") ?? "").trim());
-  if (!imageUrl) return actionFail("Please upload an image first.");
+  if (!imageUrl) {
+    return actionFail("Please upload an image first, wait for the upload to finish, then click Save image.");
+  }
 
   const { data: updated, error } = await supabase
     .from("gallery_images")
     .update({ image_url: imageUrl })
     .eq("id", id)
-    .select("id");
+    .select("id, image_url");
 
   if (error) return actionFail(error.message);
   if (!updated?.length) return actionFail("Update failed — image not found or permission denied.");
+
+  const saved = updated[0]?.image_url as string | undefined;
+  if (!saved || saved !== imageUrl) {
+    return actionFail("Image URL was not saved correctly. Please try again.");
+  }
 
   revalidatePath("/admin/gallery");
   revalidateCms([CACHE_TAGS.gallery, CACHE_TAGS.homepage]);
@@ -359,10 +378,21 @@ export async function updateHeroSlideImage(id: string, formData: FormData): Prom
   if (!id) return actionFail("Missing slide id.");
 
   const imageUrl = normalizeStoredImageUrl(String(formData.get("image_url") ?? "").trim());
-  if (!imageUrl) return actionFail("Please upload an image first.");
+  if (!imageUrl) return actionFail("Please upload an image first, wait for the upload to finish, then click Save image.");
 
-  const { error } = await supabase.from("hero_slides").update({ image_url: imageUrl }).eq("id", id);
+  const { data: updated, error } = await supabase
+    .from("hero_slides")
+    .update({ image_url: imageUrl })
+    .eq("id", id)
+    .select("id, image_url");
+
   if (error) return actionFail(error.message);
+  if (!updated?.length) return actionFail("Update failed — slide not found or permission denied.");
+
+  const saved = updated[0]?.image_url as string | undefined;
+  if (!saved || saved !== imageUrl) {
+    return actionFail("Image URL was not saved correctly. Please try again.");
+  }
 
   revalidatePath("/admin/hero");
   revalidateCms([CACHE_TAGS.hero, CACHE_TAGS.homepage]);
@@ -382,7 +412,9 @@ export async function upsertGalleryImage(formData: FormData, id?: string): Promi
     imageUrl = uploaded.url;
   }
 
-  if (!imageUrl && !id) return actionFail("Please upload an image.");
+  if (!imageUrl && !id) {
+    return actionFail("Please upload an image and wait for the upload to finish before adding.");
+  }
 
   const payload: Record<string, unknown> = {
     title_en: String(formData.get("title_en") ?? "") || null,
@@ -401,9 +433,15 @@ export async function upsertGalleryImage(formData: FormData, id?: string): Promi
     if (error) return actionFail(error.message);
     if (!updated?.length) return actionFail("Update failed — image not found or permission denied.");
   } else {
-    const { data: inserted, error } = await supabase.from("gallery_images").insert(payload).select("id");
+    if (!imageUrl) return actionFail("Please upload an image and wait for the upload to finish before adding.");
+    payload.image_url = imageUrl;
+    const { data: inserted, error } = await supabase.from("gallery_images").insert(payload).select("id, image_url");
     if (error) return actionFail(error.message);
     if (!inserted?.length) return actionFail("Insert failed — permission denied.");
+    const savedUrl = (inserted[0] as { image_url?: string }).image_url;
+    if (!savedUrl || savedUrl !== imageUrl) {
+      return actionFail("Gallery image was added but the image URL was not saved. Please edit and save the image again.");
+    }
   }
   revalidatePath("/admin/gallery");
   revalidateCms([CACHE_TAGS.gallery, CACHE_TAGS.homepage]);
@@ -502,13 +540,23 @@ export async function upsertHeroSlide(formData: FormData, id?: string): Promise<
     } else {
       payload.image_url = imageUrl;
     }
-    const { error } = await supabase.from("hero_slides").update(payload).eq("id", slideId);
+    const { data: updated, error } = await supabase
+      .from("hero_slides")
+      .update(payload)
+      .eq("id", slideId)
+      .select("id");
     if (error) return actionFail(error.message);
+    if (!updated?.length) return actionFail("Update failed — slide not found or permission denied.");
   } else {
-    if (!imageUrl) return actionFail("Please upload an image.");
+    if (!imageUrl) return actionFail("Please upload an image and wait for the upload to finish before adding the slide.");
     payload.image_url = imageUrl;
-    const { error } = await supabase.from("hero_slides").insert(payload);
+    const { data: inserted, error } = await supabase.from("hero_slides").insert(payload).select("id, image_url");
     if (error) return actionFail(error.message);
+    if (!inserted?.length) return actionFail("Insert failed — permission denied.");
+    const savedUrl = (inserted[0] as { image_url?: string }).image_url;
+    if (!savedUrl || savedUrl !== imageUrl) {
+      return actionFail("Slide was created but the image URL was not saved. Please edit the slide and save the image again.");
+    }
   }
 
   revalidatePath("/admin/hero");

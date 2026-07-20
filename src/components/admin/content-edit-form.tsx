@@ -3,17 +3,18 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useTransition, type ReactNode } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
 import type { ContentTable } from "@/app/admin/actions/content";
 import { updateContentImage } from "@/app/admin/actions/content";
 import { AFGHAN_PROVINCES } from "@/lib/provinces";
-import { ImageUploadField } from "@/components/admin/image-upload-field";
+import { ImageUploadField, type ImageUploadFieldHandle } from "@/components/admin/image-upload-field";
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { AdminSubmitForm } from "@/components/admin/admin-submit-form";
 import { SERVICE_ICON_OPTIONS } from "@/lib/service-icons";
 import { useAdminFeedback } from "@/components/admin/admin-feedback";
 import type { ActionResult } from "@/lib/admin/action-result";
 import { withEnglishDefault } from "@/lib/admin/translation-defaults";
+import { ensureUploadFieldInFormData, requireUsableUploadUrl } from "@/lib/admin/form-upload-url";
 
 const TRANSLATION_HINT =
   "Optional. Pre-filled from English when empty — replace with a real Dari/Pashto translation when ready. If left blank, the public site shows English.";
@@ -42,6 +43,9 @@ export function ContentEditForm({
   const router = useRouter();
   const feedback = useAdminFeedback();
   const [pending, startTransition] = useTransition();
+  const [uploadingNewImage, setUploadingNewImage] = useState(false);
+  const coverImageRef = useRef<ImageUploadFieldHandle>(null);
+  const newItemImageRef = useRef<ImageUploadFieldHandle>(null);
   const t = useTranslations("admin.content");
   const tc = useTranslations("admin.common");
   const id = item?.id as string | undefined;
@@ -80,12 +84,16 @@ export function ContentEditForm({
             successMessage="Image saved"
             encType="multipart/form-data"
             className="grid gap-4"
+            imageRef={coverImageRef}
             onSuccess={() => router.refresh()}
           >
             <ImageUploadField
+              ref={coverImageRef}
+              key={String(item?.image_url ?? "")}
               label={t("imageUrl")}
               defaultUrl={String(item?.image_url ?? "")}
-              hint="Upload JPEG, PNG, WebP, or GIF under 20 MB, then click Save image."
+              hint="Upload JPEG, PNG, WebP, or GIF under 20 MB, wait for “ready to save”, then click Save image."
+              showSaveHint
             />
             <button type="submit" className="w-fit rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">
               Save image
@@ -96,7 +104,19 @@ export function ContentEditForm({
 
       <form
         action={(fd) => {
+          if (!id && table !== "faqs" && newItemImageRef.current?.isUploading()) {
+            feedback.error("Still uploading", "Wait for the cover image upload to finish, then save.");
+            return;
+          }
           startTransition(async () => {
+            if (!id && table !== "faqs") {
+              const imageUrl = ensureUploadFieldInFormData(fd, newItemImageRef.current);
+              const check = requireUsableUploadUrl(imageUrl, "cover image");
+              if (!check.ok) {
+                feedback.error("Cover image required", check.error);
+                return;
+              }
+            }
             const ok = await feedback.run(() => upsertAction(table, fd, id), {
               successMessage: id ? "Changes saved" : "Created successfully",
             });
@@ -107,7 +127,7 @@ export function ContentEditForm({
         }}
         encType="multipart/form-data"
         className="space-y-6"
-        aria-busy={pending}
+        aria-busy={pending || uploadingNewImage}
       >
 
       <div className="grid gap-4 rounded-2xl border border-border bg-card p-6">
@@ -287,10 +307,13 @@ export function ContentEditForm({
 
         {!id && table !== "faqs" && (
           <ImageUploadField
+            ref={newItemImageRef}
             label={t("imageUrl")}
             defaultUrl={String(item?.image_url ?? "")}
-            hint="Upload an image from your computer (JPEG, PNG, WebP, or GIF), then save the new item."
+            hint="Upload an image from your computer (JPEG, PNG, WebP, or GIF), wait for “ready to save”, then save the new item."
             showSaveHint={false}
+            required
+            onUploadingChange={setUploadingNewImage}
           />
         )}
 
@@ -305,10 +328,10 @@ export function ContentEditForm({
       <div className="flex gap-3">
         <button
           type="submit"
-          disabled={pending}
+          disabled={pending || uploadingNewImage}
           className="rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground disabled:opacity-60"
         >
-          {pending ? "Saving…" : tc("save")}
+          {uploadingNewImage ? "Uploading image…" : pending ? "Saving…" : tc("save")}
         </button>
         {id && (
           <AdminDeleteButton

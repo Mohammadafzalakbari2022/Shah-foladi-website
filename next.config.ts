@@ -41,7 +41,9 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
+      // Supabase Storage — env hostname plus fallback for any project ref
       ...(supabaseImagePattern() ? [supabaseImagePattern()!] : []),
+      { protocol: "https", hostname: "**.supabase.co" },
     ],
   },
   // Gallery/admin uploads go through Server Actions (professional images up to ~20 MB)

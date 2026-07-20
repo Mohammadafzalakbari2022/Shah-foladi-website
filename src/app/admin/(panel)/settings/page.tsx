@@ -2,14 +2,12 @@ import { requireAdmin } from "@/lib/admin/auth";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getSiteUrl } from "@/lib/seo";
 import { brandAccent, brandPrimary, brandSecondary } from "@/lib/colors";
-import { updateSiteLogo, updateSiteSettings, clearSiteLogo } from "@/app/admin/actions/settings";
+import { updateSiteSettings } from "@/app/admin/actions/settings";
 import { updateHesabPaySettings } from "@/app/admin/actions/payments";
 import { getTranslations } from "next-intl/server";
 import { BrandColorsEditor } from "@/components/admin/brand-colors-editor";
 import { AdminSubmitForm } from "@/components/admin/admin-submit-form";
-import { ImageUploadField } from "@/components/admin/image-upload-field";
-import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
-import { LOGO_FRAME } from "@/lib/brand";
+import { SiteLogoUploadForm } from "@/components/admin/site-logo-upload-form";
 
 export default async function AdminSettingsPage() {
   const { supabase } = await requireAdmin();
@@ -38,38 +36,11 @@ export default async function AdminSettingsPage() {
             Upload and save the logo separately. Changes apply site-wide after you click Save logo.
           </p>
         </div>
-        <AdminSubmitForm
-          action={updateSiteLogo}
-          successMessage="Logo saved"
-          encType="multipart/form-data"
-          className="grid gap-4"
-        >
-          <ImageUploadField
-            label={t("uploadLogo")}
-            name="logo_url"
-            defaultUrl={s.logo_url ?? ""}
-            bucket="brand"
-            previewFit="contain"
-            previewFrameClassName={LOGO_FRAME.className}
-            previewImageClassName={LOGO_FRAME.imageClassName}
-            hint="Preview matches the site header (8.5 × 9.5 rem). Upload a transparent PNG, then click Save logo."
-          />
-          <div className="flex flex-wrap gap-3">
-            <button type="submit" className="w-fit rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">
-              Save logo
-            </button>
-            {s.logo_url ? (
-              <AdminDeleteButton
-                label="Restore default logo"
-                confirmTitle="Restore default logo?"
-                confirmMessage="Remove the custom logo and use the built-in brand mark again?"
-                confirmLabel="Restore default"
-                successMessage="Default logo restored"
-                action={clearSiteLogo}
-              />
-            ) : null}
-          </div>
-        </AdminSubmitForm>
+        <SiteLogoUploadForm
+          defaultUrl={s.logo_url ?? ""}
+          uploadLabel={t("uploadLogo")}
+          hint="Preview matches the site header (8.5 × 9.5 rem). Upload a transparent PNG, then click Save logo."
+        />
       </section>
 
       <AdminSubmitForm
