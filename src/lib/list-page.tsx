@@ -4,7 +4,9 @@ import { ScrollReveal } from "@/components/scroll-reveal";
 import { localizedField } from "@/lib/content";
 import { createPublicClient } from "@/lib/supabase/public";
 import { unstable_cache } from "next/cache";
+import { CMS_CACHE_SECONDS } from "@/lib/cache-config";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { devPlaceholdersEnabled } from "@/lib/dev-placeholders";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 type ListPageProps = {
@@ -29,7 +31,7 @@ function cachedPublishedRows(table: string) {
       return data ?? [];
     },
     [`cms-list-${table}`],
-    { revalidate: 120, tags: [CACHE_TAGS.all, `cms:${table}`] },
+    { revalidate: CMS_CACHE_SECONDS, tags: [CACHE_TAGS.all, `cms:${table}`] },
   )();
 }
 
@@ -45,7 +47,7 @@ export async function renderListPage({
   setRequestLocale(locale);
   const t = await getTranslations();
 
-  let items = fallback;
+  let items = devPlaceholdersEnabled() ? fallback : [];
   try {
     const data = await cachedPublishedRows(table);
     if (data.length) items = data;

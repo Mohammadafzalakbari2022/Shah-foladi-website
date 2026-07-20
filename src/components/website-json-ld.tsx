@@ -1,7 +1,8 @@
-import { getSiteUrl } from "@/lib/seo";
+import { getSiteUrl, htmlLang } from "@/lib/seo";
+import { locales, type Locale } from "@/i18n/config";
 import { JsonLd } from "@/components/json-ld";
 
-/** Helps Google understand the site + on-site search target */
+/** Helps Google understand the site + on-site search targets for each locale. */
 export function WebsiteJsonLd() {
   const siteUrl = getSiteUrl();
 
@@ -12,15 +13,16 @@ export function WebsiteJsonLd() {
         "@type": "WebSite",
         name: "Shah Foladi Travel",
         url: siteUrl,
-        inLanguage: ["en", "fa-AF", "ps-AF"],
-        potentialAction: {
+        inLanguage: locales.map((locale) => htmlLang(locale as Locale)),
+        potentialAction: locales.map((locale) => ({
           "@type": "SearchAction",
           target: {
             "@type": "EntryPoint",
-            urlTemplate: `${siteUrl}/en/packages?q={search_term_string}`,
+            urlTemplate: `${siteUrl}/${locale}/packages?q={search_term_string}`,
           },
           "query-input": "required name=search_term_string",
-        },
+          inLanguage: htmlLang(locale as Locale),
+        })),
       }}
     />
   );

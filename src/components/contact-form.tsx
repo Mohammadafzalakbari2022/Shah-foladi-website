@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { createClient } from "@/lib/supabase/client";
+import { submitContactForm } from "@/app/actions/public-forms";
 
 export function ContactForm() {
   const t = useTranslations("contact");
@@ -11,16 +11,8 @@ export function ContactForm() {
 
   async function onSubmit(formData: FormData) {
     setStatus("loading");
-    const supabase = createClient();
-    const { error } = await supabase.from("contact_submissions").insert({
-      full_name: String(formData.get("full_name")),
-      email: String(formData.get("email")),
-      phone: String(formData.get("phone") || null) || null,
-      subject: String(formData.get("subject") || null) || null,
-      message: String(formData.get("message")),
-    });
-
-    setStatus(error ? "error" : "success");
+    const result = await submitContactForm(formData);
+    setStatus(result.ok ? "success" : "error");
   }
 
   if (status === "success") {
@@ -29,6 +21,7 @@ export function ContactForm() {
 
   return (
     <form action={onSubmit} className="grid gap-4 rounded-3xl border border-border bg-card p-6 md:p-8">
+      <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <div className="grid gap-4 md:grid-cols-2">
         <Field label={t("fullName")} name="full_name" required />
         <Field label={t("email")} name="email" type="email" required />

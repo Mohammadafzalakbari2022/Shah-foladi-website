@@ -7,7 +7,7 @@ import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import { ChevronDown, Menu, X } from "lucide-react";
 import type { ReactNode } from "react";
-import type { NavTourItem } from "./package-dropdown";
+import type { NavTourItem } from "@/lib/nav-types";
 import { HeaderSearch } from "./header-search";
 import type { CatalogItem } from "@/lib/catalog-search";
 import { HeaderLanguageMenu } from "@/components/header-language-menu";

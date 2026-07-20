@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { redirectToLocalePath } from "@/lib/locale-redirect";
 
-export default function HotelsRedirectPage() {
-  redirect("/destinations");
+export default async function HotelsRedirectPage() {
+  await redirectToLocalePath("/destinations");
 }

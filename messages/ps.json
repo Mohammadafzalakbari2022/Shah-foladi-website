@@ -164,10 +164,9 @@
     "showMore": "{count} نور وښایاست",
     "location": "موقعیت",
     "afghanistan": "افغانستان",
-    "translatePage": "پاڼه وژباړئ",
-    "translateHint": "د خپل براوزر ژبې څخه اتوماتیک ژباړه؛ هر وخت بله ژبه وټاکئ",
+    "language": "ژبه",
+    "languageHint": "انګلیسي، دری، یا پښتو وټاکئ",
     "siteLanguage": "د سایټ ژبه",
-    "translateOriginal": "اصلي متن وښایاست",
     "bookNow": "اوس بک کړئ",
     "nights": "شپې"
   },

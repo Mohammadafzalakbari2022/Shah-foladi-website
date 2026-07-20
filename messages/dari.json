@@ -164,10 +164,9 @@
     "showMore": "نمایش {count} مورد بیشتر",
     "location": "موقعیت",
     "afghanistan": "افغانستان",
-    "translatePage": "ترجمه صفحه",
-    "translateHint": "بر اساس زبان مرورگر ترجمه خودکار؛ هر زمان زبان دیگری انتخاب کنید",
+    "language": "زبان",
+    "languageHint": "انگلیسی، دری یا پښتو را انتخاب کنید",
     "siteLanguage": "زبان سایت",
-    "translateOriginal": "نمایش متن اصلی",
     "bookNow": "همین حالا رزرو کنید",
     "nights": "شب"
   },

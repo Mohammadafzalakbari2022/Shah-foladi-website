@@ -166,10 +166,9 @@
     "showMore": "Show {count} more",
     "location": "Location",
     "afghanistan": "Afghanistan",
-    "translatePage": "Translate page",
-    "translateHint": "Auto-translates from your browser language; pick another language anytime",
-    "siteLanguage": "Site language",
-    "translateOriginal": "Show original"
+    "language": "Language",
+    "languageHint": "Choose English, Dari, or Pashto",
+    "siteLanguage": "Site language"
   },
   "reviews": {
     "sectionTitle": "Share your review",

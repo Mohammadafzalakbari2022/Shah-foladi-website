@@ -4,11 +4,11 @@ Multilingual travel agency and tour guide website for **Shah Foladi**, built wit
 
 ## Features
 
-- Public website in English, Dari, and Pashto
-- Light and dark themes
+- Public website in English, Dari, and Pashto (proper CMS translations via next-intl)
 - Installable PWA
-- Booking request and contact forms
-- Admin dashboard for reviewing submissions
+- Booking requests with optional HesabPay online payments
+- Contact and visitor review forms
+- Admin dashboard for CMS content, bookings, and submissions
 - Supabase PostgreSQL backend with RLS
 
 ## Local setup
@@ -54,7 +54,11 @@ Vercel automatically loads `.env.production` from the repo on deploy. These publ
 
 You can import the GitHub repo and deploy without manually adding env vars for the public site. Still set `NEXT_PUBLIC_SITE_URL` in the Vercel project dashboard so production always uses the canonical domain even if env files change.
 
-For server-only admin features later, add `SUPABASE_SERVICE_ROLE_KEY` in the Vercel dashboard (never commit it).
+For server-only features (admin account tools, payments, email), add these in the Vercel dashboard (never commit them):
+
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `HESABPAY_*` (if not stored in site settings)
+- `RESEND_API_KEY`, `TELEGRAM_BOT_TOKEN`, etc.
 
 ## Supabase MCP (Cursor)
 
@@ -76,7 +80,7 @@ values ('AUTH_USER_UUID', 'admin@example.com');
 
 This build follows the Shah Foladi Website Development and Maintenance Agreement:
 
-- Booking requests only (no online payments)
+- Booking requests with admin review (HesabPay online payments when enabled)
 - Single administrator dashboard
-- Three launch languages
-- Placeholder content and branding for review
+- Three launch languages (English, Dari, Pashto)
+- CMS-managed content with dev-only demo placeholders

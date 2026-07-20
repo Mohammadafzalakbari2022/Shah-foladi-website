@@ -3,8 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { GalleryBrowser } from "@/components/gallery-browser";
-import { localizedField, placeholderGallery } from "@/lib/content";
-import { createClient } from "@/lib/supabase/server";
+import { localizedField } from "@/lib/content";
+import { getCachedGalleryImages } from "@/lib/cms-pages";
 import type { Locale } from "@/i18n/config";
 import { staticPageMetadata } from "@/lib/seo";
 
@@ -20,28 +20,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-
-  let items: Array<{
-    image_url: string;
-    title_en?: string | null;
-    title_dari?: string | null;
-    title_pashto?: string | null;
-    location_tag?: string | null;
-  }> = [];
-  let loadedFromDb = false;
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase.from("gallery_images").select("*").eq("is_published", true).order("sort_order");
-    loadedFromDb = true;
-    items = data ?? [];
-  } catch {
-    items = placeholderGallery;
-  }
-
-  // Only use placeholders when the database is unreachable — never mask a real empty gallery
-  if (!loadedFromDb && items.length === 0) {
-    items = placeholderGallery;
-  }
+  const items = await getCachedGalleryImages();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
@@ -50,7 +29,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
         <h1 className="mb-3 text-4xl font-semibold tracking-tight">{t("pages.gallery")}</h1>
         <p className="mb-10 max-w-2xl text-muted-foreground">{t("pages.galleryDesc")}</p>
       </ScrollReveal>
-      {loadedFromDb && items.length === 0 ? (
+      {items.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border px-6 py-16 text-center text-muted-foreground">
           {t("pages.galleryEmpty")}
         </p>
@@ -58,7 +37,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
         <GalleryBrowser
           allLabel={t("search.all")}
           items={items.map((item) => ({
-            image_url: item.image_url!,
+            image_url: item.image_url,
             title:
               localizedField(
                 {

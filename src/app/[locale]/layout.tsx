@@ -8,7 +8,7 @@ import { WhatsAppFloat } from "@/components/whatsapp-float";
 import { LocaleDirection } from "@/components/locale-direction";
 import { ServiceWorkerUpdater } from "@/components/service-worker-updater";
 import { AppBackGuard } from "@/components/app-back-guard";
-import { isRtl, locales, type Locale } from "@/i18n/config";
+import { locales, type Locale } from "@/i18n/config";
 import { getSiteSettings, siteSettingsCssVars } from "@/lib/site-settings";
 import { getCachedNavCatalog } from "@/lib/cms-cache";
 import { OrganizationJsonLd } from "@/components/organization-json-ld";
@@ -19,7 +19,7 @@ import { LogoPreload } from "@/components/logo-preload";
 import { resolveHeaderLogo } from "@/lib/logo";
 import { GlassLookRoot } from "@/components/glass-look-root";
 import { Analytics } from "@vercel/analytics/react";
-import { buildMetadata, htmlLang } from "@/lib/seo";
+import { buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -70,7 +70,6 @@ export default async function LocaleLayout({
   const headerLogo = resolveHeaderLogo(settings.logo_url);
   const prefetchExtras = navPackages.slice(0, 12).map((item) => `/packages/${item.slug}`);
 
-  const rtl = isRtl(locale as Locale);
   // Apply brand colors on :root so Tailwind `bg-primary` / `text-primary` resolve site-wide
   const rootColorCss = Object.entries(cssVars)
     .map(([key, value]) => `${key}:${value}`)
@@ -78,21 +77,12 @@ export default async function LocaleLayout({
 
   return (
     <div
-      dir={rtl ? "rtl" : "ltr"}
-      lang={htmlLang(locale as Locale)}
       style={cssVars}
       className={cn("flex min-h-screen flex-col", settings.glass_look_enabled && "glass-look")}
       data-glass={settings.glass_look_enabled ? "on" : "off"}
     >
       <LogoPreload src={headerLogo} />
       <style dangerouslySetInnerHTML={{ __html: `:root{${rootColorCss}}` }} />
-      {settings.glass_look_enabled ? (
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `document.documentElement.classList.add("glass-look");document.documentElement.dataset.glass="on";`,
-          }}
-        />
-      ) : null}
       <NextIntlClientProvider messages={messages}>
         <LocaleDirection />
         <ServiceWorkerUpdater />

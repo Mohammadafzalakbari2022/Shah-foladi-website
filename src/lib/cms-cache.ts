@@ -3,12 +3,13 @@ import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { CMS_CACHE_SECONDS } from "@/lib/cache-config";
-import type { NavTourItem } from "@/components/package-dropdown";
+import type { NavTourItem } from "@/lib/nav-types";
 import type { CatalogItem } from "@/lib/catalog-search";
 import type { BookingOfferOption } from "@/lib/booking-offers";
 import type { HeroSlide } from "@/components/hero-carousel";
 import { placeholderPackages } from "@/lib/content";
 import { mergePlaceholdersWithCatalogPrices } from "@/lib/catalog-price-display";
+import { devPlaceholdersEnabled } from "@/lib/dev-placeholders";
 import { resolveUpcomingTourPrices } from "@/lib/payments/catalog-price";
 
 export type NavCatalog = {
@@ -230,7 +231,7 @@ async function fetchHomepageContent(): Promise<HomepageContent> {
     ]);
 
     let featuredPackages: HomepageContent["packages"] = packages ?? [];
-    if (!featuredPackages.length) {
+    if (!featuredPackages.length && devPlaceholdersEnabled()) {
       const { data: placeholderCatalog } = await supabase
         .from("packages")
         .select("slug, price_from, price_currency")

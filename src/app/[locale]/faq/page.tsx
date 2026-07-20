@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { createClient } from "@/lib/supabase/server";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { getCachedFaqs } from "@/lib/cms-pages";
 import type { Locale } from "@/i18n/config";
 import { staticPageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
@@ -19,15 +19,7 @@ export default async function FaqPage({ params }: { params: Promise<{ locale: Lo
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-
-  let faqs: Array<Record<string, unknown>> = [];
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase.from("faqs").select("*").eq("is_published", true).order("sort_order");
-    faqs = data ?? [];
-  } catch {
-    faqs = [];
-  }
+  const faqs = await getCachedFaqs();
 
   const byCategory = faqs.reduce<Record<string, Array<Record<string, unknown>>>>((acc, faq) => {
     const key = String(faq.category ?? "general");

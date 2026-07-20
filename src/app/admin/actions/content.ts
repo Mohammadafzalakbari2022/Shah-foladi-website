@@ -10,9 +10,6 @@ import { revalidateCms, revalidateContentTable, revalidatePublicPaths } from "@/
 export type ContentTable =
   | "packages"
   | "destinations"
-  | "hotels"
-  | "guides"
-  | "itineraries"
   | "blog_posts"
   | "services"
   | "team_members"
@@ -22,9 +19,6 @@ export type ContentTable =
 const adminPathFor: Record<ContentTable, string> = {
   packages: "/admin/packages",
   destinations: "/admin/destinations",
-  hotels: "/admin/hotels",
-  guides: "/admin/guides",
-  itineraries: "/admin/itineraries",
   blog_posts: "/admin/blog",
   services: "/admin/services",
   team_members: "/admin/team",
@@ -145,14 +139,6 @@ export async function upsertContent(
   const excludesRaw = String(formData.get("excludes_text") ?? "");
   raw.excludes = excludesRaw.split("\n").map((s) => s.trim()).filter(Boolean);
 
-  if (table === "itineraries") {
-    try {
-      raw.days = JSON.parse(String(formData.get("days_json") ?? "[]"));
-    } catch {
-      raw.days = [];
-    }
-  }
-
   const fieldMap: Record<ContentTable, string[]> = {
     packages: [
       "slug", "title_en", "title_dari", "title_pashto", "summary_en", "summary_dari", "summary_pashto",
@@ -165,18 +151,6 @@ export async function upsertContent(
       "slug", "title_en", "title_dari", "title_pashto", "summary_en", "summary_dari", "summary_pashto",
       "description_en", "description_dari", "description_pashto", "image_url", "latitude", "longitude",
       "is_published", "updated_at",
-    ],
-    hotels: [
-      "slug", "title_en", "title_dari", "title_pashto", "summary_en", "summary_dari", "summary_pashto",
-      "description_en", "description_dari", "description_pashto", "image_url", "location_en", "latitude",
-      "longitude", "is_published", "updated_at",
-    ],
-    guides: [
-      "slug", "name_en", "name_dari", "name_pashto", "bio_en", "languages", "image_url", "is_published", "updated_at",
-    ],
-    itineraries: [
-      "slug", "title_en", "title_dari", "title_pashto", "summary_en", "summary_dari", "summary_pashto",
-      "days", "is_published", "updated_at",
     ],
     blog_posts: [
       "slug", "title_en", "title_dari", "title_pashto", "excerpt_en", "excerpt_dari", "excerpt_pashto",

@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { redirectToLocalePath } from "@/lib/locale-redirect";
 
-export default function GuideDetailRedirect() {
-  redirect("/team");
+export default async function GuideDetailRedirect() {
+  await redirectToLocalePath("/team");
 }

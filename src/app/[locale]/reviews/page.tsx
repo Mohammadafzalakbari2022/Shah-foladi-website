@@ -1,22 +1,14 @@
 import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { MessageSquareQuote } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ReviewAvatar } from "@/components/review-avatar";
 import { StarRating } from "@/components/star-rating";
 import { Link } from "@/i18n/navigation";
+import { getCachedPublishedReviews } from "@/lib/cms-pages";
 import type { Locale } from "@/i18n/config";
 import { staticPageMetadata } from "@/lib/seo";
-
-type VisitorReview = {
-  id: string;
-  full_name: string;
-  country: string | null;
-  rating: number;
-  review_text: string;
-};
 
 export async function generateMetadata({
   params,
@@ -30,19 +22,7 @@ export default async function ReviewsPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-
-  let reviews: VisitorReview[] = [];
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("visitor_reviews")
-      .select("id, full_name, country, rating, review_text")
-      .eq("is_published", true)
-      .order("created_at", { ascending: false });
-    reviews = (data ?? []) as VisitorReview[];
-  } catch {
-    reviews = [];
-  }
+  const reviews = await getCachedPublishedReviews();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">

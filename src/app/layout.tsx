@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Outfit } from "next/font/google";
 import { getSiteUrl, isNonProductionDeployment, languageAlternates } from "@/lib/seo";
 import { BRAND_COLORS } from "@/lib/brand";
+import { resolveDocumentHtmlAttrs } from "@/lib/document-locale";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -122,9 +123,11 @@ export const metadata: Metadata = {
   category: "travel",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { lang, dir } = await resolveDocumentHtmlAttrs();
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang} dir={dir} suppressHydrationWarning>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />

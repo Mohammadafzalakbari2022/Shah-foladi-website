@@ -41,9 +41,6 @@ export function revalidateContentTable(
   table:
     | "packages"
     | "destinations"
-    | "hotels"
-    | "guides"
-    | "itineraries"
     | "blog_posts"
     | "services"
     | "team_members"
@@ -59,9 +56,6 @@ export function revalidateContentTable(
       tags: [CACHE_TAGS.destinations, CACHE_TAGS.nav, CACHE_TAGS.homepage],
       paths: ["/destinations", "/"],
     },
-    hotels: { tags: [CACHE_TAGS.all], paths: ["/"] },
-    guides: { tags: [CACHE_TAGS.all], paths: ["/"] },
-    itineraries: { tags: [CACHE_TAGS.packages], paths: ["/packages"] },
     blog_posts: { tags: [CACHE_TAGS.blog], paths: ["/blog"] },
     services: {
       tags: [CACHE_TAGS.services, CACHE_TAGS.homepage, CACHE_TAGS.bookingOffers],

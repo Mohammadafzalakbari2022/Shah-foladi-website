@@ -3,9 +3,9 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookingForm } from "@/components/booking-form";
-import { localizedField, placeholderPackages } from "@/lib/content";
+import { localizedField } from "@/lib/content";
 import { catalogCurrency, formatPackageCardMeta } from "@/lib/catalog-price-display";
-import { createClient } from "@/lib/supabase/server";
+import { getCachedPackageDetail } from "@/lib/cms-pages";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getBookingOffers } from "@/lib/booking-offers-server";
@@ -14,17 +14,6 @@ import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
 import { absoluteUrl, buildMetadata, getSiteUrl } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
-
-type PackageDay = {
-  day_number: number;
-  title_en: string;
-  title_dari?: string | null;
-  title_pashto?: string | null;
-  body_en?: string | null;
-  body_dari?: string | null;
-  body_pashto?: string | null;
-  overnight_location?: string | null;
-};
 
 function asStringArray(value: unknown): string[] {
   if (Array.isArray(value)) return value.map(String).filter(Boolean);
@@ -39,26 +28,8 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   setRequestLocale(locale);
 
-  let item = placeholderPackages.find((p) => p.slug === slug) as Record<string, unknown> | undefined;
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase.from("packages").select("*").eq("slug", slug).maybeSingle();
-    if (data) {
-      item = data;
-    } else if (item) {
-      const { data: priceRow } = await supabase
-        .from("packages")
-        .select("price_from, price_currency")
-        .eq("slug", slug)
-        .eq("is_published", true)
-        .maybeSingle();
-      if (priceRow) {
-        item = { ...item, price_from: priceRow.price_from, price_currency: priceRow.price_currency };
-      }
-    }
-  } catch {
-    // fallback
-  }
+  const detail = await getCachedPackageDetail(slug);
+  const item = detail?.item;
 
   if (!item) {
     return buildMetadata({
@@ -98,38 +69,10 @@ export default async function PackageDetailPage({
     ? offerSelectValue({ kind: "package", slug })
     : "";
 
-  let item = placeholderPackages.find((p) => p.slug === slug) as Record<string, unknown> | undefined;
-  let days: PackageDay[] = [];
+  const detail = await getCachedPackageDetail(slug);
+  if (!detail) notFound();
 
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase.from("packages").select("*").eq("slug", slug).maybeSingle();
-    if (data) {
-      item = data;
-    } else if (item) {
-      const { data: priceRow } = await supabase
-        .from("packages")
-        .select("price_from, price_currency")
-        .eq("slug", slug)
-        .eq("is_published", true)
-        .maybeSingle();
-      if (priceRow) {
-        item = { ...item, price_from: priceRow.price_from, price_currency: priceRow.price_currency };
-      }
-    }
-    if (data?.id) {
-      const { data: dayRows } = await supabase
-        .from("package_days")
-        .select("*")
-        .eq("package_id", data.id)
-        .order("day_number");
-      days = (dayRows ?? []) as PackageDay[];
-    }
-  } catch {
-    // fallback
-  }
-
-  if (!item) notFound();
+  const { item, days } = detail;
 
   const includes = asStringArray(item.includes);
   const excludes = asStringArray(item.excludes);

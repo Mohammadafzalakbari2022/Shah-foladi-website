@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { MapEmbed } from "@/components/map-embed";
-import { localizedField, placeholderDestinations } from "@/lib/content";
-import { createClient } from "@/lib/supabase/server";
+import { localizedField } from "@/lib/content";
+import { getCachedDestinationDetailWithAttractions } from "@/lib/cms-pages";
 import type { Locale } from "@/i18n/config";
 import { buildMetadata } from "@/lib/seo";
 
@@ -16,24 +16,30 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  let item = placeholderDestinations.find((d) => d.slug === slug) as Record<string, unknown> | undefined;
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase.from("destinations").select("*").eq("slug", slug).maybeSingle();
-    if (data) item = data;
-  } catch {
-    // fallback
+  const detail = await getCachedDestinationDetailWithAttractions(slug);
+  const item = detail?.item;
+
+  if (!item) {
+    return buildMetadata({
+      locale,
+      path: `/destinations/${slug}`,
+      title: "Destination",
+      description: "Afghanistan destination with Shah Foladi Travel.",
+    });
   }
-  const title = item ? localizedField(item as never, locale, "title") : "Destination";
-  const description = item
-    ? localizedField(item as never, locale, "summary") || localizedField(item as never, locale, "description") || title
-    : "Afghanistan destination with Shah Foladi Travel.";
+
+  const title = localizedField(item as never, locale, "title");
+  const description =
+    localizedField(item as never, locale, "summary") ||
+    localizedField(item as never, locale, "description") ||
+    title;
+
   return buildMetadata({
     locale,
     path: `/destinations/${slug}`,
     title,
     description: String(description).slice(0, 160),
-    image: typeof item?.image_url === "string" ? item.image_url : null,
+    image: typeof item.image_url === "string" ? item.image_url : null,
   });
 }
 
@@ -46,27 +52,10 @@ export default async function DestinationDetailPage({
   setRequestLocale(locale);
   const t = await getTranslations();
 
-  let item = placeholderDestinations.find((d) => d.slug === slug) as Record<string, unknown> | undefined;
-  let attractions: Array<Record<string, unknown>> = [];
+  const detail = await getCachedDestinationDetailWithAttractions(slug);
+  if (!detail) notFound();
 
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase.from("destinations").select("*").eq("slug", slug).maybeSingle();
-    if (data) item = data;
-    if (data?.id) {
-      const { data: rows } = await supabase
-        .from("destination_attractions")
-        .select("*")
-        .eq("destination_id", data.id)
-        .order("sort_order");
-      attractions = rows ?? [];
-    }
-  } catch {
-    // fallback
-  }
-
-  if (!item) notFound();
-
+  const { item, attractions } = detail;
   const lat = item.latitude != null ? Number(item.latitude) : null;
   const lng = item.longitude != null ? Number(item.longitude) : null;
 

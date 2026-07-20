@@ -6,9 +6,6 @@ import { getTranslations } from "next-intl/server";
 const titleKeys: Partial<Record<ContentTable, string>> = {
   packages: "packages",
   destinations: "destinations",
-  hotels: "hotels",
-  guides: "guides",
-  itineraries: "itineraries",
   blog_posts: "blog",
   services: "services",
   team_members: "team",

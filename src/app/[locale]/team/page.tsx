@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { createClient } from "@/lib/supabase/server";
 import { localizedField } from "@/lib/content";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { getCachedTeamMembers } from "@/lib/cms-pages";
 import type { Locale } from "@/i18n/config";
 import { staticPageMetadata } from "@/lib/seo";
 
@@ -19,15 +19,7 @@ export default async function TeamPage({ params }: { params: Promise<{ locale: L
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-
-  let members: Array<Record<string, unknown>> = [];
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase.from("team_members").select("*").eq("is_published", true).order("sort_order");
-    members = data ?? [];
-  } catch {
-    members = [];
-  }
+  const members = await getCachedTeamMembers();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">

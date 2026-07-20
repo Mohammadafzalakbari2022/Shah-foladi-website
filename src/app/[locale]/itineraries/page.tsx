@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { redirectToLocalePath } from "@/lib/locale-redirect";
 
-export default function ItinerariesRedirectPage() {
-  redirect("/packages");
+export default async function ItinerariesRedirectPage() {
+  await redirectToLocalePath("/packages");
 }

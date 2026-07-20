@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isAdminUser } from "@/lib/admin/is-admin-user";
 import { uploadToBucket, type StorageBucket } from "@/lib/admin/upload";
 
 const BUCKETS = new Set<StorageBucket>(["gallery", "brand", "journey"]);
@@ -14,13 +15,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Your admin session expired. Please sign in again." }, { status: 401 });
   }
 
-  const { data: admin } = await supabase
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (!admin) {
+  if (!(await isAdminUser(supabase, user.id))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 

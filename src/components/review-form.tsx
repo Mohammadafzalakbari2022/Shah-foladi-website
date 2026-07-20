@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Star } from "lucide-react";
-import { createClient } from "@/lib/supabase/client";
+import { submitVisitorReview } from "@/app/actions/public-forms";
 import { cn } from "@/lib/utils";
 
 export function ReviewForm() {
@@ -17,17 +17,10 @@ export function ReviewForm() {
   async function onSubmit(formData: FormData) {
     setStatus("loading");
     setErrorMsg("");
-    const supabase = createClient();
-    const { error } = await supabase.from("visitor_reviews").insert({
-      full_name: String(formData.get("full_name") || "").trim(),
-      country: String(formData.get("country") || "").trim() || null,
-      rating,
-      review_text: String(formData.get("review_text") || "").trim(),
-      is_published: false,
-      admin_seen: false,
-    });
-    if (error) {
-      setErrorMsg(error.message);
+    formData.set("rating", String(rating));
+    const result = await submitVisitorReview(formData);
+    if (!result.ok) {
+      setErrorMsg(result.error);
       setStatus("error");
       return;
     }
@@ -44,6 +37,7 @@ export function ReviewForm() {
 
   return (
     <form action={onSubmit} className="grid gap-4 rounded-2xl border border-border bg-card p-5 sm:rounded-3xl sm:p-6">
+      <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <div>
         <h3 className="text-lg font-semibold tracking-tight">{t("formTitle")}</h3>
         <p className="mt-1 text-sm text-muted-foreground">{t("formSubtitle")}</p>

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { createClient } from "@/lib/supabase/server";
 import { localizedField } from "@/lib/content";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ServiceCard } from "@/components/service-card";
+import { getCachedServices } from "@/lib/cms-pages";
 import type { Locale } from "@/i18n/config";
 import { staticPageMetadata } from "@/lib/seo";
 
@@ -20,15 +20,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-
-  let items: Array<Record<string, unknown>> = [];
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase.from("services").select("*").eq("is_published", true).order("sort_order");
-    items = data ?? [];
-  } catch {
-    items = [];
-  }
+  const items = await getCachedServices();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">

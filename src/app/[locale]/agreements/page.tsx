@@ -1,22 +1,14 @@
-import { createClient } from "@/lib/supabase/server";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { localizedField } from "@/lib/content";
+import { getCachedLegalDocuments } from "@/lib/cms-pages";
 import type { Locale } from "@/i18n/config";
 
 export default async function AgreementsPage({ params }: { params: Promise<{ locale: Locale }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("agreements");
-
-  let docs: Array<Record<string, string>> = [];
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase.from("legal_documents").select("*");
-    if (data) docs = data;
-  } catch {
-    // empty
-  }
+  const docs = await getCachedLegalDocuments();
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 md:px-6">

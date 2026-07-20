@@ -6,6 +6,23 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const PRODUCTION_HOST = "www.shahfoladi.com";
 const LEGACY_VERCEL_HOST = "shah-foladi-website.vercel.app";
 const APEX_HOST = "shahfoladi.com";
+const LOCALES = "en|dari|ps";
+
+/** Retired public sections → current IA (301, locale preserved when present). */
+const legacySectionRedirects = [
+  { source: `/:locale(${LOCALES})/hotels`, destination: "/:locale/destinations" },
+  { source: `/:locale(${LOCALES})/hotels/:slug`, destination: "/:locale/destinations" },
+  { source: `/:locale(${LOCALES})/guides`, destination: "/:locale/team" },
+  { source: `/:locale(${LOCALES})/guides/:slug`, destination: "/:locale/team" },
+  { source: `/:locale(${LOCALES})/itineraries`, destination: "/:locale/packages" },
+  { source: `/:locale(${LOCALES})/itineraries/:slug`, destination: "/:locale/packages" },
+  { source: "/hotels", destination: "/en/destinations" },
+  { source: "/hotels/:slug", destination: "/en/destinations" },
+  { source: "/guides", destination: "/en/team" },
+  { source: "/guides/:slug", destination: "/en/team" },
+  { source: "/itineraries", destination: "/en/packages" },
+  { source: "/itineraries/:slug", destination: "/en/packages" },
+] as const;
 
 const nextConfig: NextConfig = {
   images: {
@@ -39,6 +56,11 @@ const nextConfig: NextConfig = {
         destination: `https://${PRODUCTION_HOST}/:path*`,
         permanent: true,
       },
+      ...legacySectionRedirects.map(({ source, destination }) => ({
+        source,
+        destination,
+        permanent: true,
+      })),
     ];
   },
   async headers() {
