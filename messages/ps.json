@@ -317,6 +317,7 @@
       "blog": "بلاګ",
       "gallery": "ګالري",
       "hero": "هیرو سلایډونه",
+      "account": "حساب",
       "settings": "تنظیمات",
       "upcomingTours": "Upcoming tours",
       "services": "Services",
@@ -325,6 +326,7 @@
     },
     "header": {
       "signedInAs": "ننوتلی په توګه",
+      "account": "حساب",
       "viewWebsite": "ویب پاڼه وګورئ",
       "signOut": "وتل",
       "toggleMenu": "مینو خلاص/بند"
@@ -414,6 +416,24 @@
       "appearance": "بڼه",
       "glassLook": "شیشه‌يي بڼه",
       "glassLookHint": "که فعال وي، عامه ویب پاڼه د frosted شیشې سطحې لري (د آی فون په څیر). که بند وي، اوسنۍ بڼه پاتې کیږي."
+    },
+    "account": {
+      "title": "حساب",
+      "description": "د مدیریت ننوتلو برېښنالیک او پټنوم اداره کړئ.",
+      "loginEmail": "اوسنی ننوتلو برېښنالیک",
+      "noEmail": "برېښنالیک نشته",
+      "changePassword": "پټنوم بدل کړئ",
+      "changePasswordHint": "اوسنی پټنوم ولیکئ، بیا نوی پټنوم (لږترلږه ۸ حروف) وټاکئ.",
+      "changeEmail": "د ننوتلو برېښنالیک بدل کړئ",
+      "changeEmailHint": "هغه برېښنالیک تازه کوي چې د ننوتلو لپاره کاروئ. د تایید لپاره اوسنی پټنوم اړین دی.",
+      "currentPassword": "اوسنی پټنوم",
+      "newPassword": "نوی پټنوم",
+      "confirmPassword": "نوی پټنوم تایید کړئ",
+      "newEmail": "نوی ننوتلو برېښنالیک",
+      "updatePassword": "پټنوم تازه کړئ",
+      "updateEmail": "د ننوتلو برېښنالیک تازه کړئ",
+      "passwordUpdated": "پټنوم تازه شو",
+      "emailUpdated": "د ننوتلو برېښنالیک تازه شو"
     },
     "login": {
       "title": "د مدیریت ننوتل",

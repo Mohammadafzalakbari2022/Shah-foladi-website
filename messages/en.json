@@ -335,10 +335,12 @@
       "blog": "Blog",
       "gallery": "Gallery",
       "hero": "Hero slides",
+      "account": "Account",
       "settings": "Settings"
     },
     "header": {
       "signedInAs": "Signed in as",
+      "account": "Account",
       "viewWebsite": "View website",
       "signOut": "Sign out",
       "toggleMenu": "Toggle menu"
@@ -444,6 +446,24 @@
       "appearance": "Appearance",
       "glassLook": "Glassy look",
       "glassLookHint": "When enabled, the public website uses frosted glass surfaces (iPhone-style blur and translucency). When off, the current solid look is kept."
+    },
+    "account": {
+      "title": "Account",
+      "description": "Manage your admin login email and password.",
+      "loginEmail": "Current login email",
+      "noEmail": "No email on file",
+      "changePassword": "Change password",
+      "changePasswordHint": "Enter your current password, then choose a new password (at least 8 characters).",
+      "changeEmail": "Change login email",
+      "changeEmailHint": "Updates the email you use to sign in. You must enter your current password to confirm.",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "newEmail": "New login email",
+      "updatePassword": "Update password",
+      "updateEmail": "Update login email",
+      "passwordUpdated": "Password updated",
+      "emailUpdated": "Login email updated"
     },
     "login": {
       "title": "Admin login",

@@ -17,6 +17,9 @@ export function AdminHeader({ email }: { email: string }) {
       </div>
       <div className="flex flex-wrap items-center gap-3 ps-12 lg:ps-0">
         <AdminLocaleSwitcher />
+        <Link href="/admin/account" className="text-sm underline-offset-4 hover:underline">
+          {t("account")}
+        </Link>
         <Link href={`/${locale}`} target="_blank" className="text-sm underline-offset-4 hover:underline">
           {t("viewWebsite")}
         </Link>

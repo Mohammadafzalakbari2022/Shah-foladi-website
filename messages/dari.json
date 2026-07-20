@@ -317,6 +317,7 @@
       "blog": "بلاگ",
       "gallery": "گالری",
       "hero": "اسلایدهای هیرو",
+      "account": "حساب",
       "settings": "تنظیمات",
       "upcomingTours": "Upcoming tours",
       "services": "Services",
@@ -325,6 +326,7 @@
     },
     "header": {
       "signedInAs": "وارد شده به عنوان",
+      "account": "حساب",
       "viewWebsite": "مشاهده وب‌سایت",
       "signOut": "خروج",
       "toggleMenu": "باز/بسته کردن منو"
@@ -414,6 +416,24 @@
       "appearance": "ظاهر",
       "glassLook": "حالت شیشه‌ای",
       "glassLookHint": "در صورت فعال بودن، وب‌سایت عمومی سطوح شیشه‌ای مات (مانند آیفون) دارد. در صورت خاموش بودن، ظاهر فعلی حفظ می‌شود."
+    },
+    "account": {
+      "title": "حساب",
+      "description": "ایمیل و رمز ورود مدیریت خود را مدیریت کنید.",
+      "loginEmail": "ایمیل ورود فعلی",
+      "noEmail": "ایمیل ثبت نشده",
+      "changePassword": "تغییر رمز عبور",
+      "changePasswordHint": "رمز فعلی را وارد کنید، سپس رمز جدید (حداقل ۸ کاراکتر) انتخاب کنید.",
+      "changeEmail": "تغییر ایمیل ورود",
+      "changeEmailHint": "ایمیلی که برای ورود استفاده می‌کنید را به‌روز می‌کند. برای تأیید باید رمز فعلی را وارد کنید.",
+      "currentPassword": "رمز فعلی",
+      "newPassword": "رمز جدید",
+      "confirmPassword": "تأیید رمز جدید",
+      "newEmail": "ایمیل ورود جدید",
+      "updatePassword": "به‌روزرسانی رمز",
+      "updateEmail": "به‌روزرسانی ایمیل ورود",
+      "passwordUpdated": "رمز به‌روز شد",
+      "emailUpdated": "ایمیل ورود به‌روز شد"
     },
     "login": {
       "title": "ورود مدیریت",

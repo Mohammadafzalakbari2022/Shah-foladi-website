@@ -18,6 +18,7 @@ import {
   X,
   PanelsTopLeft,
   Star,
+  UserCog,
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -38,6 +39,7 @@ const links = [
   { href: "/admin/blog", key: "blog", icon: BookOpen },
   { href: "/admin/gallery", key: "gallery", icon: Images },
   { href: "/admin/agreements", key: "agreements", icon: FileText },
+  { href: "/admin/account", key: "account", icon: UserCog },
   { href: "/admin/settings", key: "settings", icon: Settings },
 ] as const;
 
