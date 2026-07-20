@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/admin/auth";
-import { friendlyImageProcessError, validateImageFile } from "@/lib/admin/image-upload-validation";
-import { processHeroUpload } from "@/lib/admin/image-process";
+import { friendlyImageProcessError, validateImageFileAsync } from "@/lib/admin/image-upload-validation";
+import { processHeroUpload, processSanitizedUpload } from "@/lib/admin/image-process";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type StorageBucket = "gallery" | "brand" | "journey";
@@ -20,22 +20,26 @@ export async function uploadToBucket(
     return { ok: false as const, error: "File must be under 20 MB" };
   }
 
-  const validated = validateImageFile(file, bucket);
+  const validated = await validateImageFileAsync(file, bucket);
   if (!validated.ok) return { ok: false as const, error: validated.error };
-  const contentType = validated.contentType;
 
-  const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-  const path = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+  try {
+    const { buffer, contentType, ext } = await processSanitizedUpload(file);
+    const path = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+    const body = new Uint8Array(buffer);
+    const { error } = await supabase.storage.from(bucket).upload(path, body, {
+      contentType,
+      upsert: false,
+    });
 
-  const { error } = await supabase.storage.from(bucket).upload(path, file, {
-    contentType,
-    upsert: false,
-  });
+    if (error) return { ok: false as const, error: error.message };
 
-  if (error) return { ok: false as const, error: error.message };
-
-  const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-  return { ok: true as const, url: data.publicUrl };
+    const { data } = supabase.storage.from(bucket).getPublicUrl(path);
+    return { ok: true as const, url: data.publicUrl };
+  } catch (err) {
+    const raw = err instanceof Error ? err.message : "Image processing failed";
+    return { ok: false as const, error: friendlyImageProcessError(raw) };
+  }
 }
 
 export async function uploadAdminFile(file: File, bucket: StorageBucket) {
@@ -55,7 +59,7 @@ export async function uploadHeroImage(file: File) {
     return { ok: false as const, error: "File must be under 20 MB" };
   }
 
-  const validated = validateImageFile(file, "gallery");
+  const validated = await validateImageFileAsync(file, "gallery");
   if (!validated.ok) return { ok: false as const, error: validated.error };
 
   try {

@@ -1,4 +1,5 @@
 import "server-only";
+import { timingSafeEqual } from "crypto";
 import { createServiceClient } from "@/lib/supabase/admin";
 import {
   extractAmountCurrency,
@@ -54,7 +55,7 @@ export async function processHesabPayWebhook(rawBody: string, headers: Headers):
   }
 
   if (!verified && config.webhookSecret && signature) {
-    verified = signature === config.webhookSecret;
+    verified = safeEqual(signature, config.webhookSecret);
   }
 
   if (!verified) {
@@ -181,6 +182,13 @@ export async function processHesabPayWebhook(rawBody: string, headers: Headers):
     .eq("provider_event_id", eventId);
 
   return { ok: true, status: 200 };
+}
+
+function safeEqual(a: string, b: string): boolean {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  if (left.length !== right.length) return false;
+  return timingSafeEqual(left, right);
 }
 
 export async function reconcilePendingPayment(attemptId: string): Promise<boolean> {

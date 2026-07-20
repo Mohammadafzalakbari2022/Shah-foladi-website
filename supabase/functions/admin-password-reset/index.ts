@@ -7,7 +7,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-edge-secret",
 };
 
 function json(body: unknown, status = 200) {
@@ -25,9 +25,28 @@ async function sha256(text: string) {
     .join("");
 }
 
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function isRateLimited(key: string, max: number, windowMs: number): boolean {
+  const now = Date.now();
+  const bucket = rateBuckets.get(key);
+  if (!bucket || bucket.resetAt <= now) {
+    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return false;
+  }
+  bucket.count += 1;
+  return bucket.count > max;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ ok: false, error: "Method not allowed" }, 405);
+
+  const edgeSecret = Deno.env.get("ADMIN_EDGE_SECRET")?.trim();
+  const providedSecret = req.headers.get("x-admin-edge-secret")?.trim();
+  if (!edgeSecret || providedSecret !== edgeSecret) {
+    return json({ ok: false, error: "Unauthorized" }, 401);
+  }
 
   try {
     const payload = await req.json();
@@ -39,6 +58,15 @@ Deno.serve(async (req) => {
     if (action === "request") {
       const email = String(payload.email ?? "").trim().toLowerCase();
       if (!email) return json({ ok: false, error: "Email is required." }, 400);
+
+      if (isRateLimited(`pwreset:${email}`, 5, 15 * 60 * 1000)) {
+        return json({
+          ok: true,
+          mode: "otp",
+          message:
+            "If this email is registered as an admin, a reset code has been sent to the company inbox.",
+        });
+      }
 
       const { data: adminRow } = await admin
         .from("admin_users")

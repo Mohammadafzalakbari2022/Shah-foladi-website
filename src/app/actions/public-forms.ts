@@ -1,14 +1,12 @@
 "use server";
 
+import { isPublicFormRateLimited } from "@/lib/admin/form-rate-limit";
 import { notifyAdminNewContact } from "@/lib/admin/notify";
-import { getSiteSettings } from "@/lib/site-settings";
-import { createClient } from "@/lib/supabase/server";
+import { validateContactFields, validateReviewFields } from "@/lib/public-form-validation";
+import { getNotificationEmail } from "@/lib/site-settings";
+import { createServiceClient, hasServiceRole } from "@/lib/supabase/admin";
 
 export type PublicFormResult = { ok: true } | { ok: false; error: string };
-
-function isBlank(value: FormDataEntryValue | null) {
-  return !String(value ?? "").trim();
-}
 
 function readHoneypot(formData: FormData) {
   return String(formData.get("company_website") ?? "").trim();
@@ -19,21 +17,29 @@ export async function submitContactForm(formData: FormData): Promise<PublicFormR
     return { ok: true };
   }
 
-  const fullName = String(formData.get("full_name") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim();
-  const message = String(formData.get("message") ?? "").trim();
-  const phone = String(formData.get("phone") ?? "").trim() || null;
-  const subject = String(formData.get("subject") ?? "").trim() || null;
+  const validated = validateContactFields({
+    fullName: String(formData.get("full_name") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    message: String(formData.get("message") ?? ""),
+    phone: String(formData.get("phone") ?? "").trim() || null,
+    subject: String(formData.get("subject") ?? "").trim() || null,
+  });
 
-  if (!fullName || !email || !message) {
-    return { ok: false, error: "missing_fields" };
+  if (!validated.ok) {
+    return { ok: false, error: validated.error };
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { ok: false, error: "invalid_email" };
+  const { fullName, email, phone, subject, message } = validated.value;
+
+  if (await isPublicFormRateLimited("contact_submissions", "email", email)) {
+    return { ok: false, error: "rate_limited" };
   }
 
-  const supabase = await createClient();
+  if (!hasServiceRole()) {
+    return { ok: false, error: "submit_failed" };
+  }
+
+  const supabase = createServiceClient();
   const { error } = await supabase.from("contact_submissions").insert({
     full_name: fullName,
     email,
@@ -48,14 +54,14 @@ export async function submitContactForm(formData: FormData): Promise<PublicFormR
     return { ok: false, error: "submit_failed" };
   }
 
-  const settings = await getSiteSettings();
+  const settings = await getNotificationEmail();
   await notifyAdminNewContact({
     fullName,
     email,
     phone,
     subject,
     message,
-    notificationEmail: settings.notification_email,
+    notificationEmail: settings,
     telegramBotToken: process.env.TELEGRAM_BOT_TOKEN ?? null,
     telegramChatId: process.env.TELEGRAM_CHAT_ID ?? null,
   });
@@ -68,17 +74,29 @@ export async function submitVisitorReview(formData: FormData): Promise<PublicFor
     return { ok: true };
   }
 
-  const fullName = String(formData.get("full_name") ?? "").trim();
-  const country = String(formData.get("country") ?? "").trim() || null;
-  const reviewText = String(formData.get("review_text") ?? "").trim();
   const ratingRaw = Number(formData.get("rating"));
-  const rating = Number.isFinite(ratingRaw) ? Math.min(5, Math.max(1, Math.round(ratingRaw))) : 0;
+  const validated = validateReviewFields({
+    fullName: String(formData.get("full_name") ?? ""),
+    country: String(formData.get("country") ?? "").trim() || null,
+    reviewText: String(formData.get("review_text") ?? ""),
+    rating: ratingRaw,
+  });
 
-  if (!fullName || !reviewText || rating < 1) {
-    return { ok: false, error: "missing_fields" };
+  if (!validated.ok) {
+    return { ok: false, error: validated.error };
   }
 
-  const supabase = await createClient();
+  const { fullName, country, reviewText, rating } = validated.value;
+
+  if (await isPublicFormRateLimited("visitor_reviews", "full_name", fullName)) {
+    return { ok: false, error: "rate_limited" };
+  }
+
+  if (!hasServiceRole()) {
+    return { ok: false, error: "submit_failed" };
+  }
+
+  const supabase = createServiceClient();
   const { error } = await supabase.from("visitor_reviews").insert({
     full_name: fullName,
     country,

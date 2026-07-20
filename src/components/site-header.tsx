@@ -24,13 +24,11 @@ const HEADER_GAP = "gap-0";
 export function SiteHeader({
   brandMark,
   packages = [],
-  upcoming = [],
   destinations = [],
   catalog = [],
 }: {
   brandMark: ReactNode;
   packages?: NavTourItem[];
-  upcoming?: NavTourItem[];
   destinations?: NavTourItem[];
   catalog?: CatalogItem[];
 }) {

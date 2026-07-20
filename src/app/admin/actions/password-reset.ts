@@ -6,6 +6,7 @@ import { createServiceClient, hasServiceRole } from "@/lib/supabase/admin";
 import { getSiteUrl } from "@/lib/seo";
 import { getResendFromAddress } from "@/lib/resend";
 import { env } from "@/lib/env";
+import { isRateLimited } from "@/lib/request-rate-limit";
 
 function hashOtp(code: string) {
   return createHash("sha256").update(code).digest("hex");
@@ -53,11 +54,17 @@ async function sendResetEmail(to: string[], code: string) {
 }
 
 async function callResetEdgeFunction(body: Record<string, unknown>) {
+  const secret = process.env.ADMIN_EDGE_SECRET?.trim();
+  if (!secret) {
+    return { ok: false, error: "Edge reset unavailable." } as const;
+  }
+
   const res = await fetch(`${env.supabaseUrl}/functions/v1/admin-password-reset`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${env.supabaseAnonKey}`,
+      "x-admin-edge-secret": secret,
     },
     body: JSON.stringify(body),
   });
@@ -76,10 +83,7 @@ export async function requestAdminPasswordReset(emailRaw: string) {
   const email = emailRaw.trim().toLowerCase();
   if (!email) return { ok: false as const, error: "Email is required." };
 
-  const supabase = await createClient();
-  const { data: isAdmin } = await supabase.rpc("is_admin_email", { check_email: email });
-
-  if (!isAdmin) {
+  if (isRateLimited(`pwreset:${email}`, 5, 15 * 60 * 1000)) {
     return {
       ok: true as const,
       message: "If this email is registered as an admin, a reset code has been sent to the company inbox.",
@@ -151,7 +155,7 @@ export async function requestAdminPasswordReset(emailRaw: string) {
   const local = await sendOtpViaVercel();
   if (local) return local;
 
-  // Next: Supabase Edge Function (needs RESEND_API_KEY in Edge Function secrets)
+  // Next: Supabase Edge Function (requires ADMIN_EDGE_SECRET + RESEND_API_KEY in Edge secrets)
   try {
     const edge = await callResetEdgeFunction({ action: "request", email });
     if (edge.ok) {
@@ -167,6 +171,7 @@ export async function requestAdminPasswordReset(emailRaw: string) {
     // fall through to Supabase Auth link
   }
 
+  const supabase = await createClient();
   const siteUrl = getSiteUrl();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${siteUrl}/admin/reset-password`,

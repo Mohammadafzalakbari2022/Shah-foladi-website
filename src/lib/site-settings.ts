@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import { CMS_CACHE_SECONDS } from "@/lib/cache-config";
 import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
+import { createServiceClient, hasServiceRole } from "@/lib/supabase/admin";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { BRAND_COLORS } from "@/lib/brand";
 import { brandAccent, brandPrimary, brandSecondary } from "@/lib/colors";
@@ -92,10 +93,18 @@ const defaults: SiteSettings = {
   hesabpay_enabled: false,
 };
 
+/** Columns safe for anon/public reads — excludes notification_email. */
+const PUBLIC_SETTINGS_SELECT =
+  "id,whatsapp,phone,email,address_en,address_dari,address_pashto,logo_url,primary_color,secondary_color,accent_color,telegram_url,social_tiktok,social_instagram,social_facebook,social_x,social_youtube,social_linkedin,tripadvisor_url,google_reviews_url,about_teaser_en,about_teaser_dari,about_teaser_pashto,why_us,testimonials,glass_look_enabled,payment_bank_name,payment_account_name,payment_account_number,payment_iban,payment_swift,payment_currency,payment_instructions_en,payment_instructions_dari,payment_instructions_pashto,payment_whatsapp_note_en,hesabpay_enabled";
+
 async function fetchSiteSettings(): Promise<SiteSettings> {
   try {
     const supabase = createPublicClient();
-    const { data } = await supabase.from("site_settings").select("*").eq("id", 1).maybeSingle();
+    const { data } = await supabase
+      .from("site_settings")
+      .select(PUBLIC_SETTINGS_SELECT)
+      .eq("id", 1)
+      .maybeSingle();
     if (!data) return defaults;
 
     return {
@@ -107,6 +116,7 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
       glass_look_enabled: Boolean(data.glass_look_enabled),
       payment_currency: data.payment_currency || defaults.payment_currency,
       hesabpay_enabled: Boolean(data.hesabpay_enabled),
+      notification_email: null,
     };
   } catch {
     return defaults;
@@ -120,6 +130,28 @@ const getCachedSiteSettings = unstable_cache(fetchSiteSettings, ["cms-site-setti
 
 /** Cross-request Data Cache + per-request React.cache dedupe. Cookie-free. */
 export const getSiteSettings = cache(() => getCachedSiteSettings());
+
+/** Internal notification inbox — service role only. */
+export async function getNotificationEmail(): Promise<string | null> {
+  if (!hasServiceRole()) return null;
+  try {
+    const admin = createServiceClient();
+    const { data } = await admin
+      .from("site_settings")
+      .select("notification_email")
+      .eq("id", 1)
+      .maybeSingle();
+    return data?.notification_email?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+/** Admin panel: public settings plus internal notification inbox. */
+export async function getAdminSiteSettings(): Promise<SiteSettings> {
+  const settings = await getSiteSettings();
+  return { ...settings, notification_email: await getNotificationEmail() };
+}
 
 /**
  * CSS variables applied site-wide. Defaults = current Peace Hope brand palette.

@@ -19,6 +19,13 @@ const LEGACY_VERCEL_HOST = "shah-foladi-website.vercel.app";
 const APEX_HOST = "shahfoladi.com";
 const LOCALES = "en|dari|ps";
 
+const SECURITY_HEADERS = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+] as const;
+
 /** Retired public sections → current IA (301, locale preserved when present). */
 const legacySectionRedirects = [
   { source: `/:locale(${LOCALES})/hotels`, destination: "/:locale/destinations" },
@@ -78,6 +85,18 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: "/:path*",
+        headers: [...SECURITY_HEADERS],
+      },
+      {
+        source: "/:locale(en|dari|ps)/book/pay/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
+      {
+        source: "/api/payments/:path*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
       {
         source: "/sw.js",
         headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }],

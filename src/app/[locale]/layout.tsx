@@ -65,7 +65,7 @@ export default async function LocaleLayout({
   const messages = await getMessages();
   const [settings, nav] = await Promise.all([getSiteSettings(), getCachedNavCatalog()]);
   const cssVars = siteSettingsCssVars(settings);
-  const { packages: navPackages, upcoming: navUpcoming, destinations: navDestinations, catalog: headerCatalog } =
+  const { packages: navPackages, destinations: navDestinations, catalog: headerCatalog } =
     nav;
   const headerLogo = resolveHeaderLogo(settings.logo_url);
 
@@ -91,7 +91,6 @@ export default async function LocaleLayout({
           <SiteHeader
             brandMark={<BrandMark src={headerLogo} />}
             packages={navPackages}
-            upcoming={navUpcoming}
             destinations={navDestinations}
             catalog={headerCatalog}
           />

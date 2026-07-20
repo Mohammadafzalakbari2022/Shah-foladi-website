@@ -2,11 +2,11 @@ import { NextResponse } from "next/server";
 import { createHesabPayAttempt, PaymentServiceError } from "@/lib/payments/payment-service";
 import type { Locale } from "@/i18n/config";
 import { locales } from "@/i18n/config";
+import { clientIpFromHeaders, isRateLimited } from "@/lib/request-rate-limit";
 
 export const dynamic = "force-dynamic";
 
 type CreateBody = {
-  bookingId?: string;
   paymentAccessToken?: string;
   locale?: string;
   idempotencyKey?: string;
@@ -14,6 +14,11 @@ type CreateBody = {
 };
 
 export async function POST(request: Request) {
+  const ip = clientIpFromHeaders(request.headers);
+  if (isRateLimited(`pay-create:ip:${ip}`, 20, 15 * 60 * 1000)) {
+    return NextResponse.json({ ok: false, error: "Too many requests" }, { status: 429, headers: noStore() });
+  }
+
   let body: CreateBody;
   try {
     body = (await request.json()) as CreateBody;
@@ -21,22 +26,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Invalid request" }, { status: 400, headers: noStore() });
   }
 
-  const locale = locales.includes(body.locale as Locale) ? (body.locale as Locale) : "en";
-
-  let bookingId = body.bookingId;
-  if (!bookingId && body.paymentAccessToken) {
-    const { loadBookingByAccessToken } = await import("@/lib/payments/payment-service");
-    const booking = await loadBookingByAccessToken(body.paymentAccessToken);
-    bookingId = booking?.id;
+  const token = body.paymentAccessToken?.trim();
+  if (!token) {
+    return NextResponse.json({ ok: false, error: "Payment access token required" }, { status: 400, headers: noStore() });
   }
 
-  if (!bookingId) {
+  if (isRateLimited(`pay-create:token:${token}`, 8, 15 * 60 * 1000)) {
+    return NextResponse.json({ ok: false, error: "Too many requests" }, { status: 429, headers: noStore() });
+  }
+
+  const locale = locales.includes(body.locale as Locale) ? (body.locale as Locale) : "en";
+
+  const { loadBookingByAccessToken } = await import("@/lib/payments/payment-service");
+  const booking = await loadBookingByAccessToken(token);
+  if (!booking) {
     return NextResponse.json({ ok: false, error: "Booking not found" }, { status: 404, headers: noStore() });
   }
 
   try {
     const { checkoutUrl, publicReference } = await createHesabPayAttempt({
-      bookingId,
+      bookingId: booking.id,
       locale,
       idempotencyKey: body.idempotencyKey,
       payAmountMajor: body.payAmount,

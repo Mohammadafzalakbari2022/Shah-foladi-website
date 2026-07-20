@@ -1,19 +1,51 @@
 "use server";
 
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
-import { getSiteSettings } from "@/lib/site-settings";
+import { isPublicFormRateLimited } from "@/lib/admin/form-rate-limit";
 import { notifyAdminNewBooking } from "@/lib/admin/notify";
 import { parseOfferSelectValue } from "@/lib/booking-offers";
 import { fetchCatalogPriceForBooking } from "@/lib/payments/catalog-price";
 import type { PaymentCurrency } from "@/lib/payments/money";
+import { validateBookingFields } from "@/lib/public-form-validation";
+import { getNotificationEmail } from "@/lib/site-settings";
+import { createServiceClient, hasServiceRole } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { clientIpFromHeaders, isRateLimited } from "@/lib/request-rate-limit";
 import { actionFail, actionOk } from "@/lib/admin/action-result";
 
 export async function submitBookingRequest(formData: FormData) {
-  const supabase = (await import("@/lib/supabase/server")).createClient;
-  const client = await supabase();
+  if (!hasServiceRole()) {
+    return { ok: false as const, error: "Booking is temporarily unavailable. Please try again later." };
+  }
 
-  const settings = await getSiteSettings();
+  const headerStore = await headers();
+  const ip = clientIpFromHeaders(headerStore);
+  if (isRateLimited(`booking:ip:${ip}`, 10, 15 * 60 * 1000)) {
+    return { ok: false as const, error: "Too many booking attempts. Please wait and try again." };
+  }
+
+  const validated = validateBookingFields({
+    fullName: String(formData.get("full_name") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    phone: String(formData.get("phone") ?? ""),
+    message: String(formData.get("message") ?? "").trim() || null,
+    travelers: Number(formData.get("travelers") || 1),
+  });
+
+  if (!validated.ok) {
+    return { ok: false as const, error: "Please check your details and try again." };
+  }
+
+  const { fullName, email, phone, message, travelers } = validated.value;
+
+  if (await isPublicFormRateLimited("booking_requests", "email", email)) {
+    return { ok: false as const, error: "Too many booking attempts. Please wait and try again." };
+  }
+
+  const catalogClient = await createClient();
+  const admin = createServiceClient();
   const rawRef = String(formData.get("reference") || "").trim();
 
   let referenceType = "general";
@@ -30,7 +62,7 @@ export async function submitBookingRequest(formData: FormData) {
       referenceType = parsed.kind;
       referenceSlug = parsed.slug;
       if (parsed.kind === "package") {
-        const { data } = await client
+        const { data } = await catalogClient
           .from("packages")
           .select("reference_code, title_en")
           .eq("slug", parsed.slug)
@@ -38,7 +70,7 @@ export async function submitBookingRequest(formData: FormData) {
         referenceCode = data?.reference_code ?? null;
         referenceTitle = data?.title_en ?? parsed.slug;
       } else if (parsed.kind === "service") {
-        const { data } = await client
+        const { data } = await catalogClient
           .from("services")
           .select("reference_code, title_en")
           .eq("slug", parsed.slug)
@@ -46,7 +78,7 @@ export async function submitBookingRequest(formData: FormData) {
         referenceCode = data?.reference_code ?? null;
         referenceTitle = data?.title_en ?? parsed.slug;
       } else {
-        const { data } = await client
+        const { data } = await catalogClient
           .from("tour_departures")
           .select("reference_code, title_en, start_date")
           .eq("slug", parsed.slug)
@@ -57,7 +89,7 @@ export async function submitBookingRequest(formData: FormData) {
           : parsed.slug;
       }
 
-      const catalog = await fetchCatalogPriceForBooking(client, referenceType, referenceSlug);
+      const catalog = await fetchCatalogPriceForBooking(catalogClient, referenceType, referenceSlug);
       if (catalog) {
         referencePriceMinor = catalog.price_minor;
         referencePriceCurrency = catalog.currency;
@@ -68,20 +100,17 @@ export async function submitBookingRequest(formData: FormData) {
     referenceTitle = "Custom / not sure yet";
   }
 
-  const fullName = String(formData.get("full_name"));
-  const email = String(formData.get("email"));
-  const phone = String(formData.get("phone"));
   const travelDate = String(formData.get("travel_date") || "") || null;
   const bookingId = crypto.randomUUID();
   const paymentAccessToken = crypto.randomUUID();
 
-  const { error } = await client.from("booking_requests").insert({
+  const { error } = await admin.from("booking_requests").insert({
     id: bookingId,
     full_name: fullName,
     email,
     phone,
     travel_date: travelDate,
-    travelers: Number(formData.get("travelers") || 1),
+    travelers,
     nationality: String(formData.get("nationality") || "") || null,
     preferred_language: String(formData.get("preferred_language") || "") || null,
     payment_notes: String(formData.get("payment_notes") || "") || null,
@@ -89,7 +118,7 @@ export async function submitBookingRequest(formData: FormData) {
     reference_slug: referenceSlug,
     reference_code: referenceCode,
     reference_title: referenceTitle,
-    message: String(formData.get("message") || "") || null,
+    message,
     status: "new",
     admin_seen: false,
     agreement_accepted_at: new Date().toISOString(),
@@ -98,6 +127,7 @@ export async function submitBookingRequest(formData: FormData) {
     reference_price_currency: referencePriceCurrency,
     quoted_amount_minor: referencePriceMinor,
     quoted_currency: referencePriceCurrency,
+    payment_status: "unpaid",
   });
 
   if (error) return { ok: false as const, error: error.message };
@@ -111,7 +141,7 @@ export async function submitBookingRequest(formData: FormData) {
     referenceTitle,
     nationality: String(formData.get("nationality") || "") || null,
     preferredLanguage: String(formData.get("preferred_language") || "") || null,
-    notificationEmail: settings.notification_email,
+    notificationEmail: await getNotificationEmail(),
     telegramBotToken: process.env.TELEGRAM_BOT_TOKEN ?? null,
     telegramChatId: process.env.TELEGRAM_CHAT_ID ?? null,
   });

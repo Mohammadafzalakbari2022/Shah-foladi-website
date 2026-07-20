@@ -292,7 +292,7 @@ export const ImageUploadField = forwardRef<
           type="file"
           accept={
             bucket === "brand"
-              ? "image/jpeg,image/png,image/webp,image/gif,image/svg+xml,.jpg,.jpeg,.png,.webp,.gif,.svg"
+              ? "image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif"
               : "image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif"
           }
           required={required && !isUsableImageUrl(url)}

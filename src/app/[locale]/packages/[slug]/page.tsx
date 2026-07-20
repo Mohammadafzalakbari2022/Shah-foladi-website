@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { CmsMediaImage } from "@/components/cms-media-image";
 import { isUsableImageUrl } from "@/lib/cms-media";
 import { notFound } from "next/navigation";

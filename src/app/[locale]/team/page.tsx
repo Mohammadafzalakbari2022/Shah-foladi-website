@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import { localizedField } from "@/lib/content";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { getCachedTeamMembers } from "@/lib/cms-pages";
 import type { Locale } from "@/i18n/config";

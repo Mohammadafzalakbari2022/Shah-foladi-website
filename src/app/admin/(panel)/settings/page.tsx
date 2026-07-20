@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/admin/auth";
-import { getSiteSettings } from "@/lib/site-settings";
+import { getAdminSiteSettings } from "@/lib/site-settings";
 import { getSiteUrl } from "@/lib/seo";
 import { brandAccent, brandPrimary, brandSecondary } from "@/lib/colors";
 import { updateSiteSettings } from "@/app/admin/actions/settings";
@@ -11,7 +11,7 @@ import { SiteLogoUploadForm } from "@/components/admin/site-logo-upload-form";
 
 export default async function AdminSettingsPage() {
   const { supabase } = await requireAdmin();
-  const s = await getSiteSettings();
+  const s = await getAdminSiteSettings();
   const { data: hesab } = await supabase.from("hesabpay_settings").select("*").eq("id", 1).maybeSingle();
   const t = await getTranslations("admin.settings");
   const webhookUrl = `${getSiteUrl()}/api/payments/hesabpay/webhook`;
