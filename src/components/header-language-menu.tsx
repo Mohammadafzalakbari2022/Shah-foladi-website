@@ -131,8 +131,25 @@ export function HeaderLanguageMenu({ compact = false }: { compact?: boolean }) {
 
   function chooseSiteLanguage(next: Locale) {
     setOpen(false);
+    const hadGoogleTranslation = Boolean(googleTarget ?? readGoogleTranslateTarget());
+
     clearGoogleTranslateTarget();
     setGoogleTarget(null);
+
+    try {
+      localStorage.setItem(GOOGLE_TRANSLATE_MANUAL_KEY, "1");
+    } catch {
+      // ignore
+    }
+
+    // Google Translate mutates the DOM; clearing the cookie alone is not enough.
+    if (hadGoogleTranslation) {
+      const url = new URL(window.location.href);
+      url.pathname = `/${next}${pathname === "/" ? "" : pathname}`;
+      window.location.assign(url.toString());
+      return;
+    }
+
     startTransition(() => {
       router.replace(pathname, { locale: next });
     });
