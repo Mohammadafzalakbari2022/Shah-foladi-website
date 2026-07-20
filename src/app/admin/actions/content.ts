@@ -456,14 +456,15 @@ export async function updateContentImage(
   return actionOk(imageUrl ? "Image saved" : "Image removed");
 }
 
-/** Save only a destination highlight image — never touches titles/summaries. */
+/** Save or clear a destination highlight image — never touches titles/summaries. */
 export async function updateAttractionImage(attractionId: string, formData: FormData): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
   if (!attractionId) return actionFail("Missing highlight id.");
 
-  const imageUrl = normalizeStoredImageUrl(String(formData.get("image_url") ?? "").trim());
-  if (!imageUrl) {
-    return actionFail("Please upload an image first, wait for the upload to finish, then click Save image.");
+  const rawUrl = String(formData.get("image_url") ?? "").trim();
+  const imageUrl = rawUrl ? normalizeStoredImageUrl(rawUrl) : null;
+  if (rawUrl && !imageUrl) {
+    return actionFail("Invalid image URL. Please upload again and click Save image.");
   }
 
   const { data: previous } = await supabase
@@ -482,16 +483,19 @@ export async function updateAttractionImage(attractionId: string, formData: Form
   if (error) return actionFail(error.message);
   if (!updated?.length) return actionFail("Update failed — highlight not found or permission denied.");
 
-  const saved = updated[0]?.image_url as string | undefined;
-  if (!saved || saved !== imageUrl) {
+  const saved = (updated[0] as { image_url?: string | null }).image_url ?? null;
+  if (imageUrl && saved !== imageUrl) {
     return actionFail("Image URL was not saved correctly. Please try again.");
+  }
+  if (!imageUrl && saved) {
+    return actionFail("Image was not removed correctly. Please try again.");
   }
 
   await cleanupReplacedCmsImage(supabase, previousUrl, saved);
 
   revalidatePath("/admin/destinations");
   revalidateContentTable("destinations");
-  return actionOk("Highlight image saved");
+  return actionOk(imageUrl ? "Highlight image saved" : "Highlight image removed");
 }
 
 /** Replace only the gallery file for an existing row. */
@@ -740,13 +744,6 @@ export async function updateHeroSlideText(id: string, formData: FormData): Promi
   revalidateCms([CACHE_TAGS.hero, CACHE_TAGS.homepage]);
   revalidatePublicPaths("/");
   return actionOk("Hero slide saved");
-}
-
-/** @deprecated Prefer createHeroSlide / updateHeroSlideText — kept for any lingering callers. */
-export async function upsertHeroSlide(formData: FormData, id?: string): Promise<ActionResult> {
-  const slideId = id || String(formData.get("id") ?? "") || undefined;
-  if (slideId) return updateHeroSlideText(slideId, formData);
-  return createHeroSlide(formData);
 }
 
 export async function deleteHeroSlide(id: string): Promise<ActionResult> {

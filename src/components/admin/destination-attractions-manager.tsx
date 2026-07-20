@@ -57,13 +57,18 @@ function AttractionImageForm({
     startTransition(async () => {
       const fd = new FormData();
       const url = ensureUploadFieldInFormData(fd, imageRef.current);
-      const check = requireUsableUploadUrl(url, "highlight image");
-      if (!check.ok) {
-        feedback.error("Image required", check.error);
-        return;
+      // Empty URL is allowed — clears the highlight image and deletes the old storage file.
+      if (url) {
+        const check = requireUsableUploadUrl(url, "highlight image");
+        if (!check.ok) {
+          feedback.error("Image required", check.error);
+          return;
+        }
+      } else {
+        fd.set("image_url", "");
       }
       const ok = await feedback.run(() => updateAttractionImage(attractionId, fd), {
-        successMessage: "Highlight image saved",
+        successMessage: url ? "Highlight image saved" : "Highlight image removed",
       });
       if (ok) {
         imageRef.current?.markSaved();
@@ -80,7 +85,7 @@ function AttractionImageForm({
         key={attractionId}
         label="Highlight image"
         defaultUrl={imageUrl}
-        hint="Upload, wait for “ready to save”, then Save image. Does not change titles."
+        hint="Upload, wait for “ready to save”, then Save image. Clear + Save image removes the photo."
         allowClear
         showSaveHint
         onUploadingChange={setUploading}

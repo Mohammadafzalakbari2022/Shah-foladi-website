@@ -3,6 +3,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { validateImageFile } from "@/lib/admin/image-upload-validation";
+import { removeUnsavedUploadedFile } from "@/lib/admin/storage-cleanup";
 import { isUsableImageUrl } from "@/lib/cms-media";
 import { cn } from "@/lib/utils";
 
@@ -92,6 +93,7 @@ export const ImageUploadField = forwardRef<
   const hiddenRef = useRef<HTMLInputElement>(null);
   /** Authoritative URL for form submit — hidden inputs can be empty while React state has the URL. */
   const urlRef = useRef(defaultUrl);
+  const savedUrlRef = useRef(defaultUrl);
   const blobRef = useRef<string | null>(null);
   const dirtyRef = useRef(false);
   const uploadingRef = useRef(false);
@@ -108,11 +110,26 @@ export const ImageUploadField = forwardRef<
     if (hiddenRef.current) hiddenRef.current.value = next;
   };
 
+  /** Drop a Storage file that was uploaded but never saved to the DB. Never touches the saved URL. */
+  const discardUnsavedUpload = async (candidate: string) => {
+    const target = candidate.trim();
+    const saved = savedUrlRef.current.trim();
+    if (!target || target === saved) return;
+    try {
+      const supabase = createClient();
+      await removeUnsavedUploadedFile(supabase, target, saved);
+    } catch {
+      // Best-effort — orphan sweep can catch leftovers later.
+    }
+  };
+
   useImperativeHandle(ref, () => ({
     getUrl: () => readStoredUrl(),
     isUploading: () => uploadingRef.current,
     isDirty: () => dirtyRef.current,
     markSaved: () => {
+      const current = readStoredUrl();
+      savedUrlRef.current = current;
       setDirty(false);
       dirtyRef.current = false;
       justUploadedRef.current = false;
@@ -128,6 +145,7 @@ export const ImageUploadField = forwardRef<
   useEffect(() => {
     if (dirtyRef.current) return;
     urlRef.current = defaultUrl;
+    savedUrlRef.current = defaultUrl;
     setUrl(defaultUrl);
     setPreview(defaultUrl);
     setDirty(false);
@@ -215,6 +233,8 @@ export const ImageUploadField = forwardRef<
   };
 
   const clearImage = () => {
+    const current = readStoredUrl();
+    void discardUnsavedUpload(current);
     justUploadedRef.current = false;
     applyUrl("", true);
     setError(null);
@@ -330,6 +350,14 @@ export const ImageUploadField = forwardRef<
 
             const previousUrl = readStoredUrl() || url;
 
+            const commitNewUpload = async (nextUrl: string) => {
+              // Drop the previous unsaved upload (A→B without Save) — never the last saved DB URL.
+              if (previousUrl && previousUrl !== nextUrl) {
+                await discardUnsavedUpload(previousUrl);
+              }
+              commitPublicUrl(nextUrl, true);
+            };
+
             try {
               if (heroCrop) {
                 const body = new FormData();
@@ -341,7 +369,7 @@ export const ImageUploadField = forwardRef<
                 });
                 const payload = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
                 if (res.ok && payload.url) {
-                  commitPublicUrl(payload.url, true);
+                  await commitNewUpload(payload.url);
                   return;
                 }
                 justUploadedRef.current = false;
@@ -388,7 +416,7 @@ export const ImageUploadField = forwardRef<
                   });
                   const payload = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
                   if (res.ok && payload.url) {
-                    commitPublicUrl(payload.url, true);
+                    await commitNewUpload(payload.url);
                     return;
                   }
                   setError(payload.error || uploadError.message || "Upload failed. Please try again.");
@@ -403,7 +431,7 @@ export const ImageUploadField = forwardRef<
               }
 
               const { data } = supabase.storage.from(bucket).getPublicUrl(path);
-              commitPublicUrl(data.publicUrl, true);
+              await commitNewUpload(data.publicUrl);
             } catch (err) {
               justUploadedRef.current = false;
               setError(err instanceof Error ? err.message : "Upload failed. Please try again.");
