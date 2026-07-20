@@ -71,7 +71,7 @@ export function DestinationsDropdown({ destinations }: { destinations: NavTourIt
           });
         }}
         className={cn(
-          "nav-trigger flex items-center gap-1 whitespace-nowrap text-[13px] font-semibold tracking-wide transition hover:text-primary",
+          "nav-trigger flex items-center gap-0.5 whitespace-nowrap transition hover:text-primary",
           open ? "nav-trigger-active text-primary" : "",
         )}
         aria-expanded={open}

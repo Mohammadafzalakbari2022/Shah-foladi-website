@@ -164,7 +164,7 @@
     "location": "موقعیت",
     "afghanistan": "افغانستان",
     "translatePage": "ترجمه صفحه",
-    "translateHint": "ترجمه خودکار این صفحه با Google Translate",
+    "translateHint": "بر اساس زبان مرورگر ترجمه خودکار؛ هر زمان زبان دیگری انتخاب کنید",
     "bookNow": "همین حالا رزرو کنید",
     "nights": "شب"
   },

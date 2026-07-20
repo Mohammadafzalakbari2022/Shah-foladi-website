@@ -166,7 +166,7 @@
     "location": "Location",
     "afghanistan": "Afghanistan",
     "translatePage": "Translate page",
-    "translateHint": "Auto-translate this page with Google Translate"
+    "translateHint": "Auto-translates from your browser language; pick another language anytime"
   },
   "reviews": {
     "sectionTitle": "Share your review",

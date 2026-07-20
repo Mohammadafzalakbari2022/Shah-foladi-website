@@ -2,7 +2,15 @@
 
 import { useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { localeToGooglePageLanguage } from "@/lib/google-translate";
+import {
+  browserMatchesSiteLocale,
+  detectBrowserGoogleLanguage,
+  GOOGLE_TRANSLATE_AUTO_KEY,
+  GOOGLE_TRANSLATE_MANUAL_KEY,
+  localeToGooglePageLanguage,
+  readGoogleTranslateTarget,
+  setGoogleTranslateTarget,
+} from "@/lib/google-translate";
 import type { Locale } from "@/i18n/config";
 
 declare global {
@@ -32,12 +40,48 @@ declare global {
 const SCRIPT_ID = "google-translate-script";
 const ELEMENT_ID = "google_translate_element";
 
+function markManualTranslateChoice() {
+  try {
+    localStorage.setItem(GOOGLE_TRANSLATE_MANUAL_KEY, "1");
+  } catch {
+    // ignore storage failures
+  }
+}
+
+function maybeAutoTranslate(pageLanguage: string, siteLocale: Locale): boolean {
+  try {
+    if (localStorage.getItem(GOOGLE_TRANSLATE_MANUAL_KEY) === "1") return false;
+    if (readGoogleTranslateTarget()) return false;
+    if (sessionStorage.getItem(GOOGLE_TRANSLATE_AUTO_KEY) === "1") return false;
+
+    const browserLang = detectBrowserGoogleLanguage();
+    if (browserMatchesSiteLocale(siteLocale, browserLang)) return false;
+    if (browserLang === pageLanguage) return false;
+
+    sessionStorage.setItem(GOOGLE_TRANSLATE_AUTO_KEY, "1");
+    setGoogleTranslateTarget(pageLanguage, browserLang);
+    window.location.reload();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function attachManualChoiceListener() {
+  const combo = document.querySelector<HTMLSelectElement>(".goog-te-combo");
+  if (!combo || combo.dataset.sfBound === "1") return;
+
+  combo.dataset.sfBound = "1";
+  combo.addEventListener("change", markManualTranslateChoice);
+}
+
 export function GoogleTranslateWidget() {
   const locale = useLocale() as Locale;
   const t = useTranslations("common");
 
   useEffect(() => {
     const pageLanguage = localeToGooglePageLanguage(locale);
+    if (maybeAutoTranslate(pageLanguage, locale)) return;
 
     window.googleTranslateElementInit = () => {
       const element = document.getElementById(ELEMENT_ID);
@@ -52,6 +96,8 @@ export function GoogleTranslateWidget() {
         },
         ELEMENT_ID,
       );
+
+      window.setTimeout(attachManualChoiceListener, 0);
     };
 
     if (window.google?.translate?.TranslateElement) {

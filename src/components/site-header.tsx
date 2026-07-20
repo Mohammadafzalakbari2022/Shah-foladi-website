@@ -23,10 +23,7 @@ function itemTitle(item: NavTourItem, locale: Locale) {
 const HEADER_GAP = "gap-0.5"; // 2px below logo, above search
 
 function navLinkClass(active: boolean) {
-  return cn(
-    "nav-trigger whitespace-nowrap text-[13px] font-semibold tracking-wide transition hover:text-primary",
-    active ? "nav-trigger-active text-primary" : "",
-  );
+  return cn("nav-trigger whitespace-nowrap transition hover:text-primary", active && "nav-trigger-active text-primary");
 }
 
 export function SiteHeader({
@@ -133,8 +130,8 @@ export function SiteHeader({
       )}
     >
       {/* Desktop — centered logo + search (Book inside search pill) */}
-      <div className="mx-auto hidden max-w-7xl grid-cols-[1fr_auto_1fr] items-end gap-6 px-4 lg:grid lg:px-6">
-        <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 pb-1">
+      <div className="mx-auto hidden max-w-7xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-1 px-3 lg:grid lg:px-4 xl:gap-2 2xl:gap-3 2xl:px-6">
+        <nav className="flex min-w-0 flex-nowrap items-center justify-end gap-1 pb-1 xl:gap-1.5">
           <Link href="/" className={navLinkClass(pathname === "/" || pathname === "")}>
             {t("nav.home")}
           </Link>
@@ -145,7 +142,13 @@ export function SiteHeader({
           </Link>
         </nav>
 
-        <div className={cn("mx-3 flex w-[360px] flex-col items-center xl:w-[400px]", HEADER_GAP, "pb-1")}>
+        <div
+          className={cn(
+            "mx-0.5 flex w-[min(100%,250px)] shrink-0 flex-col items-center xl:mx-1 xl:w-[300px] 2xl:w-[340px]",
+            HEADER_GAP,
+            "pb-1",
+          )}
+        >
           {brandMark}
           <HeaderSearch
             catalog={catalog}
@@ -162,7 +165,7 @@ export function SiteHeader({
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-start gap-x-4 gap-y-1 pb-1">
+        <div className="flex min-w-0 flex-nowrap items-center justify-start gap-1 pb-1 xl:gap-1.5">
           <div className="relative">
             <button
               type="button"
@@ -204,7 +207,7 @@ export function SiteHeader({
           <Link href="/contact" className={navLinkClass(isActive("/contact"))}>
             {t("nav.contact")}
           </Link>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="header-locale-bar ms-0.5 flex shrink-0 items-center gap-1 xl:ms-1 xl:gap-1.5">
             <LocaleSwitcher current={locale} />
             <GoogleTranslateWidget />
           </div>
@@ -379,7 +382,7 @@ function LocaleSwitcher({ current }: { current: Locale }) {
             router.replace(pathname, { locale: next });
           });
         }}
-        className="appearance-none rounded-full border border-border bg-background py-1.5 pe-7 ps-3 text-xs font-semibold tracking-wide text-foreground outline-none transition hover:border-primary focus:border-primary disabled:opacity-60"
+        className="appearance-none rounded-full border border-border bg-background py-1 pe-6 ps-2 text-[11px] font-semibold text-foreground outline-none transition hover:border-primary focus:border-primary disabled:opacity-60 xl:py-1.5 xl:pe-7 xl:ps-3 xl:text-xs"
         aria-label="Language"
       >
         {(Object.keys(localeShortLabels) as Locale[]).map((locale) => (
