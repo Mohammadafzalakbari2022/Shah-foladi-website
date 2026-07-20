@@ -258,6 +258,7 @@ button.btn-secondary:hover {
 
 .header-locale-bar {
   flex-shrink: 0;
+  align-items: center;
 }
 
 .nav-trigger:hover {
@@ -549,52 +550,41 @@ button.pressable:active {
   }
 }
 
-/* Google Translate widget — compact dropdown beside native locale switcher */
-.google-translate-widget {
-  display: inline-flex;
-  align-items: center;
-  max-width: 100%;
+/* Google Translate — engine hidden off-screen; header uses our own select */
+.sf-translate-engine {
+  position: fixed !important;
+  left: -9999px !important;
+  top: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
 }
 
-#google_translate_element {
-  display: inline-flex;
-  align-items: center;
+.sf-translate-engine .goog-te-gadget,
+.sf-translate-engine .goog-te-combo,
+.sf-translate-engine iframe,
+.sf-translate-engine span {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
 }
 
-#google_translate_element .goog-te-gadget {
-  font-family: inherit !important;
-  color: transparent !important;
-}
-
-#google_translate_element .goog-te-gadget > span {
-  display: none;
-}
-
-#google_translate_element .goog-te-gadget .goog-te-combo {
-  margin: 0;
-  max-width: min(100%, 7.5rem);
-  appearance: none;
-  border-radius: 9999px;
-  border: 1px solid var(--border);
-  background: var(--background);
-  padding: 0.25rem 1.35rem 0.25rem 0.55rem;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.25rem;
-  color: var(--foreground);
-  outline: none;
+.header-translate-select select {
+  width: auto;
+  max-width: 5.75rem;
+  min-width: 4.75rem;
+  cursor: pointer;
 }
 
 @media (min-width: 1280px) {
-  #google_translate_element .goog-te-gadget .goog-te-combo {
-    max-width: 8.5rem;
-    padding: 0.3rem 1.5rem 0.3rem 0.65rem;
-    font-size: 12px;
+  .header-translate-select select {
+    max-width: 6.5rem;
+    min-width: 5.25rem;
   }
-}
-
-#google_translate_element .goog-te-gadget .goog-te-combo:focus {
-  border-color: var(--primary);
 }
 
 /* Hide Google top banner bar */

@@ -58,28 +58,41 @@ export function setGoogleTranslateTarget(pageLanguage: string, targetLanguage: s
   }
 }
 
+export function clearGoogleTranslateTarget() {
+  const expires = "Thu, 01 Jan 1970 00:00:00 GMT";
+  document.cookie = `googtrans=; path=/; expires=${expires}`;
+
+  const host = window.location.hostname;
+  if (host.endsWith("shahfoladi.com")) {
+    document.cookie = `googtrans=; path=/; domain=.shahfoladi.com; expires=${expires}`;
+  }
+}
+
 export const GOOGLE_TRANSLATE_MANUAL_KEY = "sf-gtranslate-manual";
 export const GOOGLE_TRANSLATE_AUTO_KEY = "sf-gtranslate-auto";
 
-/** Major languages shown first in custom UIs (widget itself offers all Google languages). */
-export const GOOGLE_TRANSLATE_SUGGESTED = [
-  "en",
-  "de",
-  "fr",
-  "es",
-  "it",
-  "nl",
-  "ru",
-  "ar",
-  "tr",
-  "fa",
-  "hi",
-  "ur",
-  "zh-CN",
-  "ja",
-  "ko",
-  "pt",
-  "pl",
-  "sv",
-  "ps",
+/** Languages offered in the header translate dropdown (Google language codes). */
+export const GOOGLE_TRANSLATE_LANGUAGES = [
+  { code: "de", label: "Deutsch" },
+  { code: "fr", label: "Français" },
+  { code: "es", label: "Español" },
+  { code: "it", label: "Italiano" },
+  { code: "nl", label: "Nederlands" },
+  { code: "ru", label: "Русский" },
+  { code: "ar", label: "العربية" },
+  { code: "tr", label: "Türkçe" },
+  { code: "fa", label: "فارسی" },
+  { code: "hi", label: "हिन्दी" },
+  { code: "ur", label: "اردو" },
+  { code: "zh-CN", label: "中文" },
+  { code: "ja", label: "日本語" },
+  { code: "ko", label: "한국어" },
+  { code: "pt", label: "Português" },
+  { code: "pl", label: "Polski" },
+  { code: "sv", label: "Svenska" },
+  { code: "en", label: "English" },
+  { code: "ps", label: "پښتو" },
 ] as const;
+
+/** @deprecated Use GOOGLE_TRANSLATE_LANGUAGES */
+export const GOOGLE_TRANSLATE_SUGGESTED = GOOGLE_TRANSLATE_LANGUAGES.map((l) => l.code);

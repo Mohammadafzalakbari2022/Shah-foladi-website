@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { ChevronDown } from "lucide-react";
 import {
   browserMatchesSiteLocale,
+  clearGoogleTranslateTarget,
   detectBrowserGoogleLanguage,
   GOOGLE_TRANSLATE_AUTO_KEY,
+  GOOGLE_TRANSLATE_LANGUAGES,
   GOOGLE_TRANSLATE_MANUAL_KEY,
   localeToGooglePageLanguage,
   readGoogleTranslateTarget,
@@ -22,7 +25,6 @@ declare global {
           new (
             options: {
               pageLanguage: string;
-              includedLanguages?: string;
               autoDisplay?: boolean;
               layout?: number;
             },
@@ -38,15 +40,7 @@ declare global {
 }
 
 const SCRIPT_ID = "google-translate-script";
-const ELEMENT_ID = "google_translate_element";
-
-function markManualTranslateChoice() {
-  try {
-    localStorage.setItem(GOOGLE_TRANSLATE_MANUAL_KEY, "1");
-  } catch {
-    // ignore storage failures
-  }
-}
+const ENGINE_ID = "sf_google_translate_engine";
 
 function maybeAutoTranslate(pageLanguage: string, siteLocale: Locale): boolean {
   try {
@@ -67,57 +61,86 @@ function maybeAutoTranslate(pageLanguage: string, siteLocale: Locale): boolean {
   }
 }
 
-function attachManualChoiceListener() {
-  const combo = document.querySelector<HTMLSelectElement>(".goog-te-combo");
-  if (!combo || combo.dataset.sfBound === "1") return;
+function loadTranslateEngine(pageLanguage: string) {
+  window.googleTranslateElementInit = () => {
+    const element = document.getElementById(ENGINE_ID);
+    if (!element || !window.google?.translate?.TranslateElement) return;
 
-  combo.dataset.sfBound = "1";
-  combo.addEventListener("change", markManualTranslateChoice);
+    element.innerHTML = "";
+    new window.google.translate.TranslateElement(
+      {
+        pageLanguage,
+        autoDisplay: false,
+        layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
+      },
+      ENGINE_ID,
+    );
+  };
+
+  if (window.google?.translate?.TranslateElement) {
+    window.googleTranslateElementInit();
+    return;
+  }
+
+  if (document.getElementById(SCRIPT_ID)) return;
+
+  const script = document.createElement("script");
+  script.id = SCRIPT_ID;
+  script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+  script.async = true;
+  document.body.appendChild(script);
 }
 
 export function GoogleTranslateWidget() {
   const locale = useLocale() as Locale;
   const t = useTranslations("common");
+  const pageLanguage = localeToGooglePageLanguage(locale);
+  const [activeTarget, setActiveTarget] = useState("");
 
   useEffect(() => {
-    const pageLanguage = localeToGooglePageLanguage(locale);
     if (maybeAutoTranslate(pageLanguage, locale)) return;
+    setActiveTarget(readGoogleTranslateTarget() ?? "");
+    loadTranslateEngine(pageLanguage);
+  }, [locale, pageLanguage]);
 
-    window.googleTranslateElementInit = () => {
-      const element = document.getElementById(ELEMENT_ID);
-      if (!element || !window.google?.translate?.TranslateElement) return;
-
-      element.innerHTML = "";
-      new window.google.translate.TranslateElement(
-        {
-          pageLanguage,
-          autoDisplay: false,
-          layout: window.google.translate.TranslateElement.InlineLayout.SIMPLE,
-        },
-        ELEMENT_ID,
-      );
-
-      window.setTimeout(attachManualChoiceListener, 0);
-    };
-
-    if (window.google?.translate?.TranslateElement) {
-      window.googleTranslateElementInit();
-      return;
+  function onSelectChange(next: string) {
+    try {
+      localStorage.setItem(GOOGLE_TRANSLATE_MANUAL_KEY, "1");
+    } catch {
+      // ignore storage failures
     }
 
-    if (document.getElementById(SCRIPT_ID)) return;
+    if (!next) {
+      clearGoogleTranslateTarget();
+    } else {
+      setGoogleTranslateTarget(pageLanguage, next);
+    }
 
-    const script = document.createElement("script");
-    script.id = SCRIPT_ID;
-    script.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-    script.async = true;
-    document.body.appendChild(script);
-  }, [locale]);
+    window.location.reload();
+  }
 
   return (
-    <div className="google-translate-widget notranslate" title={t("translateHint")}>
-      <span className="sr-only">{t("translatePage")}</span>
-      <div id={ELEMENT_ID} />
-    </div>
+    <>
+      <div id={ENGINE_ID} className="sf-translate-engine notranslate" aria-hidden="true" />
+
+      <label className="header-translate-select notranslate relative inline-flex shrink-0 items-center">
+        <span className="sr-only">{t("translatePage")}</span>
+        <select
+          value={activeTarget}
+          onChange={(e) => onSelectChange(e.target.value)}
+          className="appearance-none rounded-full border border-border bg-background py-1 pe-6 ps-2 text-[11px] font-semibold text-foreground outline-none transition hover:border-primary focus:border-primary xl:py-1.5 xl:pe-7 xl:ps-3 xl:text-xs"
+          aria-label={t("translatePage")}
+          title={t("translateHint")}
+        >
+          <option value="">{t("translatePage")}</option>
+          {GOOGLE_TRANSLATE_LANGUAGES.filter((lang) => lang.code !== pageLanguage).map((lang) => (
+            <option key={lang.code} value={lang.code}>
+              {lang.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute end-1.5 h-3 w-3 text-muted-foreground xl:end-2 xl:h-3.5 xl:w-3.5" aria-hidden />
+      </label>
+    </>
   );
 }
