@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/config";
 import { ILoveAfghanistan } from "@/components/animations/i-love-afghanistan";
 import { CmsMediaImage } from "@/components/cms-media-image";
 import { isUsableImageUrl } from "@/lib/cms-media";
+import { normalizeCtaHref } from "@/lib/site-cta-routes";
 
 const AUTO_INTERVAL_MS = 6000;
 const SLIDE_MS = 420;
@@ -75,9 +76,11 @@ export function HeroCarousel({
   const indexRef = useRef(0);
   const flashTimer = useRef<number | null>(null);
 
+  const activeIndex = items.length > 0 ? Math.min(index, items.length - 1) : 0;
+
   useEffect(() => {
-    indexRef.current = index;
-  }, [index]);
+    indexRef.current = activeIndex;
+  }, [activeIndex]);
 
   const goTo = useCallback(
     (next: number) => {
@@ -105,15 +108,15 @@ export function HeroCarousel({
     };
   }, [items.length, goTo]);
 
-  const slide = items[index]!;
+  const slide = items[activeIndex]!;
   const title = pickTitle(slide, locale);
   const subtitle = pickSubtitle(slide, locale);
-  const primaryHref = slide.cta_primary_href || "/packages";
-  const secondaryHref = slide.cta_secondary_href || "/book";
+  const primaryHref = normalizeCtaHref(slide.cta_primary_href, "/packages");
+  const secondaryHref = normalizeCtaHref(slide.cta_secondary_href, "/book");
   const primaryLabel = slide.cta_primary_label_en || fallbackPrimaryCta;
   const secondaryLabel = slide.cta_secondary_label_en || fallbackSecondaryCta;
 
-  const trackOffset = `calc(-${index * 100}% + ${dragging ? dragPx : 0}px)`;
+  const trackOffset = `calc(-${activeIndex * 100}% + ${dragging ? dragPx : 0}px)`;
 
   return (
     <section
@@ -155,9 +158,9 @@ export function HeroCarousel({
         >
           {items.map((item, i) => (
             <div
-              key={`${item.image_url}-${i}`}
+              key={i}
               className="relative h-full w-full min-w-full shrink-0 overflow-hidden"
-              aria-hidden={i !== index}
+              aria-hidden={i !== activeIndex}
             >
               {isUsableImageUrl(item.image_url) ? (
                 <div className="absolute inset-0 scale-[1.12]">
@@ -212,7 +215,7 @@ export function HeroCarousel({
                 onClick={() => goTo(i)}
                 className={cn(
                   "pressable h-2.5 rounded-full border border-white/40 transition-all duration-200",
-                  i === index ? "w-8 bg-white" : "w-2.5 bg-white/40 hover:bg-white/70",
+                  i === activeIndex ? "w-8 bg-white" : "w-2.5 bg-white/40 hover:bg-white/70",
                 )}
                 aria-label={`Slide ${i + 1}`}
               />
@@ -223,7 +226,7 @@ export function HeroCarousel({
 
       <div className="absolute inset-0 z-10 flex items-center justify-center px-4 md:px-6">
         <div
-          key={index}
+          key={activeIndex}
           className="mx-auto w-full max-w-7xl text-center text-white"
           style={{ animation: "heroCopySnap 280ms ease-out" }}
         >
@@ -250,7 +253,7 @@ export function HeroCarousel({
         </div>
       </div>
 
-      <ILoveAfghanistan key={index} />
+      <ILoveAfghanistan key={activeIndex} />
     </section>
   );
 }

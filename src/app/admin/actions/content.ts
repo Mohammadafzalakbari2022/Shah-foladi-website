@@ -7,6 +7,7 @@ import { actionFail, actionOk, type ActionResult } from "@/lib/admin/action-resu
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { revalidateCms, revalidateContentTable, revalidatePublicPaths } from "@/lib/revalidate-cms";
 import { normalizeStoredImageUrl } from "@/lib/cms-media";
+import { normalizeCtaHref } from "@/lib/site-cta-routes";
 
 export type ContentTable =
   | "packages"
@@ -47,6 +48,85 @@ async function resolveImageUrl(formData: FormData, existingUrl?: string | null) 
   return hidden || existingUrl || null;
 }
 
+type AttractionInput = {
+  id?: string;
+  title_en: string;
+  title_dari?: string;
+  title_pashto?: string;
+  summary_en?: string;
+  summary_dari?: string;
+  summary_pashto?: string;
+  image_url?: string;
+  sort_order?: number;
+};
+
+/**
+ * Sync destination highlights without wiping images on text-only saves.
+ * Updates by id, inserts new rows, deletes removed ones, and keeps existing
+ * image_url when the draft submits an empty URL for a known row.
+ */
+async function syncDestinationAttractions(
+  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
+  destinationId: string,
+  attractions: AttractionInput[],
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { data: existing, error: existingError } = await supabase
+    .from("destination_attractions")
+    .select("id, image_url")
+    .eq("destination_id", destinationId);
+
+  if (existingError) return { ok: false, error: existingError.message };
+
+  const existingById = new Map(
+    (existing ?? []).map((row) => [String(row.id), (row.image_url as string | null) ?? null]),
+  );
+  const keepIds = new Set<string>();
+
+  const drafts = attractions.filter((a) => a.title_en?.trim());
+  for (let i = 0; i < drafts.length; i++) {
+    const a = drafts[i]!;
+    const existingId = a.id && existingById.has(a.id) ? a.id : null;
+    let imageUrl = normalizeStoredImageUrl(a.image_url ?? "") || null;
+    if (!imageUrl && existingId) {
+      imageUrl = existingById.get(existingId) ?? null;
+    }
+
+    const row = {
+      destination_id: destinationId,
+      title_en: a.title_en.trim(),
+      title_dari: a.title_dari || null,
+      title_pashto: a.title_pashto || null,
+      summary_en: a.summary_en || null,
+      summary_dari: a.summary_dari || null,
+      summary_pashto: a.summary_pashto || null,
+      image_url: imageUrl,
+      sort_order: a.sort_order ?? i,
+    };
+
+    if (existingId) {
+      const { error } = await supabase.from("destination_attractions").update(row).eq("id", existingId);
+      if (error) return { ok: false, error: error.message };
+      keepIds.add(existingId);
+    } else {
+      const { data: inserted, error } = await supabase
+        .from("destination_attractions")
+        .insert(row)
+        .select("id")
+        .single();
+      if (error) return { ok: false, error: error.message };
+      if (inserted?.id) keepIds.add(String(inserted.id));
+    }
+  }
+
+  const toDelete = [...existingById.keys()].filter((id) => !keepIds.has(id));
+  if (toDelete.length) {
+    const { error } = await supabase.from("destination_attractions").delete().in("id", toDelete);
+    if (error) return { ok: false, error: error.message };
+  }
+
+  return { ok: true };
+}
+
 export async function upsertContent(
   table: ContentTable,
   formData: FormData,
@@ -58,13 +138,13 @@ export async function upsertContent(
   );
   const slug = String(formData.get("slug") ?? slugify(title));
 
-  let existingImage: string | null = null;
-  if (id) {
-    const { data } = await supabase.from(table).select("image_url").eq("id", id).maybeSingle();
-    existingImage = (data as { image_url?: string | null } | null)?.image_url ?? null;
-  }
+  // Two-button model: only resolve/set image_url on create. Edits use updateContentImage.
+  const imageUrl =
+    id || table === "faqs" ? null : await resolveImageUrl(formData, null);
 
-  const imageUrl = table === "faqs" ? null : await resolveImageUrl(formData, existingImage);
+  if (!id && table !== "faqs" && !imageUrl) {
+    return actionFail("Please upload a cover image and wait for the upload to finish before saving.");
+  }
 
   const travelStyle = {
     type: String(formData.get("travel_style_type") ?? "").trim(),
@@ -101,7 +181,6 @@ export async function upsertContent(
     content_pashto: String(formData.get("content_pashto") ?? "") || null,
     location_en: String(formData.get("location_en") ?? "") || null,
     languages: String(formData.get("languages") ?? "") || null,
-    image_url: imageUrl,
     icon_key: String(formData.get("icon_key") ?? "") || null,
     category: String(formData.get("category") ?? "general"),
     question_en: String(formData.get("question_en") ?? "") || null,
@@ -134,6 +213,10 @@ export async function upsertContent(
     is_published: formData.get("is_published") === "on",
     updated_at: new Date().toISOString(),
   };
+
+  if (!id && imageUrl) {
+    raw.image_url = imageUrl;
+  }
 
   const includesRaw = String(formData.get("includes_text") ?? "");
   raw.includes = includesRaw.split("\n").map((s) => s.trim()).filter(Boolean);
@@ -181,6 +264,8 @@ export async function upsertContent(
 
   let packageId = id ?? null;
   if (id) {
+    // Defensive: text save must never touch image_url (use updateContentImage).
+    delete base.image_url;
     const { error } = await supabase.from(table).update(base).eq("id", id);
     if (error) return actionFail(error.message);
   } else {
@@ -256,6 +341,7 @@ export async function upsertContent(
     if (destinationId && attractionsJson != null) {
       try {
         const attractions = JSON.parse(String(attractionsJson)) as Array<{
+          id?: string;
           title_en: string;
           title_dari?: string;
           title_pashto?: string;
@@ -265,33 +351,17 @@ export async function upsertContent(
           image_url?: string;
           sort_order?: number;
         }>;
-        await supabase.from("destination_attractions").delete().eq("destination_id", destinationId);
-        if (attractions.length) {
-          const rows = attractions
-            .filter((a) => a.title_en?.trim())
-            .map((a, i) => ({
-              destination_id: destinationId,
-              title_en: a.title_en,
-              title_dari: a.title_dari || null,
-              title_pashto: a.title_pashto || null,
-              summary_en: a.summary_en || null,
-              summary_dari: a.summary_dari || null,
-              summary_pashto: a.summary_pashto || null,
-              // Images are uploaded client-side; only the public URL is submitted.
-              image_url: a.image_url || null,
-              sort_order: a.sort_order ?? i,
-            }));
-          if (rows.length) await supabase.from("destination_attractions").insert(rows);
-        }
+        const synced = await syncDestinationAttractions(supabase, destinationId, attractions);
+        if (!synced.ok) return actionFail(synced.error);
       } catch {
-        // ignore
+        // ignore parse errors
       }
     }
   }
 
   revalidatePath(adminPathFor[table]);
   revalidateContentTable(table);
-  return actionOk(id ? "Changes saved" : "Created successfully");
+  return actionOk(id ? "Text saved" : "Created successfully");
 }
 
 export async function deleteContent(table: ContentTable, id: string): Promise<ActionResult> {
@@ -340,6 +410,35 @@ export async function updateContentImage(
   revalidatePath(`${adminPathFor[table]}/${id}`);
   revalidateContentTable(table);
   return actionOk(imageUrl ? "Image saved" : "Image removed");
+}
+
+/** Save only a destination highlight image — never touches titles/summaries. */
+export async function updateAttractionImage(attractionId: string, formData: FormData): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!attractionId) return actionFail("Missing highlight id.");
+
+  const imageUrl = normalizeStoredImageUrl(String(formData.get("image_url") ?? "").trim());
+  if (!imageUrl) {
+    return actionFail("Please upload an image first, wait for the upload to finish, then click Save image.");
+  }
+
+  const { data: updated, error } = await supabase
+    .from("destination_attractions")
+    .update({ image_url: imageUrl })
+    .eq("id", attractionId)
+    .select("id, image_url");
+
+  if (error) return actionFail(error.message);
+  if (!updated?.length) return actionFail("Update failed — highlight not found or permission denied.");
+
+  const saved = updated[0]?.image_url as string | undefined;
+  if (!saved || saved !== imageUrl) {
+    return actionFail("Image URL was not saved correctly. Please try again.");
+  }
+
+  revalidatePath("/admin/destinations");
+  revalidateContentTable("destinations");
+  return actionOk("Highlight image saved");
 }
 
 /** Replace only the gallery file for an existing row. */
@@ -400,8 +499,33 @@ export async function updateHeroSlideImage(id: string, formData: FormData): Prom
   return actionOk("Hero image saved");
 }
 
+/**
+ * Gallery create (image + meta) or meta-only update.
+ * When `id` is set this never touches image_url — use updateGalleryImageOnly for photos.
+ */
 export async function upsertGalleryImage(formData: FormData, id?: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
+
+  const meta: Record<string, unknown> = {
+    title_en: String(formData.get("title_en") ?? "") || null,
+    location_tag: String(formData.get("location_tag") ?? "") || null,
+    sort_order: Number(formData.get("sort_order") ?? 0),
+    is_published: formData.get("is_published") === "on",
+  };
+
+  if (id) {
+    const { data: updated, error } = await supabase
+      .from("gallery_images")
+      .update(meta)
+      .eq("id", id)
+      .select("id");
+    if (error) return actionFail(error.message);
+    if (!updated?.length) return actionFail("Update failed — image not found or permission denied.");
+    revalidatePath("/admin/gallery");
+    revalidateCms([CACHE_TAGS.gallery, CACHE_TAGS.homepage]);
+    revalidatePublicPaths("/gallery", "/");
+    return actionOk("Text saved");
+  }
 
   let imageUrl = normalizeStoredImageUrl(String(formData.get("image_url") ?? ""));
   const file = formData.get("image_file");
@@ -412,41 +536,23 @@ export async function upsertGalleryImage(formData: FormData, id?: string): Promi
     imageUrl = uploaded.url;
   }
 
-  if (!imageUrl && !id) {
+  if (!imageUrl) {
     return actionFail("Please upload an image and wait for the upload to finish before adding.");
   }
 
-  const payload: Record<string, unknown> = {
-    title_en: String(formData.get("title_en") ?? "") || null,
-    location_tag: String(formData.get("location_tag") ?? "") || null,
-    sort_order: Number(formData.get("sort_order") ?? 0),
-    is_published: formData.get("is_published") === "on",
-  };
-  if (imageUrl) payload.image_url = imageUrl;
-
-  if (id) {
-    const { data: updated, error } = await supabase
-      .from("gallery_images")
-      .update(payload)
-      .eq("id", id)
-      .select("id");
-    if (error) return actionFail(error.message);
-    if (!updated?.length) return actionFail("Update failed — image not found or permission denied.");
-  } else {
-    if (!imageUrl) return actionFail("Please upload an image and wait for the upload to finish before adding.");
-    payload.image_url = imageUrl;
-    const { data: inserted, error } = await supabase.from("gallery_images").insert(payload).select("id, image_url");
-    if (error) return actionFail(error.message);
-    if (!inserted?.length) return actionFail("Insert failed — permission denied.");
-    const savedUrl = (inserted[0] as { image_url?: string }).image_url;
-    if (!savedUrl || savedUrl !== imageUrl) {
-      return actionFail("Gallery image was added but the image URL was not saved. Please edit and save the image again.");
-    }
+  const payload = { ...meta, image_url: imageUrl };
+  const { data: inserted, error } = await supabase.from("gallery_images").insert(payload).select("id, image_url");
+  if (error) return actionFail(error.message);
+  if (!inserted?.length) return actionFail("Insert failed — permission denied.");
+  const savedUrl = (inserted[0] as { image_url?: string }).image_url;
+  if (!savedUrl || savedUrl !== imageUrl) {
+    return actionFail("Gallery image was added but the image URL was not saved. Please edit and save the image again.");
   }
+
   revalidatePath("/admin/gallery");
   revalidateCms([CACHE_TAGS.gallery, CACHE_TAGS.homepage]);
   revalidatePublicPaths("/gallery", "/");
-  return actionOk(id ? "Gallery image updated" : "Gallery image added");
+  return actionOk("Gallery image added");
 }
 
 export async function deleteGalleryImage(id: string): Promise<ActionResult> {
@@ -501,7 +607,33 @@ export async function deleteGalleryImage(id: string): Promise<ActionResult> {
   return actionOk("Image deleted");
 }
 
-export async function upsertHeroSlide(formData: FormData, id?: string): Promise<ActionResult> {
+function parseHeroSlideText(
+  formData: FormData,
+): { ok: true; data: Record<string, unknown> } | { ok: false; error: string } {
+  const title_en = String(formData.get("title_en") ?? "").trim();
+  if (!title_en) return { ok: false, error: "Title is required" };
+
+  return {
+    ok: true,
+    data: {
+      title_en,
+      title_dari: String(formData.get("title_dari") ?? "") || null,
+      title_pashto: String(formData.get("title_pashto") ?? "") || null,
+      subtitle_en: String(formData.get("subtitle_en") ?? "") || null,
+      subtitle_dari: String(formData.get("subtitle_dari") ?? "") || null,
+      subtitle_pashto: String(formData.get("subtitle_pashto") ?? "") || null,
+      cta_primary_label_en: String(formData.get("cta_primary_label_en") ?? "") || null,
+      cta_primary_href: normalizeCtaHref(String(formData.get("cta_primary_href") ?? ""), "/packages"),
+      cta_secondary_label_en: String(formData.get("cta_secondary_label_en") ?? "") || null,
+      cta_secondary_href: normalizeCtaHref(String(formData.get("cta_secondary_href") ?? ""), "/book"),
+      sort_order: Number(formData.get("sort_order") ?? 0),
+      is_published: formData.get("is_published") === "on",
+    },
+  };
+}
+
+/** Create a new hero slide (image + text together — first-time only). */
+export async function createHeroSlide(formData: FormData): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
 
   let imageUrl = normalizeStoredImageUrl(String(formData.get("image_url") ?? ""));
@@ -512,57 +644,61 @@ export async function upsertHeroSlide(formData: FormData, id?: string): Promise<
     if (!uploaded.ok) return actionFail(uploaded.error);
     imageUrl = uploaded.url;
   }
+  if (!imageUrl) {
+    return actionFail("Please upload an image and wait for the upload to finish before adding the slide.");
+  }
 
-  const slideId = id || String(formData.get("id") ?? "") || undefined;
+  const text = parseHeroSlideText(formData);
+  if (!text.ok) return actionFail(text.error);
 
-  if (!imageUrl && !slideId) return actionFail("Please upload an image.");
-
-  const payload: Record<string, unknown> = {
-    title_en: String(formData.get("title_en") ?? "").trim(),
-    title_dari: String(formData.get("title_dari") ?? "") || null,
-    title_pashto: String(formData.get("title_pashto") ?? "") || null,
-    subtitle_en: String(formData.get("subtitle_en") ?? "") || null,
-    subtitle_dari: String(formData.get("subtitle_dari") ?? "") || null,
-    subtitle_pashto: String(formData.get("subtitle_pashto") ?? "") || null,
-    cta_primary_label_en: String(formData.get("cta_primary_label_en") ?? "") || null,
-    cta_primary_href: String(formData.get("cta_primary_href") ?? "") || "/packages",
-    cta_secondary_label_en: String(formData.get("cta_secondary_label_en") ?? "") || null,
-    cta_secondary_href: String(formData.get("cta_secondary_href") ?? "") || "/book",
-    sort_order: Number(formData.get("sort_order") ?? 0),
-    is_published: formData.get("is_published") === "on",
-  };
-
-  if (!payload.title_en) return actionFail("Title is required");
-
-  if (slideId) {
-    if (!imageUrl) {
-      delete payload.image_url;
-    } else {
-      payload.image_url = imageUrl;
-    }
-    const { data: updated, error } = await supabase
-      .from("hero_slides")
-      .update(payload)
-      .eq("id", slideId)
-      .select("id");
-    if (error) return actionFail(error.message);
-    if (!updated?.length) return actionFail("Update failed — slide not found or permission denied.");
-  } else {
-    if (!imageUrl) return actionFail("Please upload an image and wait for the upload to finish before adding the slide.");
-    payload.image_url = imageUrl;
-    const { data: inserted, error } = await supabase.from("hero_slides").insert(payload).select("id, image_url");
-    if (error) return actionFail(error.message);
-    if (!inserted?.length) return actionFail("Insert failed — permission denied.");
-    const savedUrl = (inserted[0] as { image_url?: string }).image_url;
-    if (!savedUrl || savedUrl !== imageUrl) {
-      return actionFail("Slide was created but the image URL was not saved. Please edit the slide and save the image again.");
-    }
+  const payload = { ...text.data, image_url: imageUrl };
+  const { data: inserted, error } = await supabase.from("hero_slides").insert(payload).select("id, image_url");
+  if (error) return actionFail(error.message);
+  if (!inserted?.length) return actionFail("Insert failed — permission denied.");
+  const savedUrl = (inserted[0] as { image_url?: string }).image_url;
+  if (!savedUrl || savedUrl !== imageUrl) {
+    return actionFail(
+      "Slide was created but the image URL was not saved. Please edit the slide and save the image again.",
+    );
   }
 
   revalidatePath("/admin/hero");
   revalidateCms([CACHE_TAGS.hero, CACHE_TAGS.homepage]);
   revalidatePublicPaths("/");
-  return actionOk(slideId ? "Hero slide updated" : "Hero slide added");
+  return actionOk("Hero slide added");
+}
+
+/**
+ * Update hero text/settings only — never reads or writes image_url.
+ * Matches the separate “Save slide text” button on the admin UI.
+ */
+export async function updateHeroSlideText(id: string, formData: FormData): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  const slideId = id || String(formData.get("id") ?? "") || "";
+  if (!slideId) return actionFail("Missing slide id.");
+
+  const text = parseHeroSlideText(formData);
+  if (!text.ok) return actionFail(text.error);
+
+  const { data: updated, error } = await supabase
+    .from("hero_slides")
+    .update(text.data)
+    .eq("id", slideId)
+    .select("id");
+  if (error) return actionFail(error.message);
+  if (!updated?.length) return actionFail("Update failed — slide not found or permission denied.");
+
+  revalidatePath("/admin/hero");
+  revalidateCms([CACHE_TAGS.hero, CACHE_TAGS.homepage]);
+  revalidatePublicPaths("/");
+  return actionOk("Hero slide saved");
+}
+
+/** @deprecated Prefer createHeroSlide / updateHeroSlideText — kept for any lingering callers. */
+export async function upsertHeroSlide(formData: FormData, id?: string): Promise<ActionResult> {
+  const slideId = id || String(formData.get("id") ?? "") || undefined;
+  if (slideId) return updateHeroSlideText(slideId, formData);
+  return createHeroSlide(formData);
 }
 
 export async function deleteHeroSlide(id: string): Promise<ActionResult> {

@@ -71,6 +71,11 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
 
   return (
     <div className="space-y-6">
+      <p className="text-sm text-muted-foreground">
+        Photos and details are saved separately — <span className="text-foreground">Save image</span> never
+        changes titles, and <span className="text-foreground">Save text</span> never changes the photo.
+      </p>
+
       <form
         action={(fd) => {
           if (newImageRef.current?.isUploading()) {
@@ -136,7 +141,7 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
                 action={(fd) => {
                   startTransition(async () => {
                     const ok = await feedback.run(() => upsertGalleryImage(fd, item.id), {
-                      successMessage: "Gallery details updated",
+                      successMessage: "Text saved",
                     });
                     if (ok) router.refresh();
                   });
@@ -169,7 +174,7 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
                   type="submit"
                   className="w-fit rounded-full border border-border px-4 py-2 text-sm font-medium hover:bg-muted"
                 >
-                  Save details
+                  Save text
                 </button>
               </form>
 

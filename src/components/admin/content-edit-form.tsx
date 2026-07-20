@@ -76,7 +76,8 @@ export function ContentEditForm({
           <div>
             <h2 className="font-medium">Cover image</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Upload and save this image separately from the text fields below.
+              <span className="text-foreground">Save image</span> only updates the photo.{" "}
+              <span className="text-foreground">Save text</span> below never changes it.
             </p>
           </div>
           <AdminSubmitForm
@@ -118,7 +119,7 @@ export function ContentEditForm({
               }
             }
             const ok = await feedback.run(() => upsertAction(table, fd, id), {
-              successMessage: id ? "Changes saved" : "Created successfully",
+              successMessage: id ? "Text saved" : "Created successfully",
             });
             if (!ok) return;
             if (!id && table !== "faqs") newItemImageRef.current?.markSaved();
@@ -332,7 +333,7 @@ export function ContentEditForm({
           disabled={pending || uploadingNewImage}
           className="rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground disabled:opacity-60"
         >
-          {uploadingNewImage ? "Uploading image…" : pending ? "Saving…" : tc("save")}
+          {uploadingNewImage ? "Uploading image…" : pending ? "Saving…" : id ? "Save text" : tc("save")}
         </button>
         {id && (
           <AdminDeleteButton

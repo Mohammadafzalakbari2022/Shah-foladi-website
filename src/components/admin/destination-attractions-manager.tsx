@@ -1,10 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { ImageUploadField } from "@/components/admin/image-upload-field";
+import { useRouter } from "next/navigation";
+import { updateAttractionImage } from "@/app/admin/actions/content";
+import { ImageUploadField, type ImageUploadFieldHandle } from "@/components/admin/image-upload-field";
+import { useAdminFeedback } from "@/components/admin/admin-feedback";
+import { ensureUploadFieldInFormData, requireUsableUploadUrl } from "@/lib/admin/form-upload-url";
 
 export type AttractionDraft = {
+  id?: string;
   title_en: string;
   title_dari: string;
   title_pashto: string;
@@ -28,11 +33,77 @@ function emptyAttraction(sort: number): AttractionDraft {
   };
 }
 
+function AttractionImageForm({
+  attractionId,
+  imageUrl,
+  onUrlChange,
+  onSaved,
+}: {
+  attractionId: string;
+  imageUrl: string;
+  onUrlChange: (url: string) => void;
+  onSaved: () => void;
+}) {
+  const feedback = useAdminFeedback();
+  const [pending, startTransition] = useTransition();
+  const [uploading, setUploading] = useState(false);
+  const imageRef = useRef<ImageUploadFieldHandle>(null);
+
+  const saveImage = () => {
+    if (imageRef.current?.isUploading()) {
+      feedback.error("Still uploading", "Wait for the image upload to finish, then click Save image.");
+      return;
+    }
+    startTransition(async () => {
+      const fd = new FormData();
+      const url = ensureUploadFieldInFormData(fd, imageRef.current);
+      const check = requireUsableUploadUrl(url, "highlight image");
+      if (!check.ok) {
+        feedback.error("Image required", check.error);
+        return;
+      }
+      const ok = await feedback.run(() => updateAttractionImage(attractionId, fd), {
+        successMessage: "Highlight image saved",
+      });
+      if (ok) {
+        imageRef.current?.markSaved();
+        onUrlChange(url);
+        onSaved();
+      }
+    });
+  };
+
+  return (
+    <div className="space-y-2" aria-busy={pending || uploading}>
+      <ImageUploadField
+        ref={imageRef}
+        key={attractionId}
+        label="Highlight image"
+        defaultUrl={imageUrl}
+        hint="Upload, wait for “ready to save”, then Save image. Does not change titles."
+        allowClear
+        showSaveHint
+        onUploadingChange={setUploading}
+        onUrlChange={onUrlChange}
+      />
+      <button
+        type="button"
+        disabled={uploading || pending}
+        onClick={saveImage}
+        className="rounded-full bg-primary px-3 py-1.5 text-xs text-primary-foreground disabled:opacity-60"
+      >
+        {uploading ? "Uploading…" : "Save image"}
+      </button>
+    </div>
+  );
+}
+
 export function DestinationAttractionsManager({
   initialAttractions = [],
 }: {
   initialAttractions?: AttractionDraft[];
 }) {
+  const router = useRouter();
   const [items, setItems] = useState<AttractionDraft[]>(initialAttractions);
 
   const update = (index: number, patch: Partial<AttractionDraft>) => {
@@ -45,7 +116,9 @@ export function DestinationAttractionsManager({
         <div>
           <h3 className="text-sm font-medium">Highlights / attractions</h3>
           <p className="text-xs text-muted-foreground">
-            Upload each highlight image first, then save the destination to store titles and URLs.
+            Existing highlights: use <span className="text-foreground">Save image</span> for photos, and the
+            destination <span className="text-foreground">Save text</span> for titles. New highlights need a
+            title first — save the destination, then upload the image.
           </p>
         </div>
         <button
@@ -66,7 +139,10 @@ export function DestinationAttractionsManager({
 
       <div className="space-y-4">
         {items.map((item, index) => (
-          <div key={index} className="space-y-3 rounded-2xl border border-border bg-background p-4">
+          <div
+            key={item.id ?? `new-${index}`}
+            className="space-y-3 rounded-2xl border border-border bg-background p-4"
+          >
             <div className="flex items-center justify-between">
               <p className="text-sm font-semibold">Highlight {index + 1}</p>
               <button
@@ -109,15 +185,25 @@ export function DestinationAttractionsManager({
               rows={2}
               className="w-full rounded-lg border border-border px-3 py-2 text-sm"
             />
-            <ImageUploadField
-              label="Highlight image"
-              name={`attraction_image_url_${index}`}
-              defaultUrl={item.image_url}
-              hint="Upload here (URL is stored when you save the destination)."
-              allowClear
-              showSaveHint={false}
-              onUrlChange={(url) => update(index, { image_url: url })}
-            />
+
+            {item.id ? (
+              <AttractionImageForm
+                attractionId={item.id}
+                imageUrl={item.image_url}
+                onUrlChange={(url) => update(index, { image_url: url })}
+                onSaved={() => router.refresh()}
+              />
+            ) : (
+              <ImageUploadField
+                label="Highlight image (optional)"
+                name={`attraction_image_url_new_${index}`}
+                defaultUrl={item.image_url}
+                hint="Optional for new highlights. Stored when you click Save text on the destination."
+                allowClear
+                showSaveHint={false}
+                onUrlChange={(url) => update(index, { image_url: url })}
+              />
+            )}
           </div>
         ))}
       </div>

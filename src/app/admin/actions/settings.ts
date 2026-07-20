@@ -83,6 +83,8 @@ export async function updateSiteSettings(formData: FormData): Promise<ActionResu
   const { error } = await supabase.from("site_settings").update(payload).eq("id", 1);
   if (error) return actionFail(error.message);
 
+  // logo_url is intentionally omitted — use updateSiteLogo / clearSiteLogo only.
+
   revalidatePath("/admin/settings");
   revalidateCms([CACHE_TAGS.siteSettings]);
   return actionOk("Settings saved");

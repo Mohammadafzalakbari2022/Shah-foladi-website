@@ -10,7 +10,7 @@ export default async function AdminHeroPage() {
       <div>
         <h1 className="text-2xl font-semibold">Hero slides</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Control homepage hero backgrounds and the text that appears over each image.
+          Homepage carousel backgrounds, titles, and the two buttons on each slide.
         </p>
       </div>
       <HeroSlidesAdminClient items={(data ?? []) as never} />
