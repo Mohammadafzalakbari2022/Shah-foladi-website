@@ -166,7 +166,9 @@
     "location": "Location",
     "afghanistan": "Afghanistan",
     "translatePage": "Translate page",
-    "translateHint": "Auto-translates from your browser language; pick another language anytime"
+    "translateHint": "Auto-translates from your browser language; pick another language anytime",
+    "siteLanguage": "Site language",
+    "translateOriginal": "Show original"
   },
   "reviews": {
     "sectionTitle": "Share your review",
@@ -229,7 +231,23 @@
     "agreementRequired": "You must accept the visa invitation agreement.",
     "agreementAcceptPrefix": "I accept the",
     "agreementLinkText": "tourist visa invitation agreement",
-    "agreementAcceptSuffix": "with Shah Foladi Travel Agency."
+    "agreementAcceptSuffix": "with Shah Foladi Travel Agency.",
+    "hesabpay": {
+      "paySecurely": "Pay securely with HesabPay",
+      "redirecting": "Redirecting to HesabPay…",
+      "confirming": "We are confirming your payment.",
+      "confirmed": "Your payment has been confirmed.",
+      "notCompleted": "The payment was not completed.",
+      "doNotClose": "Please do not close this page while confirmation is pending.",
+      "awaitingAmount": "Your payable amount will appear here once our team sets it in the dashboard.",
+      "failed": "Payment could not be started. Please try again or contact us.",
+      "pendingNote": "You will complete payment on HesabPay's secure page.",
+      "viewPaymentPage": "Open payment page",
+      "backToBooking": "Back to your booking",
+      "payNowTitle": "Pay for your booking",
+      "payNowSubtitle": "Complete your tour payment securely with HesabPay when your amount is ready.",
+      "offlineStillAvailable": "Bank transfer via WhatsApp remains available if you prefer offline payment."
+    }
   },
   "contact": {
     "title": "Contact us",
@@ -394,7 +412,8 @@
         "contacted": "Contacted",
         "quoted": "Quoted",
         "confirmed": "Confirmed",
-        "traveling": "Traveling"
+        "traveling": "Traveling",
+        "declined": "Declined"
       },
       "seen": "Seen",
       "empty": "No booking requests yet.",

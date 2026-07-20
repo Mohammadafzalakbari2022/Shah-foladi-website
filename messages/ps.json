@@ -165,6 +165,8 @@
     "afghanistan": "افغانستان",
     "translatePage": "پاڼه وژباړئ",
     "translateHint": "د خپل براوزر ژبې څخه اتوماتیک ژباړه؛ هر وخت بله ژبه وټاکئ",
+    "siteLanguage": "د سایټ ژبه",
+    "translateOriginal": "اصلي متن وښایاست",
     "bookNow": "اوس بک کړئ",
     "nights": "شپې"
   },
@@ -229,7 +231,23 @@
     "agreementRequired": "تاسو باید د توریستي ویزې بلنې تړون ومنئ.",
     "agreementAcceptPrefix": "زه منم",
     "agreementLinkText": "د توریستي ویزې بلنې تړون",
-    "agreementAcceptSuffix": "د شاه فولادی سفر ادارې سره."
+    "agreementAcceptSuffix": "د شاه فولادی سفر ادارې سره.",
+    "hesabpay": {
+      "paySecurely": "په خوندي ډول د حساب‌پی له لارې تادیه وکړئ",
+      "redirecting": "حساب‌پی ته لیږدول کیږي…",
+      "confirming": "ستاسو تادیه تایید کیږي.",
+      "confirmed": "ستاسو تادیه تایید شوه.",
+      "notCompleted": "تادیه بشپړه نه شوه.",
+      "doNotClose": "مهرباني وکړئ تر تایید پورې دا پاڼه مه بندوئ.",
+      "awaitingAmount": "د تادیې اندازه به وروسته له ټاکلو دلته ښکاره شي.",
+      "failed": "تادیه پیل نشوه. بیا هڅه وکړئ یا موږ سره اړیکه ونیسئ.",
+      "pendingNote": "تادیه به په خوندي پاڼه کې بشپړه کړئ.",
+      "viewPaymentPage": "د تادیې پاڼه پرانیزئ",
+      "backToBooking": "بیرته رزرف ته",
+      "payNowTitle": "د رزرف تادیه",
+      "payNowSubtitle": "کله چې اندازه ټاکل شي، په خوندي ډول د حساب‌پی له لارې تادیه وکړئ.",
+      "offlineStillAvailable": "د واتساپ بانکي لیږد لا هم شته."
+    }
   },
   "contact": {
     "title": "موږ سره اړیکه",
@@ -380,7 +398,8 @@
         "contacted": "اړیکه شوی",
         "quoted": "نرخ ورکړل شوی",
         "confirmed": "تایید شوی",
-        "traveling": "په سفر کې"
+        "traveling": "په سفر کې",
+        "declined": "رد شوی"
       },
       "seen": "لیدل شوی",
       "empty": "تر اوسه د رزرو غوښتنه نشته.",

@@ -12,12 +12,12 @@ export type BrandColorKey = keyof typeof BRAND_COLORS;
 
 /**
  * Fixed logo frame for header and admin upload preview.
- * Display box: 6.5rem (height) × 7rem (width).
+ * Display box: 6rem (height) × 6.5rem (width).
  */
 export const LOGO_FRAME = {
-  heightRem: 6.5,
-  widthRem: 7,
-  className: "h-[6.5rem] w-[7rem]",
+  heightRem: 6,
+  widthRem: 6.5,
+  className: "h-[6rem] w-[6.5rem]",
   /** Show the whole mark; no margin/padding; block avoids inline baseline gap */
   imageClassName: "m-0 block h-full w-full p-0 object-contain object-center",
 } as const;

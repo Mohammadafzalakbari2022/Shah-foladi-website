@@ -24,7 +24,7 @@ export async function BrandMark({
       href="/"
       onClick={onClick}
       className={cn(
-        "m-0 my-0.5 inline-flex shrink-0 items-center justify-center p-0 leading-none",
+        "m-0 inline-flex shrink-0 items-center justify-center p-0 leading-none",
         LOGO_FRAME.className,
         className,
       )}
