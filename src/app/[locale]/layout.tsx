@@ -13,6 +13,10 @@ import { getSiteSettings, siteSettingsCssVars } from "@/lib/site-settings";
 import { getCachedNavCatalog } from "@/lib/cms-cache";
 import { OrganizationJsonLd } from "@/components/organization-json-ld";
 import { WebsiteJsonLd } from "@/components/website-json-ld";
+import { RoutePrefetcher } from "@/components/route-prefetcher";
+import { BrandMark } from "@/components/brand-mark";
+import { LogoPreload } from "@/components/logo-preload";
+import { resolveHeaderLogo } from "@/lib/logo";
 import { GlassLookRoot } from "@/components/glass-look-root";
 import { Analytics } from "@vercel/analytics/react";
 import { buildMetadata, htmlLang } from "@/lib/seo";
@@ -63,6 +67,8 @@ export default async function LocaleLayout({
   const cssVars = siteSettingsCssVars(settings);
   const { packages: navPackages, upcoming: navUpcoming, destinations: navDestinations, catalog: headerCatalog } =
     nav;
+  const headerLogo = resolveHeaderLogo(settings.logo_url);
+  const prefetchExtras = navPackages.slice(0, 12).map((item) => `/packages/${item.slug}`);
 
   const rtl = isRtl(locale as Locale);
   // Apply brand colors on :root so Tailwind `bg-primary` / `text-primary` resolve site-wide
@@ -78,6 +84,7 @@ export default async function LocaleLayout({
       className={cn("flex min-h-screen flex-col", settings.glass_look_enabled && "glass-look")}
       data-glass={settings.glass_look_enabled ? "on" : "off"}
     >
+      <LogoPreload src={headerLogo} />
       <style dangerouslySetInnerHTML={{ __html: `:root{${rootColorCss}}` }} />
       {settings.glass_look_enabled ? (
         <script
@@ -89,10 +96,11 @@ export default async function LocaleLayout({
       <NextIntlClientProvider messages={messages}>
         <LocaleDirection />
         <ServiceWorkerUpdater />
+        <RoutePrefetcher extraRoutes={prefetchExtras} />
         <GlassLookRoot enabled={Boolean(settings.glass_look_enabled)}>
           <AppBackGuard />
           <SiteHeader
-            logoUrl={settings.logo_url}
+            brandMark={<BrandMark src={headerLogo} />}
             packages={navPackages}
             upcoming={navUpcoming}
             destinations={navDestinations}

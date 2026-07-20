@@ -5,23 +5,13 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { localeShortLabels, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
 import { ChevronDown, Menu, X } from "lucide-react";
+import type { ReactNode } from "react";
 import { PackageDropdown, type NavTourItem } from "./package-dropdown";
 import { DestinationsDropdown } from "./destinations-dropdown";
 import { HeaderSearch } from "./header-search";
 import type { CatalogItem } from "@/lib/catalog-search";
-import { LOGO_FRAME } from "@/lib/brand";
 import { GoogleTranslateWidget } from "@/components/google-translate-widget";
-
-/** Fallback mark when no custom logo is set in Admin → Settings. */
-const HEADER_LOGO = "/brand/logo-header.png";
-
-function resolveLogoSrc(logoUrl?: string | null) {
-  const trimmed = logoUrl?.trim();
-  if (trimmed) return trimmed;
-  return HEADER_LOGO;
-}
 
 function itemTitle(item: NavTourItem, locale: Locale) {
   if (locale === "dari" && item.title_dari) return item.title_dari;
@@ -29,57 +19,24 @@ function itemTitle(item: NavTourItem, locale: Locale) {
   return item.title_en;
 }
 
-function navLinkClass(active: boolean) {
-  return cn(
-    "whitespace-nowrap text-[14px] font-semibold tracking-wide transition hover:text-primary",
-    active ? "text-primary" : "text-foreground/85",
-  );
-}
-
 /** Minimal air around the logo so it never touches edges or the search row. */
 const HEADER_GAP = "gap-0.5"; // 2px below logo, above search
 
-function BrandMark({
-  logo,
-  compact: _compact = false,
-  onClick,
-}: {
-  logo: string;
-  compact?: boolean;
-  onClick?: () => void;
-}) {
-  const t = useTranslations();
-  return (
-    <Link
-      href="/"
-      onClick={onClick}
-      className={cn(
-        "m-0 my-0.5 inline-flex shrink-0 items-center justify-center p-0 leading-none",
-        LOGO_FRAME.className,
-      )}
-      aria-label={t("brand")}
-    >
-      <Image
-        src={logo}
-        alt={t("brand")}
-        width={LOGO_FRAME.widthRem * 16}
-        height={LOGO_FRAME.heightRem * 16}
-        className={LOGO_FRAME.imageClassName}
-        priority
-        unoptimized={logo.startsWith("http")}
-      />
-    </Link>
+function navLinkClass(active: boolean) {
+  return cn(
+    "nav-trigger whitespace-nowrap text-[13px] font-semibold tracking-wide transition hover:text-primary",
+    active ? "nav-trigger-active text-primary" : "",
   );
 }
 
 export function SiteHeader({
-  logoUrl,
+  brandMark,
   packages = [],
   upcoming = [],
   destinations = [],
   catalog = [],
 }: {
-  logoUrl?: string | null;
+  brandMark: ReactNode;
   packages?: NavTourItem[];
   upcoming?: NavTourItem[];
   destinations?: NavTourItem[];
@@ -98,7 +55,6 @@ export function SiteHeader({
   const toggleRef = useRef<HTMLButtonElement>(null);
   const lastScrollY = useRef(0);
   const [headerHidden, setHeaderHidden] = useState(false);
-  const logo = resolveLogoSrc(logoUrl);
 
   const closeMenu = () => {
     setOpen(false);
@@ -190,7 +146,7 @@ export function SiteHeader({
         </nav>
 
         <div className={cn("mx-3 flex w-[360px] flex-col items-center xl:w-[400px]", HEADER_GAP, "pb-1")}>
-          <BrandMark logo={logo} />
+          {brandMark}
           <HeaderSearch
             catalog={catalog}
             className="w-full"
@@ -257,9 +213,7 @@ export function SiteHeader({
 
       {/* Mobile — logo, then one-line burger | search | Book */}
       <div className={cn("mx-auto flex max-w-7xl flex-col px-3 lg:hidden", HEADER_GAP)}>
-        <div className="flex justify-center">
-          <BrandMark logo={logo} compact onClick={closeMenu} />
-        </div>
+        <div className="flex justify-center">{brandMark}</div>
         <HeaderSearch
           catalog={catalog}
           className="w-full"

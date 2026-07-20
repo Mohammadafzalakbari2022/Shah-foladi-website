@@ -1,8 +1,9 @@
-const CACHE = "shah-foladi-static-v10";
+const CACHE = "shah-foladi-static-v11";
 
 const PRECACHE = [
   "/manifest.webmanifest",
   "/favicon.ico",
+  "/brand/logo-header.png",
   "/icons/apple-touch-icon.png",
   "/icons/pwa-192x192.png",
   "/icons/pwa-512x512.png",
@@ -26,6 +27,26 @@ self.addEventListener("message", (event) => {
   if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
 });
 
+async function staleWhileRevalidate(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  const network = fetch(request)
+    .then((response) => {
+      if (response.ok) cache.put(request, response.clone());
+      return response;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    void network;
+    return cached;
+  }
+
+  const fresh = await network;
+  if (fresh) return fresh;
+  return Response.error();
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -33,10 +54,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept the admin dashboard (auth cookies + large uploads)
   if (url.pathname.startsWith("/admin")) return;
 
-  // Only real page navigations — do NOT treat RSC/data fetches as documents
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).catch(async () => {
@@ -51,7 +70,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first for Next.js bundles / RSC / data
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(staleWhileRevalidate(request, CACHE));
+    return;
+  }
+
   if (
     url.pathname.startsWith("/_next/") ||
     url.searchParams.has("_rsc") ||
@@ -72,28 +95,18 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first for CMS media / brand (avoid stale gallery after admin edits)
   if (
-    url.pathname.startsWith("/media/") ||
     url.pathname.startsWith("/brand/") ||
-    /\.(png|jpe?g|webp|gif|avif)$/i.test(url.pathname)
+    url.pathname.startsWith("/media/") ||
+    url.pathname.startsWith("/icons/") ||
+    url.pathname === "/favicon.ico" ||
+    /\.(png|jpe?g|webp|gif|avif|svg)$/i.test(url.pathname)
   ) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok && (url.pathname.startsWith("/icons/") || url.pathname === "/favicon.ico")) {
-            const clone = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then((c) => c || Response.error())),
-    );
+    event.respondWith(staleWhileRevalidate(request, CACHE));
     return;
   }
 
-  // Cache-first for fonts / small static icons only
-  if (/\.(ico|svg|woff2?)$/i.test(url.pathname) || url.pathname.startsWith("/icons/")) {
+  if (/\.(ico|woff2?)$/i.test(url.pathname)) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>
@@ -106,12 +119,11 @@ self.addEventListener("fetch", (event) => {
               }
               return response;
             })
-            .catch(() => caches.match(request).then((c) => c || Response.error())),
+            .catch(() => Response.error()),
       ),
     );
     return;
   }
 
-  // Default: network only — always resolve so FetchEvent never rejects
   event.respondWith(fetch(request).catch(() => Response.error()));
 });

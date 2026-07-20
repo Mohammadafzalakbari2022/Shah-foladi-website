@@ -220,6 +220,45 @@ button.btn-secondary:hover {
   }
 }
 
+/* —— Desktop nav triggers & dropdown panels (solid + glass) —— */
+.nav-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  background: color-mix(in srgb, var(--background) 92%, var(--accent));
+  padding: 0.4rem 0.85rem;
+  color: color-mix(in srgb, var(--foreground) 88%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 70%, transparent),
+    0 4px 14px color-mix(in srgb, #000 4%, transparent);
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
+}
+
+.nav-trigger:hover {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  background: color-mix(in srgb, var(--background) 96%, var(--accent));
+  color: var(--primary);
+}
+
+.nav-trigger-active {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  background: color-mix(in srgb, var(--primary) 12%, var(--background));
+  color: var(--primary);
+}
+
+.nav-panel {
+  background-color: color-mix(in srgb, var(--background) 96%, var(--accent)) !important;
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-color: color-mix(in srgb, var(--border) 90%, #fff) !important;
+  box-shadow:
+    0 16px 40px color-mix(in srgb, #000 12%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 65%, transparent);
+}
+
 /* —— Site-wide frosted glass (Admin → Settings → Glassy look) —— */
 html.glass-look,
 .glass-look {
@@ -300,11 +339,30 @@ html.glass-look .rounded-\[2rem\]:not(.bg-primary),
 html.glass-look .nav-panel,
 .glass-look .nav-panel {
   background-color: color-mix(in srgb, #fffdf9 94%, var(--accent)) !important;
-  backdrop-filter: blur(8px) saturate(120%) !important;
-  -webkit-backdrop-filter: blur(8px) saturate(120%) !important;
-  border-color: color-mix(in srgb, #cfc4b6 70%, #fff) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+  border-color: var(--glass-stroke) !important;
   color: var(--foreground);
-  box-shadow: 0 12px 36px color-mix(in srgb, #000 14%, transparent) !important;
+  box-shadow:
+    0 12px 36px color-mix(in srgb, #000 14%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 72%, transparent) !important;
+}
+
+html.glass-look .nav-trigger,
+.glass-look .nav-trigger {
+  background: var(--glass-fill-strong) !important;
+  border-color: var(--glass-stroke) !important;
+  backdrop-filter: blur(10px) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(10px) saturate(var(--glass-saturate));
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 55%, transparent),
+    0 6px 18px color-mix(in srgb, #000 6%, transparent);
+}
+
+html.glass-look .nav-trigger-active,
+.glass-look .nav-trigger-active {
+  background: color-mix(in srgb, var(--primary) 16%, var(--glass-fill-strong)) !important;
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--glass-stroke)) !important;
 }
 
 html.glass-look .nav-panel a,

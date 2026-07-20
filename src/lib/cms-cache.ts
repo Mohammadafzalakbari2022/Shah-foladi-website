@@ -2,12 +2,11 @@ import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import { CMS_CACHE_SECONDS } from "@/lib/cache-config";
 import type { NavTourItem } from "@/components/package-dropdown";
 import type { CatalogItem } from "@/lib/catalog-search";
 import type { BookingOfferOption } from "@/lib/booking-offers";
 import type { HeroSlide } from "@/components/hero-carousel";
-
-const REVALIDATE_SECONDS = 120;
 
 export type NavCatalog = {
   packages: NavTourItem[];
@@ -118,7 +117,7 @@ async function fetchNavCatalog(): Promise<NavCatalog> {
 }
 
 const getCachedNavCatalogInner = unstable_cache(fetchNavCatalog, ["cms-nav-catalog"], {
-  revalidate: REVALIDATE_SECONDS,
+  revalidate: CMS_CACHE_SECONDS,
   tags: [CACHE_TAGS.nav, CACHE_TAGS.packages, CACHE_TAGS.destinations, CACHE_TAGS.upcoming, CACHE_TAGS.all],
 });
 
@@ -235,7 +234,7 @@ async function fetchHomepageContent(): Promise<HomepageContent> {
 }
 
 const getCachedHomepageInner = unstable_cache(fetchHomepageContent, ["cms-homepage"], {
-  revalidate: REVALIDATE_SECONDS,
+  revalidate: CMS_CACHE_SECONDS,
   tags: [
     CACHE_TAGS.homepage,
     CACHE_TAGS.packages,
@@ -315,7 +314,7 @@ async function fetchBookingOffers(): Promise<BookingOfferOption[]> {
 }
 
 const getCachedBookingOffersInner = unstable_cache(fetchBookingOffers, ["cms-booking-offers"], {
-  revalidate: REVALIDATE_SECONDS,
+  revalidate: CMS_CACHE_SECONDS,
   tags: [CACHE_TAGS.bookingOffers, CACHE_TAGS.packages, CACHE_TAGS.services, CACHE_TAGS.upcoming, CACHE_TAGS.all],
 });
 

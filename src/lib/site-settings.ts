@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { CMS_CACHE_SECONDS } from "@/lib/cache-config";
 import { cache } from "react";
 import { createPublicClient } from "@/lib/supabase/public";
 import { CACHE_TAGS } from "@/lib/cache-tags";
@@ -110,7 +111,7 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
 }
 
 const getCachedSiteSettings = unstable_cache(fetchSiteSettings, ["cms-site-settings"], {
-  revalidate: 120,
+  revalidate: CMS_CACHE_SECONDS,
   tags: [CACHE_TAGS.siteSettings, CACHE_TAGS.all],
 });
 
