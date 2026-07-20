@@ -118,7 +118,8 @@ export async function updateSiteLogo(formData: FormData): Promise<ActionResult> 
   await cleanupReplacedCmsImage(supabase, previousUrl, saved ?? null);
 
   revalidatePath("/admin/settings");
-  revalidateCms([CACHE_TAGS.siteSettings]);
+  // Bust layout + all locales — logo lives in the shared locale layout header.
+  revalidateCms([CACHE_TAGS.siteSettings, CACHE_TAGS.all]);
   revalidatePublicPaths("/");
   return actionOk(logoUrl ? "Logo saved" : "Logo removed — default logo restored");
 }

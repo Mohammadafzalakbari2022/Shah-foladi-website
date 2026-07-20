@@ -101,29 +101,51 @@ const PUBLIC_SETTINGS_SELECT =
 
 async function fetchSiteSettings(): Promise<SiteSettings> {
   try {
-    const supabase = createPublicClient();
-    const { data } = await supabase
+    // Prefer service role when available so public logo/settings never break if
+    // anon table grants drift. Fall back to anon (cookie-free) for static cache.
+    const supabase = hasServiceRole() ? createServiceClient() : createPublicClient();
+    const { data, error } = await supabase
       .from("site_settings")
       .select(PUBLIC_SETTINGS_SELECT)
       .eq("id", 1)
       .maybeSingle();
-    if (!data) return defaults;
 
-    return {
-      ...defaults,
-      ...data,
-      primary_color: brandPrimary(data.primary_color),
-      secondary_color: brandSecondary(data.secondary_color),
-      accent_color: brandAccent(data.accent_color),
-      glass_look_enabled: Boolean(data.glass_look_enabled),
-      payment_currency: data.payment_currency || defaults.payment_currency,
-      hesabpay_enabled: Boolean(data.hesabpay_enabled),
-      offline_payment_enabled: data.offline_payment_enabled !== false,
-      notification_email: null,
-    };
+    if (error || !data) {
+      // Last resort: try anon if service-role path failed (or vice versa).
+      if (hasServiceRole()) {
+        const pub = createPublicClient();
+        const retry = await pub
+          .from("site_settings")
+          .select(PUBLIC_SETTINGS_SELECT)
+          .eq("id", 1)
+          .maybeSingle();
+        if (!retry.data) return defaults;
+        return normalizeSiteSettings(retry.data);
+      }
+      return defaults;
+    }
+
+    return normalizeSiteSettings(data);
   } catch {
     return defaults;
   }
+}
+
+function normalizeSiteSettings(data: Record<string, unknown>): SiteSettings {
+  const row = data as Partial<SiteSettings>;
+  return {
+    ...defaults,
+    ...row,
+    primary_color: brandPrimary(row.primary_color),
+    secondary_color: brandSecondary(row.secondary_color),
+    accent_color: brandAccent(row.accent_color),
+    glass_look_enabled: Boolean(row.glass_look_enabled),
+    payment_currency: row.payment_currency || defaults.payment_currency,
+    hesabpay_enabled: Boolean(row.hesabpay_enabled),
+    offline_payment_enabled: row.offline_payment_enabled !== false,
+    logo_url: typeof row.logo_url === "string" && row.logo_url.trim() ? row.logo_url.trim() : null,
+    notification_email: null,
+  };
 }
 
 const getCachedSiteSettings = unstable_cache(fetchSiteSettings, ["cms-site-settings"], {
@@ -152,6 +174,26 @@ export async function getNotificationEmail(): Promise<string | null> {
 
 /** Admin panel: public settings plus internal notification inbox. */
 export async function getAdminSiteSettings(): Promise<SiteSettings> {
+  // Always prefer a fresh service-role read in admin so logo/settings match DB
+  // even if the public Data Cache is briefly stale after Save logo.
+  if (hasServiceRole()) {
+    try {
+      const admin = createServiceClient();
+      const { data } = await admin
+        .from("site_settings")
+        .select(PUBLIC_SETTINGS_SELECT)
+        .eq("id", 1)
+        .maybeSingle();
+      if (data) {
+        return {
+          ...normalizeSiteSettings(data as Record<string, unknown>),
+          notification_email: await getNotificationEmail(),
+        };
+      }
+    } catch {
+      // fall through
+    }
+  }
   const settings = await getSiteSettings();
   return { ...settings, notification_email: await getNotificationEmail() };
 }
