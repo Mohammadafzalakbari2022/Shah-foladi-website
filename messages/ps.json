@@ -369,8 +369,12 @@
       "bookingRequests": "د رزرو غوښتنې",
       "newUnseenBookings": "نوي نه لیدل شوي رزروونه",
       "contactMessages": "د اړیکې پیغامونه",
+      "newUnseenContacts": "نوي نه لیدل شوي د اړیکې غوښتنې",
+      "contactUsInquiry": "موږ سره اړیکه",
       "recentBookings": "وروستي د رزرو غوښتنې",
-      "noBookings": "تر اوسه د رزرو غوښتنه نشته."
+      "recentContacts": "وروستي د اړیکې غوښتنې",
+      "noBookings": "تر اوسه د رزرو غوښتنه نشته.",
+      "noContacts": "تر اوسه د اړیکې غوښتنه نشته."
     },
     "common": {
       "addNew": "نوی زیات کړئ",
@@ -419,12 +423,13 @@
     },
     "contacts": {
       "title": "د اړیکې پیغامونه",
-      "description": "له عامه اړیکې فورم څخه لیږل شوي غوښتنې.",
+      "description": "د عامه اړیکې فورم څخه د «موږ سره اړیکه» غوښتنې.",
       "empty": "تر اوسه د اړیکې پیغام نشته.",
       "backToList": "بیرته په اړیکو ته",
       "message": "پیغام",
       "seen": "لیدل شوی",
-      "new": "نوی"
+      "new": "نوی",
+      "inquiryType": "موږ سره اړیکه"
     },
     "settings": {
       "title": "د ویب پاڼې تنظیمات",

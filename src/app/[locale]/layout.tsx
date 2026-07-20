@@ -68,7 +68,6 @@ export default async function LocaleLayout({
   const { packages: navPackages, upcoming: navUpcoming, destinations: navDestinations, catalog: headerCatalog } =
     nav;
   const headerLogo = resolveHeaderLogo(settings.logo_url);
-  const prefetchExtras = navPackages.slice(0, 12).map((item) => `/packages/${item.slug}`);
 
   // Apply brand colors on :root so Tailwind `bg-primary` / `text-primary` resolve site-wide
   const rootColorCss = Object.entries(cssVars)
@@ -86,7 +85,7 @@ export default async function LocaleLayout({
       <NextIntlClientProvider messages={messages}>
         <LocaleDirection />
         <ServiceWorkerUpdater />
-        <RoutePrefetcher extraRoutes={prefetchExtras} />
+        <RoutePrefetcher />
         <GlassLookRoot enabled={Boolean(settings.glass_look_enabled)}>
           <AppBackGuard />
           <SiteHeader

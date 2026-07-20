@@ -12,7 +12,11 @@ export function ContactForm() {
   async function onSubmit(formData: FormData) {
     setStatus("loading");
     const result = await submitContactForm(formData);
-    setStatus(result.ok ? "success" : "error");
+    if (!result.ok) {
+      setStatus("error");
+      return;
+    }
+    setStatus("success");
   }
 
   if (status === "success") {

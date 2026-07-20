@@ -383,8 +383,12 @@
       "bookingRequests": "Booking requests",
       "newUnseenBookings": "New unseen bookings",
       "contactMessages": "Contact messages",
+      "newUnseenContacts": "New unseen contact inquiries",
+      "contactUsInquiry": "Contact Us",
       "recentBookings": "Recent booking requests",
-      "noBookings": "No booking requests yet."
+      "recentContacts": "Recent Contact Us inquiries",
+      "noBookings": "No booking requests yet.",
+      "noContacts": "No contact inquiries yet."
     },
     "common": {
       "addNew": "Add new",
@@ -433,12 +437,13 @@
     },
     "contacts": {
       "title": "Contact messages",
-      "description": "Inquiries submitted from the public contact form.",
+      "description": "Contact Us inquiries submitted from the public contact form.",
       "empty": "No contact messages yet.",
       "backToList": "Back to contacts",
       "message": "Message",
       "seen": "Seen",
-      "new": "New"
+      "new": "New",
+      "inquiryType": "Contact Us"
     },
     "reviews": {
       "title": "Visitor reviews",

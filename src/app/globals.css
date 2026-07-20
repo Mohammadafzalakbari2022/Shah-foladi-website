@@ -340,8 +340,6 @@ html.glass-look [class*="bg-muted"],
 .glass-look .bg-background,
 .glass-look [class*="bg-muted"] {
   background-color: var(--glass-fill-strong) !important;
-  backdrop-filter: blur(10px) saturate(140%);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
 }
 
 html.glass-look .rounded-3xl:not(.bg-primary),
@@ -351,8 +349,6 @@ html.glass-look .rounded-\[2rem\]:not(.bg-primary),
 .glass-look .rounded-2xl:not(.bg-primary),
 .glass-look .rounded-\[2rem\]:not(.bg-primary) {
   background-color: var(--glass-fill) !important;
-  backdrop-filter: blur(12px) saturate(145%);
-  -webkit-backdrop-filter: blur(12px) saturate(145%);
   border-color: var(--glass-stroke) !important;
   box-shadow:
     0 10px 32px color-mix(in srgb, #000 8%, transparent),
@@ -586,5 +582,11 @@ body {
 html.translated-ltr,
 html.translated-rtl {
   margin-top: 0 !important;
+}
+
+/* Skip rendering off-screen sections until near viewport — lighter scroll on long pages */
+.deferred-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
 }
 

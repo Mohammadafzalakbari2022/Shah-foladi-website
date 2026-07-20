@@ -1,5 +1,7 @@
 "use server";
 
+import { notifyAdminNewContact } from "@/lib/admin/notify";
+import { getSiteSettings } from "@/lib/site-settings";
 import { createClient } from "@/lib/supabase/server";
 
 export type PublicFormResult = { ok: true } | { ok: false; error: string };
@@ -38,9 +40,26 @@ export async function submitContactForm(formData: FormData): Promise<PublicFormR
     phone,
     subject,
     message,
+    admin_seen: false,
   });
 
-  if (error) return { ok: false, error: "submit_failed" };
+  if (error) {
+    console.error("[submitContactForm]", error.message);
+    return { ok: false, error: "submit_failed" };
+  }
+
+  const settings = await getSiteSettings();
+  await notifyAdminNewContact({
+    fullName,
+    email,
+    phone,
+    subject,
+    message,
+    notificationEmail: settings.notification_email,
+    telegramBotToken: process.env.TELEGRAM_BOT_TOKEN ?? null,
+    telegramChatId: process.env.TELEGRAM_CHAT_ID ?? null,
+  });
+
   return { ok: true };
 }
 

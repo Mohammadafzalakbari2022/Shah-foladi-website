@@ -1,4 +1,4 @@
-const CACHE = "shah-foladi-static-v11";
+const CACHE = "shah-foladi-static-v12";
 
 const PRECACHE = [
   "/manifest.webmanifest",
@@ -75,23 +75,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Let the browser handle RSC / router prefetch natively — SW interception adds latency.
   if (
     url.pathname.startsWith("/_next/") ||
     url.searchParams.has("_rsc") ||
     request.headers.get("rsc") === "1" ||
     request.headers.get("next-router-prefetch") === "1"
   ) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok && url.pathname.startsWith("/_next/static/")) {
-            const clone = response.clone();
-            caches.open(CACHE).then((cache) => cache.put(request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request).then((c) => c || Response.error())),
-    );
     return;
   }
 

@@ -43,7 +43,13 @@ const links = [
   { href: "/admin/settings", key: "settings", icon: Settings },
 ] as const;
 
-export function AdminSidebar({ unseenBookings = 0 }: { unseenBookings?: number }) {
+export function AdminSidebar({
+  unseenBookings = 0,
+  unseenContacts = 0,
+}: {
+  unseenBookings?: number;
+  unseenContacts?: number;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const t = useTranslations("admin");
@@ -67,6 +73,9 @@ export function AdminSidebar({ unseenBookings = 0 }: { unseenBookings?: number }
             <span className="flex-1">{t(`nav.${key}`)}</span>
             {href === "/admin/bookings" && unseenBookings > 0 && (
               <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs text-white">{unseenBookings}</span>
+            )}
+            {href === "/admin/contacts" && unseenContacts > 0 && (
+              <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs text-white">{unseenContacts}</span>
             )}
           </Link>
         );

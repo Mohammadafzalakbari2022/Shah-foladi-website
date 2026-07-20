@@ -10,6 +10,55 @@ export function slugify(text: string) {
     .replace(/^-+|-+$/g, "");
 }
 
+export async function notifyAdminNewContact(payload: {
+  fullName: string;
+  email: string;
+  phone?: string | null;
+  subject?: string | null;
+  message: string;
+  notificationEmail?: string | null;
+  telegramBotToken?: string | null;
+  telegramChatId?: string | null;
+}) {
+  const subjectLine = payload.subject?.trim() || "General inquiry";
+  const phoneLine = payload.phone?.trim() ? `\nPhone: ${payload.phone.trim()}` : "";
+  const text = [
+    "New Contact Us inquiry (from website contact form)",
+    "",
+    `Name: ${payload.fullName}`,
+    `Email: ${payload.email}${phoneLine}`,
+    `Subject: ${subjectLine}`,
+    "",
+    "Message:",
+    payload.message,
+  ].join("\n");
+
+  if (payload.telegramBotToken && payload.telegramChatId) {
+    await fetch(`https://api.telegram.org/bot${payload.telegramBotToken}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: payload.telegramChatId, text }),
+    }).catch(() => undefined);
+  }
+
+  const resendKey = process.env.RESEND_API_KEY;
+  if (resendKey && payload.notificationEmail) {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: getResendFromAddress(),
+        to: [payload.notificationEmail],
+        subject: `Contact Us inquiry — ${payload.fullName}`,
+        text,
+      }),
+    }).catch(() => undefined);
+  }
+}
+
 export async function notifyAdminNewBooking(payload: {
   fullName: string;
   email: string;

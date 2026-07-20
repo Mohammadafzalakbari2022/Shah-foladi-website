@@ -25,7 +25,12 @@ export default async function AdminContactsPage() {
                   <span className="ms-2 inline-block h-2 w-2 rounded-full bg-primary" />
                 )}
               </p>
-              <p className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleString()}</p>
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                  {t("inquiryType")}
+                </span>
+                <p className="text-xs text-muted-foreground">{new Date(c.created_at).toLocaleString()}</p>
+              </div>
             </div>
             <p className="text-sm text-muted-foreground">{c.email} · {c.subject}</p>
             <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{c.message}</p>

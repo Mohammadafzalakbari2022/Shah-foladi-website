@@ -31,6 +31,9 @@ export default async function AdminContactDetailPage({ params }: { params: Promi
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
+          <span className="mb-2 inline-block rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+            {t("inquiryType")}
+          </span>
           <h1 className="text-2xl font-semibold">{contact.full_name}</h1>
           <p className="text-sm text-muted-foreground">
             {new Date(contact.created_at).toLocaleString()}

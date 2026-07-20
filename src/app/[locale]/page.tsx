@@ -1,4 +1,5 @@
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { HeroCarousel, type HeroSlide } from "@/components/hero-carousel";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -23,9 +24,17 @@ import { SocialLinks } from "@/components/social-links";
 import { GalleryMosaic } from "@/components/gallery-mosaic";
 import { ServiceCard } from "@/components/service-card";
 import { ReviewAvatar } from "@/components/review-avatar";
-import { ReviewForm } from "@/components/review-form";
 import { StarRating } from "@/components/star-rating";
 import { MapPinPulse } from "@/components/animations/map-pin-pulse";
+
+const ReviewForm = dynamic(
+  () => import("@/components/review-form").then((m) => ({ default: m.ReviewForm })),
+  {
+    loading: () => (
+      <div className="h-56 animate-pulse rounded-3xl border border-border bg-muted/30" aria-hidden />
+    ),
+  },
+);
 
 type ServiceRow = {
   slug: string;
@@ -135,7 +144,7 @@ export default async function HomePage({
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">
+      <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16 deferred-section">
         <ScrollReveal>
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
@@ -168,7 +177,7 @@ export default async function HomePage({
         />
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">
+      <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16 deferred-section">
         <ScrollReveal>
           <div className="mb-10 max-w-2xl">
             <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
@@ -214,7 +223,7 @@ export default async function HomePage({
       )}
 
       {services.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">
+        <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16 deferred-section">
           <ScrollReveal>
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -266,7 +275,7 @@ export default async function HomePage({
       </section>
 
       {(visitorReviews.length > 0 || testimonials.length > 0) && (
-        <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">
+        <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16 deferred-section">
           <ScrollReveal>
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -350,7 +359,7 @@ export default async function HomePage({
       </section>
 
       {faqPreview.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">
+        <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16 deferred-section">
           <ScrollReveal>
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
@@ -384,7 +393,7 @@ export default async function HomePage({
         </section>
       )}
 
-      <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">
+      <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16 deferred-section">
         <ScrollReveal>
           <div className="rounded-[2rem] border border-border bg-muted/20 px-8 py-10 md:px-12">
             <h2 className="text-2xl font-semibold tracking-tight">{t("social.connectTitle")}</h2>
