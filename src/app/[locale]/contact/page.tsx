@@ -68,12 +68,19 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
               <span className="text-sm">{settings.phone}</span>
             </a>
           )}
-          {settings.email && (
+          {settings.email && settings.email.toLowerCase() !== "contact@shahfoladi.com" && (
             <a href={`mailto:${settings.email}`} className="flex items-center gap-3 rounded-2xl border border-border p-4 transition hover:bg-muted/50">
               <Mail className="h-5 w-5 text-primary" />
               <span className="text-sm">{settings.email}</span>
             </a>
           )}
+          <a href="mailto:contact@shahfoladi.com" className="flex items-center gap-3 rounded-2xl border border-border p-4 transition hover:bg-muted/50">
+            <Mail className="h-5 w-5 text-primary" />
+            <span className="text-sm">
+              <span className="block">contact@shahfoladi.com</span>
+              <span className="block text-xs text-muted-foreground">{t("generalEmailHint")}</span>
+            </span>
+          </a>
           {settings.telegram_url && (
             <a
               href={settings.telegram_url}

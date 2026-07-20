@@ -90,3 +90,12 @@ export function isAllowedCheckoutUrl(url: string, allowedHosts: string[]): boole
     return false;
   }
 }
+
+export function normalizeAllowedCheckoutHosts(value: string): string[] {
+  return [...new Set(
+    value
+      .split(",")
+      .map((host) => host.trim().toLowerCase())
+      .filter((host) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(host)),
+  )];
+}

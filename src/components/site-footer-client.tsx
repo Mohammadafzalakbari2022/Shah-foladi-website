@@ -11,6 +11,14 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
   const tBrand = useTranslations();
   const tNav = useTranslations("nav");
   const tContact = useTranslations("contact");
+  const officialEmails = [
+    { address: "info@shahfoladi.com", label: t("emailInfo") },
+    { address: "support@shahfoladi.com", label: t("emailSupport") },
+    { address: "contact@shahfoladi.com", label: t("emailContact") },
+    { address: "bookings@shahfoladi.com", label: t("emailBookings") },
+    { address: "tours@shahfoladi.com", label: t("emailTours") },
+    { address: "partners@shahfoladi.com", label: t("emailPartners") },
+  ] as const;
 
   const explore = [
     { href: "/", label: tNav("home") },
@@ -33,7 +41,7 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
   return (
     <footer className="mt-auto border-t border-border bg-muted/30">
       <div className="mx-auto max-w-7xl px-4 pt-10 pb-4 md:px-6">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-1">
             <p className="font-display text-lg font-semibold tracking-tight">{tBrand("brand")}</p>
             <p className="mt-1 max-w-md text-sm text-muted-foreground">{t("agencyLine")}</p>
@@ -68,6 +76,20 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
             </ul>
           </div>
 
+          <div>
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("officialEmails")}</p>
+            <ul className="mt-3 space-y-2.5">
+              {officialEmails.map((item) => (
+                <li key={item.address}>
+                  <a href={`mailto:${item.address}`} className="block text-xs hover:text-primary hover:underline">
+                    {item.address}
+                  </a>
+                  <span className="block text-[11px] text-muted-foreground">{item.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           <div className="space-y-3">
             <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("followUs")}</p>
             <SocialLinks settings={settings} />
@@ -95,6 +117,24 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
             </div>
             <PwaInstallButton className="w-full sm:w-auto" />
           </div>
+          <p className="mt-5 flex flex-wrap items-center justify-center gap-x-1.5 text-center text-[9px] leading-relaxed text-muted-foreground opacity-55">
+            <span>{t("developerCredit")}</span>
+            <a
+              href="https://akbaridev.site"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 underline underline-offset-2"
+            >
+              <img
+                src="/brand/akbari-dev-logo.png"
+                alt=""
+                aria-hidden="true"
+                className="h-3.5 w-auto object-contain opacity-70"
+              />
+              <span>Mohammad Afzal Akbari, Akbari Development Group</span>
+            </a>
+            <span>· 0788995093</span>
+          </p>
         </div>
       </div>
     </footer>

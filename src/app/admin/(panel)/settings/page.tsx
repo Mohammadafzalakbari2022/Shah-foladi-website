@@ -125,6 +125,18 @@ export default async function AdminSettingsPage() {
         <p className="text-xs text-muted-foreground">
           Shown on the booking page. Guests must confirm on WhatsApp before transferring. No card payment is processed on the website.
         </p>
+        <label className="flex items-start gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm">
+          <input
+            type="checkbox"
+            name="offline_payment_enabled"
+            defaultChecked={s.offline_payment_enabled}
+            className="mt-1"
+          />
+          <span>
+            <span className="block font-medium">{t("offlinePaymentEnabled")}</span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">{t("offlinePaymentEnabledHint")}</span>
+          </span>
+        </label>
         <Input label="Bank name" name="payment_bank_name" defaultValue={s.payment_bank_name ?? ""} />
         <Input label="Account name" name="payment_account_name" defaultValue={s.payment_account_name ?? ""} />
         <Input label="Account number" name="payment_account_number" defaultValue={s.payment_account_number ?? ""} />
@@ -182,6 +194,9 @@ export default async function AdminSettingsPage() {
       >
         <h2 className="font-medium">HesabPay merchant &amp; API settings</h2>
         <p className="text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">🔒 Protected credentials.</span> Changes require your current admin password and are recorded without storing secret values in the audit log.
+        </p>
+        <p className="text-xs text-muted-foreground">
           Register this webhook URL in your HesabPay Developer Portal:{" "}
           <code className="break-all rounded bg-muted px-1 py-0.5 text-[11px]">{webhookUrl}</code>
         </p>
@@ -216,7 +231,6 @@ export default async function AdminSettingsPage() {
             placeholder={hesab?.api_key ? "•••••••• (leave blank to keep)" : "Enter API key"}
             className="rounded-lg border border-border bg-background px-3 py-2"
           />
-          {hesab?.api_key ? <input type="hidden" name="api_key_unchanged" value="1" /> : null}
         </label>
         <label className="grid gap-1 text-sm">
           <span>Merchant PIN (if required)</span>
@@ -227,7 +241,6 @@ export default async function AdminSettingsPage() {
             placeholder={hesab?.merchant_pin ? "•••••••• (leave blank to keep)" : "Optional"}
             className="rounded-lg border border-border bg-background px-3 py-2"
           />
-          {hesab?.merchant_pin ? <input type="hidden" name="merchant_pin_unchanged" value="1" /> : null}
         </label>
         <label className="grid gap-1 text-sm">
           <span>Webhook secret (optional fallback)</span>
@@ -238,7 +251,6 @@ export default async function AdminSettingsPage() {
             placeholder={hesab?.webhook_secret ? "•••••••• (leave blank to keep)" : "Optional"}
             className="rounded-lg border border-border bg-background px-3 py-2"
           />
-          {hesab?.webhook_secret ? <input type="hidden" name="webhook_secret_unchanged" value="1" /> : null}
         </label>
         <Input
           label="Allowed checkout hosts (comma-separated)"
@@ -248,6 +260,23 @@ export default async function AdminSettingsPage() {
             "api.hesab.com,sandbox-api.hesab.com,pay.hesab.com,checkout.hesab.com"
           }
         />
+        <label className="grid gap-1 text-sm">
+          <span>Current admin password (required for credential changes)</span>
+          <input
+            name="current_password"
+            type="password"
+            autoComplete="current-password"
+            className="rounded-lg border border-border bg-background px-3 py-2"
+          />
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span>Type SAVE PAYMENT CREDENTIALS to confirm a credential change</span>
+          <input
+            name="credential_confirmation"
+            autoComplete="off"
+            className="rounded-lg border border-border bg-background px-3 py-2"
+          />
+        </label>
         <button type="submit" className="mt-2 w-fit rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">
           Save HesabPay credentials
         </button>

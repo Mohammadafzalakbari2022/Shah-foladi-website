@@ -1,5 +1,4 @@
 import "server-only";
-import { timingSafeEqual } from "crypto";
 import { createServiceClient } from "@/lib/supabase/admin";
 import {
   extractAmountCurrency,
@@ -12,6 +11,10 @@ import {
 } from "@/lib/payments/hesabpay/settings-server";
 import { verifyWebhookSignature } from "@/lib/payments/hesabpay/client";
 import { mapProviderStatus } from "@/lib/payments/hesabpay/types";
+import {
+  hasExpectedPaymentAmountAndCurrency,
+  hasVerifiedHesabPayWebhookSignature,
+} from "@/lib/payments/hesabpay/verification";
 
 export async function processHesabPayWebhook(rawBody: string, headers: Headers): Promise<{ ok: boolean; status: number }> {
   const config = await getResolvedHesabPayConfig();
@@ -32,6 +35,25 @@ export async function processHesabPayWebhook(rawBody: string, headers: Headers):
 
   const eventId = extractEventId(payload, payloadHash);
 
+  // A shared secret comparison alone is not a payment-provider signature
+  // verification. Require HesabPay's verification endpoint to accept a
+  // signature for this exact payload before creating an idempotency record.
+  if (!signature) {
+    return { ok: false, status: 401 };
+  }
+
+  let verifyResult: Awaited<ReturnType<typeof verifyWebhookSignature>> | null = null;
+
+  try {
+    verifyResult = await verifyWebhookSignature(config, { payload, signature });
+  } catch {
+    return { ok: false, status: 401 };
+  }
+
+  if (!hasVerifiedHesabPayWebhookSignature(signature, verifyResult)) {
+    return { ok: false, status: 401 };
+  }
+
   const { error: dupError } = await supabase.from("payment_events").insert({
     provider: "hesabpay",
     provider_event_id: eventId,
@@ -43,28 +65,8 @@ export async function processHesabPayWebhook(rawBody: string, headers: Headers):
   if (dupError?.code === "23505") {
     return { ok: true, status: 200 };
   }
-
-  let verified = false;
-  let verifyResult: Awaited<ReturnType<typeof verifyWebhookSignature>> | null = null;
-
-  try {
-    verifyResult = await verifyWebhookSignature(config, { payload, signature: signature ?? undefined });
-    verified = Boolean(verifyResult.valid ?? verifyResult.isValid);
-  } catch {
-    verified = false;
-  }
-
-  if (!verified && config.webhookSecret && signature) {
-    verified = safeEqual(signature, config.webhookSecret);
-  }
-
-  if (!verified) {
-    await supabase
-      .from("payment_events")
-      .update({ processing_status: "failed", error_message: "Invalid signature", processed_at: new Date().toISOString() })
-      .eq("provider", "hesabpay")
-      .eq("provider_event_id", eventId);
-    return { ok: false, status: 401 };
+  if (dupError) {
+    return { ok: false, status: 503 };
   }
 
   const orderRef = extractOrderReference(payload) ?? extractOrderReference(verifyResult ?? {});
@@ -105,27 +107,26 @@ export async function processHesabPayWebhook(rawBody: string, headers: Headers):
     currency: payload.currency ?? verifyResult?.currency,
   });
 
-  if (payloadAmount !== null && payloadAmount !== BigInt(attempt.amount_minor)) {
+  if (
+    !hasExpectedPaymentAmountAndCurrency(
+      payloadAmount,
+      payloadCurrency,
+      BigInt(attempt.amount_minor),
+      attempt.currency,
+    )
+  ) {
     await supabase
       .from("payment_attempts")
       .update({ status: "manual_review", provider_status: providerStatusRaw, updated_at: new Date().toISOString() })
       .eq("id", attempt.id);
     await supabase
       .from("payment_events")
-      .update({ processing_status: "failed", error_message: "Amount mismatch", processed_at: new Date().toISOString(), payment_attempt_id: attempt.id })
-      .eq("provider", "hesabpay")
-      .eq("provider_event_id", eventId);
-    return { ok: false, status: 422 };
-  }
-
-  if (payloadCurrency && payloadCurrency !== attempt.currency) {
-    await supabase
-      .from("payment_attempts")
-      .update({ status: "manual_review", updated_at: new Date().toISOString() })
-      .eq("id", attempt.id);
-    await supabase
-      .from("payment_events")
-      .update({ processing_status: "failed", error_message: "Currency mismatch", processed_at: new Date().toISOString(), payment_attempt_id: attempt.id })
+      .update({
+        processing_status: "failed",
+        error_message: "Amount or currency mismatch",
+        processed_at: new Date().toISOString(),
+        payment_attempt_id: attempt.id,
+      })
       .eq("provider", "hesabpay")
       .eq("provider_event_id", eventId);
     return { ok: false, status: 422 };
@@ -182,13 +183,6 @@ export async function processHesabPayWebhook(rawBody: string, headers: Headers):
     .eq("provider_event_id", eventId);
 
   return { ok: true, status: 200 };
-}
-
-function safeEqual(a: string, b: string): boolean {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  if (left.length !== right.length) return false;
-  return timingSafeEqual(left, right);
 }
 
 export async function reconcilePendingPayment(attemptId: string): Promise<boolean> {

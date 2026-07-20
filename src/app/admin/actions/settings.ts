@@ -77,6 +77,7 @@ export async function updateSiteSettings(formData: FormData): Promise<ActionResu
     payment_instructions_pashto: String(formData.get("payment_instructions_pashto") ?? "") || null,
     payment_whatsapp_note_en: String(formData.get("payment_whatsapp_note_en") ?? "") || null,
     hesabpay_enabled: formData.get("hesabpay_enabled") === "on",
+    offline_payment_enabled: formData.get("offline_payment_enabled") === "on",
     glass_look_enabled: formData.get("glass_look_enabled") === "on",
     updated_at: new Date().toISOString(),
   };

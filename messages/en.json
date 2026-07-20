@@ -145,7 +145,15 @@
     "followUs": "Follow us",
     "agencyLine": "Travel Agency & Tour Guide",
     "explore": "Explore",
-    "company": "Company"
+    "company": "Company",
+    "officialEmails": "Official emails",
+    "emailInfo": "General information",
+    "emailSupport": "Customer support",
+    "emailContact": "General contact inquiries",
+    "emailBookings": "Booking requests & payment questions",
+    "emailTours": "Tour inquiries",
+    "emailPartners": "Partnerships & B2B",
+    "developerCredit": "Developed by Mohammad Afzal Akbari ·"
   },
   "social": {
     "connectTitle": "Connect on social media",
@@ -226,6 +234,8 @@
     "paymentCurrency": "Currency",
     "paymentDetailsPending": "Bank details will be confirmed with you on WhatsApp after your booking is reviewed.",
     "paymentOfflineWarning": "Do not transfer money from this page alone. Online card payment is not available. Always wait for WhatsApp confirmation from Shah Foladi before any bank transfer.",
+    "paymentProtectedTitle": "Protected payment process",
+    "paymentProtectedBody": "Payments are completed through the selected payment provider. For booking or payment questions, contact",
     "yourReference": "Your reference",
     "whatsappNext": "Next step: confirm on WhatsApp before any bank transfer.",
     "whatsappConfirm": "Confirm on WhatsApp",
@@ -274,6 +284,7 @@
     "whatsappHelp": "Need Help? Chat with us.",
     "whatsappPrimary": "Chat on WhatsApp — fastest response",
     "otherWays": "Other ways to reach us",
+    "generalEmailHint": "General contact inquiries",
     "formTitle": "Send a message",
     "email": "Email"
   },
@@ -484,7 +495,9 @@
       "colorsHint": "Primary = buttons and links. Secondary = prices, badges, and supporting accents. Accent = header tint and soft backgrounds. Use Restore & apply now to instantly return to the Shah Foladi defaults.",
       "appearance": "Appearance",
       "glassLook": "Glassy look",
-      "glassLookHint": "When enabled, the public website uses frosted glass surfaces (iPhone-style blur and translucency). When off, the current solid look is kept."
+      "glassLookHint": "When enabled, the public website uses frosted glass surfaces (iPhone-style blur and translucency). When off, the current solid look is kept.",
+      "offlinePaymentEnabled": "Bank / offline payments",
+      "offlinePaymentEnabledHint": "Show bank-transfer details on booking pages. Enable when HesabPay is off, or keep as an alternative payment option."
     },
     "account": {
       "title": "Account",

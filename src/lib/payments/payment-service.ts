@@ -3,6 +3,7 @@ import { createServiceClient } from "@/lib/supabase/admin";
 import { getSiteUrl } from "@/lib/seo";
 import { majorToMinor, minorToMajor, minorToProviderAmount, type PaymentCurrency } from "@/lib/payments/money";
 import { createPaymentSession, HesabPayApiError } from "@/lib/payments/hesabpay/client";
+import { isAllowedCheckoutUrl } from "@/lib/payments/hesabpay/config";
 import { getResolvedHesabPayConfig, isHesabPayOperational } from "@/lib/payments/hesabpay/settings-server";
 import { resolveAuthorizedPayAmount } from "@/lib/payments/pay-amount";
 import { mapProviderStatus } from "@/lib/payments/hesabpay/types";
@@ -122,6 +123,9 @@ export async function createHesabPayAttempt(opts: {
     ["created", "pending", "processing"].includes(existing.status) &&
     existing.amount_minor === Number(payMinor)
   ) {
+    if (!isAllowedCheckoutUrl(existing.provider_checkout_url, config.allowedCheckoutHosts)) {
+      throw new PaymentServiceError("Saved checkout URL is not from an approved HesabPay host", "unsafe_redirect");
+    }
     return { checkoutUrl: existing.provider_checkout_url, publicReference: existing.public_reference };
   }
 

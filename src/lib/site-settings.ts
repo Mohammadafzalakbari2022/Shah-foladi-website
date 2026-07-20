@@ -19,6 +19,7 @@ export type PaymentSettings = {
   payment_instructions_pashto: string | null;
   payment_whatsapp_note_en: string | null;
   hesabpay_enabled: boolean;
+  offline_payment_enabled: boolean;
 };
 
 export type SiteSettings = {
@@ -91,11 +92,12 @@ const defaults: SiteSettings = {
   payment_instructions_pashto: null,
   payment_whatsapp_note_en: "Please confirm my booking and payment details before I transfer money.",
   hesabpay_enabled: false,
+  offline_payment_enabled: true,
 };
 
 /** Columns safe for anon/public reads — excludes notification_email. */
 const PUBLIC_SETTINGS_SELECT =
-  "id,whatsapp,phone,email,address_en,address_dari,address_pashto,logo_url,primary_color,secondary_color,accent_color,telegram_url,social_tiktok,social_instagram,social_facebook,social_x,social_youtube,social_linkedin,tripadvisor_url,google_reviews_url,about_teaser_en,about_teaser_dari,about_teaser_pashto,why_us,testimonials,glass_look_enabled,payment_bank_name,payment_account_name,payment_account_number,payment_iban,payment_swift,payment_currency,payment_instructions_en,payment_instructions_dari,payment_instructions_pashto,payment_whatsapp_note_en,hesabpay_enabled";
+  "id,whatsapp,phone,email,address_en,address_dari,address_pashto,logo_url,primary_color,secondary_color,accent_color,telegram_url,social_tiktok,social_instagram,social_facebook,social_x,social_youtube,social_linkedin,tripadvisor_url,google_reviews_url,about_teaser_en,about_teaser_dari,about_teaser_pashto,why_us,testimonials,glass_look_enabled,payment_bank_name,payment_account_name,payment_account_number,payment_iban,payment_swift,payment_currency,payment_instructions_en,payment_instructions_dari,payment_instructions_pashto,payment_whatsapp_note_en,hesabpay_enabled,offline_payment_enabled";
 
 async function fetchSiteSettings(): Promise<SiteSettings> {
   try {
@@ -116,6 +118,7 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
       glass_look_enabled: Boolean(data.glass_look_enabled),
       payment_currency: data.payment_currency || defaults.payment_currency,
       hesabpay_enabled: Boolean(data.hesabpay_enabled),
+      offline_payment_enabled: data.offline_payment_enabled !== false,
       notification_email: null,
     };
   } catch {

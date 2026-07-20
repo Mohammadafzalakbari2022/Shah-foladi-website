@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BookingForm } from "@/components/booking-form";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { OfflinePaymentInfo } from "@/components/offline-payment-info";
+import { PaymentSecurityNote } from "@/components/payment-security-note";
 import { getBookingOffers } from "@/lib/booking-offers-server";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
@@ -29,14 +30,23 @@ export default async function BookPage({ params }: { params: Promise<{ locale: L
       <Breadcrumbs items={[{ label: tNav("home"), href: "/" }, { label: t("title") }]} />
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl md:text-4xl">{t("title")}</h1>
       <p className="mt-3 max-w-3xl text-sm text-muted-foreground sm:mt-4 sm:text-base">{t("subtitle")}</p>
-      <div className="mt-6 grid min-w-0 gap-6 lg:mt-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-8">
-        <BookingForm
-          offers={offers}
-          whatsapp={settings.whatsapp ?? "+93700000000"}
-          whatsappNote={settings.payment_whatsapp_note_en}
-          hesabPayEnabled={settings.hesabpay_enabled}
-        />
-        <OfflinePaymentInfo settings={settings} locale={locale} title={t("paymentInfoTitle")} />
+      <div
+        className={`mt-6 min-w-0 gap-6 lg:mt-8 lg:gap-8 ${
+          settings.offline_payment_enabled ? "grid lg:grid-cols-[1.2fr_0.8fr]" : ""
+        }`}
+      >
+        <div className="min-w-0 space-y-4">
+          <BookingForm
+            offers={offers}
+            whatsapp={settings.whatsapp ?? "+93700000000"}
+            whatsappNote={settings.payment_whatsapp_note_en}
+            hesabPayEnabled={settings.hesabpay_enabled}
+          />
+          <PaymentSecurityNote />
+        </div>
+        {settings.offline_payment_enabled ? (
+          <OfflinePaymentInfo settings={settings} locale={locale} title={t("paymentInfoTitle")} />
+        ) : null}
       </div>
     </div>
   );

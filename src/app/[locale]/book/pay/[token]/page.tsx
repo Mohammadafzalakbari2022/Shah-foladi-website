@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { HesabPayPaymentPanel } from "@/components/hesabpay-pay-button";
 import { OfflinePaymentInfo } from "@/components/offline-payment-info";
+import { PaymentSecurityNote } from "@/components/payment-security-note";
 import { loadBookingByAccessToken } from "@/lib/payments/payment-service";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
@@ -45,7 +46,11 @@ export default async function BookPayPage({
       <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{th("payNowTitle")}</h1>
       <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-base">{th("payNowSubtitle")}</p>
 
-      <div className="mt-6 grid min-w-0 gap-6 lg:mt-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-8">
+      <div
+        className={`mt-6 min-w-0 gap-6 lg:mt-8 lg:gap-8 ${
+          settings.offline_payment_enabled ? "grid lg:grid-cols-[1.2fr_0.8fr]" : ""
+        }`}
+      >
         <div className="min-w-0 space-y-4 rounded-2xl border border-border bg-card p-4 sm:rounded-3xl sm:p-6">
           <dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div>
@@ -71,10 +76,15 @@ export default async function BookPayPage({
             paymentStatus={booking.payment_status}
           />
 
-          <p className="text-xs text-muted-foreground">{th("offlineStillAvailable")}</p>
+          <PaymentSecurityNote />
+          {settings.offline_payment_enabled ? (
+            <p className="text-xs text-muted-foreground">{th("offlineStillAvailable")}</p>
+          ) : null}
         </div>
 
-        <OfflinePaymentInfo settings={settings} locale={locale} title={t("paymentInfoTitle")} />
+        {settings.offline_payment_enabled ? (
+          <OfflinePaymentInfo settings={settings} locale={locale} title={t("paymentInfoTitle")} />
+        ) : null}
       </div>
     </div>
   );
