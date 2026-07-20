@@ -10,6 +10,7 @@ import {
 } from "@/lib/booking-offers";
 import { BookingOfferPicker } from "@/components/booking-offer-picker";
 import { GuideLanguageSelect } from "@/components/guide-language-select";
+import { HesabPayPaymentPanel } from "@/components/hesabpay-pay-button";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 
 type BookingFormProps = {
@@ -17,6 +18,7 @@ type BookingFormProps = {
   offers: BookingOfferOption[];
   whatsapp: string;
   whatsappNote?: string | null;
+  hesabPayEnabled?: boolean;
 };
 
 export function BookingForm({
@@ -24,6 +26,7 @@ export function BookingForm({
   offers,
   whatsapp,
   whatsappNote,
+  hesabPayEnabled = false,
 }: BookingFormProps) {
   const t = useTranslations("booking");
   const tc = useTranslations("common");
@@ -33,6 +36,11 @@ export function BookingForm({
     referenceCode: string | null;
     referenceTitle: string | null;
     fullName: string;
+    paymentAccessToken: string;
+    referencePriceMinor: number | null;
+    referencePriceCurrency: string | null;
+    quotedAmountMinor: number | null;
+    quotedCurrency: string | null;
   } | null>(null);
 
   async function onSubmit(formData: FormData) {
@@ -57,6 +65,11 @@ export function BookingForm({
       referenceCode: result.referenceCode,
       referenceTitle: result.referenceTitle,
       fullName: result.fullName,
+      paymentAccessToken: result.paymentAccessToken,
+      referencePriceMinor: result.referencePriceMinor,
+      referencePriceCurrency: result.referencePriceCurrency,
+      quotedAmountMinor: result.quotedAmountMinor,
+      quotedCurrency: result.quotedCurrency,
     });
     setStatus("success");
   }
@@ -91,6 +104,21 @@ export function BookingForm({
           <WhatsAppIcon className="h-5 w-5" />
           {t("whatsappConfirm")}
         </a>
+        {hesabPayEnabled ? (
+          <div className="border-t border-emerald-200 pt-4">
+            <HesabPayPaymentPanel
+              paymentAccessToken={successMeta.paymentAccessToken}
+              hesabPayEnabled={hesabPayEnabled}
+              referencePriceMinor={successMeta.referencePriceMinor}
+              referencePriceCurrency={successMeta.referencePriceCurrency}
+              quotedAmountMinor={successMeta.quotedAmountMinor}
+              quotedCurrency={successMeta.quotedCurrency}
+              amountPaidMinor={0}
+              paymentStatus="unpaid"
+              compact
+            />
+          </div>
+        ) : null}
       </div>
     );
   }

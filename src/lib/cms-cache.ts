@@ -7,6 +7,9 @@ import type { NavTourItem } from "@/components/package-dropdown";
 import type { CatalogItem } from "@/lib/catalog-search";
 import type { BookingOfferOption } from "@/lib/booking-offers";
 import type { HeroSlide } from "@/components/hero-carousel";
+import { placeholderPackages } from "@/lib/content";
+import { mergePlaceholdersWithCatalogPrices } from "@/lib/catalog-price-display";
+import { resolveUpcomingTourPrices } from "@/lib/payments/catalog-price";
 
 export type NavCatalog = {
   packages: NavTourItem[];
@@ -23,14 +26,14 @@ async function fetchNavCatalog(): Promise<NavCatalog> {
         supabase
           .from("packages")
           .select(
-            "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, route_label, duration_days, price_from, province_slug",
+            "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, route_label, duration_days, price_from, price_currency, province_slug",
           )
           .eq("is_published", true)
           .order("duration_days", { ascending: true }),
         supabase
           .from("tour_departures")
           .select(
-            "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, days, badge",
+            "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, days, badge, price_from, price_currency, package_id",
           )
           .eq("is_published", true)
           .order("start_date", { ascending: true }),
@@ -64,6 +67,8 @@ async function fetchNavCatalog(): Promise<NavCatalog> {
       summary_en: row.summary_en,
     }));
 
+    const upcomingPrices = await resolveUpcomingTourPrices(supabase, upcomingRows ?? []);
+
     const catalog: CatalogItem[] = [
       ...(packageRows ?? []).map(
         (row): CatalogItem => ({
@@ -77,13 +82,15 @@ async function fetchNavCatalog(): Promise<NavCatalog> {
           summary_pashto: row.summary_pashto,
           href: `/packages/${row.slug}`,
           price_from: row.price_from,
+          price_currency: row.price_currency ?? "USD",
           duration_days: row.duration_days,
           province_slug: row.province_slug,
           route_label: row.route_label,
         }),
       ),
-      ...(upcomingRows ?? []).map(
-        (row): CatalogItem => ({
+      ...(upcomingRows ?? []).map((row): CatalogItem => {
+        const price = upcomingPrices.get(row.slug);
+        return {
           kind: "upcoming",
           slug: row.slug,
           title_en: row.title_en,
@@ -93,10 +100,12 @@ async function fetchNavCatalog(): Promise<NavCatalog> {
           summary_dari: row.summary_dari,
           summary_pashto: row.summary_pashto,
           href: "/upcoming-tours",
+          price_from: price?.price_from ?? null,
+          price_currency: price?.price_currency ?? null,
           duration_days: row.days,
           route_label: row.badge,
-        }),
-      ),
+        };
+      }),
       ...(destinationRows ?? []).map(
         (row): CatalogItem => ({
           kind: "destination",
@@ -136,6 +145,7 @@ export type HomepageContent = {
     route_label?: string | null;
     duration_days?: number | null;
     price_from?: number | null;
+    price_currency?: string | null;
   }>;
   heroSlides: HeroSlide[];
   gallery: Array<{ image_url: string; title_en?: string | null; location_tag?: string | null }>;
@@ -182,11 +192,10 @@ async function fetchHomepageContent(): Promise<HomepageContent> {
       supabase
         .from("packages")
         .select(
-          "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url, route_label, duration_days, price_from",
+          "slug, title_en, title_dari, title_pashto, summary_en, summary_dari, summary_pashto, image_url, route_label, duration_days, price_from, price_currency",
         )
         .eq("is_published", true)
-        .order("duration_days")
-        .limit(6),
+        .order("duration_days"),
       supabase
         .from("hero_slides")
         .select(
@@ -220,8 +229,21 @@ async function fetchHomepageContent(): Promise<HomepageContent> {
         .limit(11),
     ]);
 
+    let featuredPackages: HomepageContent["packages"] = packages ?? [];
+    if (!featuredPackages.length) {
+      const { data: placeholderCatalog } = await supabase
+        .from("packages")
+        .select("slug, price_from, price_currency")
+        .in("slug", placeholderPackages.map((item) => item.slug))
+        .eq("is_published", true);
+      featuredPackages = mergePlaceholdersWithCatalogPrices(
+        placeholderPackages,
+        placeholderCatalog ?? [],
+      ) as HomepageContent["packages"];
+    }
+
     return {
-      packages: packages ?? [],
+      packages: featuredPackages,
       heroSlides: (heroData ?? []) as HeroSlide[],
       gallery: (galleryData ?? []).filter((g) => g.image_url) as HomepageContent["gallery"],
       services: (serviceData ?? []) as HomepageContent["services"],
@@ -255,7 +277,7 @@ async function fetchBookingOffers(): Promise<BookingOfferOption[]> {
     const [{ data: packages }, { data: services }, { data: upcoming }] = await Promise.all([
       supabase
         .from("packages")
-        .select("slug, reference_code, title_en, title_dari, title_pashto, duration_days, price_from")
+        .select("slug, reference_code, title_en, title_dari, title_pashto, duration_days, price_from, price_currency")
         .eq("is_published", true)
         .order("duration_days", { ascending: true }),
       supabase
@@ -265,10 +287,12 @@ async function fetchBookingOffers(): Promise<BookingOfferOption[]> {
         .order("sort_order", { ascending: true }),
       supabase
         .from("tour_departures")
-        .select("slug, reference_code, title_en, title_dari, title_pashto, days, start_date")
+        .select("slug, reference_code, title_en, title_dari, title_pashto, days, start_date, price_from, price_currency, package_id")
         .eq("is_published", true)
         .order("start_date", { ascending: true }),
     ]);
+
+    const upcomingPrices = await resolveUpcomingTourPrices(supabase, upcoming ?? []);
 
     const packageOffers: BookingOfferOption[] = (packages ?? [])
       .filter((p) => p.reference_code)
@@ -281,6 +305,7 @@ async function fetchBookingOffers(): Promise<BookingOfferOption[]> {
         title_pashto: p.title_pashto,
         duration_days: p.duration_days,
         price_from: p.price_from,
+        price_currency: p.price_currency ?? "USD",
       }));
 
     const serviceOffers: BookingOfferOption[] = (services ?? [])
@@ -296,16 +321,21 @@ async function fetchBookingOffers(): Promise<BookingOfferOption[]> {
 
     const upcomingOffers: BookingOfferOption[] = (upcoming ?? [])
       .filter((u) => u.reference_code)
-      .map((u) => ({
-        kind: "upcoming" as const,
-        slug: u.slug,
-        reference_code: u.reference_code as string,
-        title_en: u.title_en,
-        title_dari: u.title_dari,
-        title_pashto: u.title_pashto,
-        duration_days: u.days,
-        start_date: u.start_date,
-      }));
+      .map((u) => {
+        const price = upcomingPrices.get(u.slug);
+        return {
+          kind: "upcoming" as const,
+          slug: u.slug,
+          reference_code: u.reference_code as string,
+          title_en: u.title_en,
+          title_dari: u.title_dari,
+          title_pashto: u.title_pashto,
+          duration_days: u.days,
+          start_date: u.start_date,
+          price_from: price?.price_from ?? null,
+          price_currency: price?.price_currency ?? null,
+        };
+      });
 
     return [...packageOffers, ...serviceOffers, ...upcomingOffers];
   } catch {

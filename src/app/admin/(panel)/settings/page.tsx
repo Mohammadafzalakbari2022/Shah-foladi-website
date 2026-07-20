@@ -1,7 +1,9 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { getSiteSettings } from "@/lib/site-settings";
+import { getSiteUrl } from "@/lib/seo";
 import { brandAccent, brandPrimary, brandSecondary } from "@/lib/colors";
 import { updateSiteLogo, updateSiteSettings, clearSiteLogo } from "@/app/admin/actions/settings";
+import { updateHesabPaySettings } from "@/app/admin/actions/payments";
 import { getTranslations } from "next-intl/server";
 import { BrandColorsEditor } from "@/components/admin/brand-colors-editor";
 import { AdminSubmitForm } from "@/components/admin/admin-submit-form";
@@ -10,9 +12,11 @@ import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { LOGO_FRAME } from "@/lib/brand";
 
 export default async function AdminSettingsPage() {
-  await requireAdmin();
+  const { supabase } = await requireAdmin();
   const s = await getSiteSettings();
+  const { data: hesab } = await supabase.from("hesabpay_settings").select("*").eq("id", 1).maybeSingle();
   const t = await getTranslations("admin.settings");
+  const webhookUrl = `${getSiteUrl()}/api/payments/hesabpay/webhook`;
 
   const whyUsText = Array.isArray(s.why_us)
     ? s.why_us.map((row) => `${row.title} | ${row.body}`).join("\n")
@@ -181,8 +185,100 @@ export default async function AdminSettingsPage() {
           rows={3}
         />
 
+        <h2 className="pt-4 font-medium">HesabPay online payments</h2>
+        <p className="text-xs text-muted-foreground">
+          Enable secure online checkout. Offline bank transfer remains available. API credentials are stored server-side only.
+        </p>
+        <label className="flex items-start gap-3 rounded-xl border border-border bg-background px-4 py-3 text-sm">
+          <input type="checkbox" name="hesabpay_enabled" defaultChecked={Boolean(s.hesabpay_enabled)} className="mt-1" />
+          <span>
+            <span className="block font-medium">Enable HesabPay on the booking flow</span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              Guests can pay after submit when you set a payable amount on their booking.
+            </span>
+          </span>
+        </label>
+
         <button type="submit" className="mt-4 w-fit rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">
           {t("save")}
+        </button>
+      </AdminSubmitForm>
+
+      <AdminSubmitForm
+        action={updateHesabPaySettings}
+        successMessage="HesabPay credentials saved"
+        className="grid gap-4 rounded-2xl border border-border bg-card p-6"
+      >
+        <h2 className="font-medium">HesabPay merchant &amp; API settings</h2>
+        <p className="text-xs text-muted-foreground">
+          Register this webhook URL in your HesabPay Developer Portal:{" "}
+          <code className="break-all rounded bg-muted px-1 py-0.5 text-[11px]">{webhookUrl}</code>
+        </p>
+        <label className="grid gap-1 text-sm">
+          <span>Environment</span>
+          <select
+            name="environment"
+            defaultValue={hesab?.environment ?? "sandbox"}
+            className="rounded-lg border border-border bg-background px-3 py-2"
+          >
+            <option value="sandbox">Sandbox</option>
+            <option value="production">Production</option>
+          </select>
+        </label>
+        <Input
+          label="Sandbox API base URL"
+          name="sandbox_api_base_url"
+          defaultValue={hesab?.sandbox_api_base_url ?? "https://sandbox-api.hesab.com"}
+        />
+        <Input
+          label="Production API base URL"
+          name="production_api_base_url"
+          defaultValue={hesab?.production_api_base_url ?? "https://api.hesab.com"}
+        />
+        <Input label="Merchant ID" name="merchant_id" defaultValue={hesab?.merchant_id ?? ""} />
+        <label className="grid gap-1 text-sm">
+          <span>API key</span>
+          <input
+            name="api_key"
+            type="password"
+            autoComplete="off"
+            placeholder={hesab?.api_key ? "•••••••• (leave blank to keep)" : "Enter API key"}
+            className="rounded-lg border border-border bg-background px-3 py-2"
+          />
+          {hesab?.api_key ? <input type="hidden" name="api_key_unchanged" value="1" /> : null}
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span>Merchant PIN (if required)</span>
+          <input
+            name="merchant_pin"
+            type="password"
+            autoComplete="off"
+            placeholder={hesab?.merchant_pin ? "•••••••• (leave blank to keep)" : "Optional"}
+            className="rounded-lg border border-border bg-background px-3 py-2"
+          />
+          {hesab?.merchant_pin ? <input type="hidden" name="merchant_pin_unchanged" value="1" /> : null}
+        </label>
+        <label className="grid gap-1 text-sm">
+          <span>Webhook secret (optional fallback)</span>
+          <input
+            name="webhook_secret"
+            type="password"
+            autoComplete="off"
+            placeholder={hesab?.webhook_secret ? "•••••••• (leave blank to keep)" : "Optional"}
+            className="rounded-lg border border-border bg-background px-3 py-2"
+          />
+          {hesab?.webhook_secret ? <input type="hidden" name="webhook_secret_unchanged" value="1" /> : null}
+        </label>
+        <Input
+          label="Allowed checkout hosts (comma-separated)"
+          name="allowed_checkout_hosts"
+          defaultValue={
+            hesab?.allowed_checkout_hosts ??
+            "api.hesab.com,sandbox-api.hesab.com,pay.hesab.com,checkout.hesab.com"
+          }
+        />
+        <button type="submit" className="mt-2 w-fit rounded-full bg-primary px-6 py-2 text-sm text-primary-foreground">
+          Save HesabPay credentials
         </button>
       </AdminSubmitForm>
     </div>

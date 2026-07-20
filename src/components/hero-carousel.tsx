@@ -155,14 +155,16 @@ export function HeroCarousel({
               className="relative h-full w-full min-w-full shrink-0 overflow-hidden"
               aria-hidden={i !== index}
             >
-              <Image
-                src={item.image_url}
-                alt={pickTitle(item, locale)}
-                fill
-                priority={i === 0}
-                className="object-cover object-center"
-                sizes="100vw"
-              />
+              <div className="absolute inset-0 scale-[1.12]">
+                <Image
+                  src={item.image_url}
+                  alt={pickTitle(item, locale)}
+                  fill
+                  priority={i === 0}
+                  className="object-cover object-center"
+                  sizes="100vw"
+                />
+              </div>
             </div>
           ))}
         </div>

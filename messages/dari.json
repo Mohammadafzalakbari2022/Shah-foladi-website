@@ -161,6 +161,7 @@
     "success": "سپاس. به زودی با شما تماس می‌گیریم.",
     "error": "خطایی رخ داد. دوباره تلاش کنید.",
     "back": "بازگشت",
+    "showMore": "نمایش {count} مورد بیشتر",
     "location": "موقعیت",
     "afghanistan": "افغانستان",
     "translatePage": "ترجمه صفحه",
@@ -246,7 +247,16 @@
       "backToBooking": "بازگشت به رزرو",
       "payNowTitle": "پرداخت رزرو",
       "payNowSubtitle": "پس از تعیین مبلغ توسط تیم، پرداخت را با حساب‌پی انجام دهید.",
-      "offlineStillAvailable": "انتقال بانکی از طریق واتساپ همچنان در دسترس است."
+      "offlineStillAvailable": "انتقال بانکی از طریق واتساپ همچنان در دسترس است.",
+      "packagePrice": "قیمت پکیج / تور",
+      "totalAmountDue": "مجموع قابل پرداخت",
+      "adminQuote": "مجموع قابل پرداخت",
+      "alreadyPaid": "پرداخت شده",
+      "remaining": "مانده",
+      "payAmountLabel": "مبلغ پرداخت فعلی",
+      "payAmountHint": "می‌توانید کمتر از قیمت کامل پکیج پرداخت کنید.",
+      "partialNotice": "شما {paying} پرداخت می‌کنید. قیمت کامل پکیج / تور {packagePrice} است.",
+      "partialReceived": "پرداخت جزئی دریافت شد. در حال تأیید تراکنش هستیم."
     }
   },
   "contact": {

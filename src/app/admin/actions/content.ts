@@ -126,6 +126,7 @@ export async function upsertContent(
     important_notes_pashto: String(formData.get("important_notes_pashto") ?? "") || null,
     travel_style: hasTravelStyle ? travelStyle : null,
     price_from: formData.get("price_from") ? Number(formData.get("price_from")) : null,
+    price_currency: String(formData.get("price_currency") ?? "USD") === "AFN" ? "AFN" : "USD",
     duration_days: formData.get("duration_days") ? Number(formData.get("duration_days")) : null,
     nights: formData.get("nights") ? Number(formData.get("nights")) : null,
     days: formData.get("days") ? Number(formData.get("days")) : null,
@@ -155,7 +156,7 @@ export async function upsertContent(
   const fieldMap: Record<ContentTable, string[]> = {
     packages: [
       "slug", "title_en", "title_dari", "title_pashto", "summary_en", "summary_dari", "summary_pashto",
-      "description_en", "description_dari", "description_pashto", "image_url", "price_from", "duration_days",
+      "description_en", "description_dari", "description_pashto", "image_url", "price_from", "price_currency", "duration_days",
       "province_slug", "route_label", "audience_en", "audience_dari", "audience_pashto",
       "important_notes_en", "important_notes_dari", "important_notes_pashto", "includes", "excludes",
       "travel_style", "reference_code", "is_published", "updated_at",
@@ -196,7 +197,8 @@ export async function upsertContent(
     ],
     tour_departures: [
       "slug", "title_en", "title_dari", "title_pashto", "summary_en", "summary_dari", "summary_pashto",
-      "start_date", "end_date", "nights", "days", "badge", "reference_code", "image_url", "sort_order", "is_published", "updated_at",
+      "start_date", "end_date", "nights", "days", "badge", "reference_code", "price_from", "price_currency",
+      "image_url", "sort_order", "is_published", "updated_at",
     ],
   };
 
@@ -492,8 +494,8 @@ export async function upsertHeroSlide(formData: FormData, id?: string): Promise<
   let imageUrl = String(formData.get("image_url") ?? "");
   const file = formData.get("image_file");
   if (file instanceof File && file.size > 0) {
-    const { uploadAdminFile } = await import("@/lib/admin/upload");
-    const uploaded = await uploadAdminFile(file, "gallery");
+    const { uploadHeroImage } = await import("@/lib/admin/upload");
+    const uploaded = await uploadHeroImage(file);
     if (!uploaded.ok) return actionFail(uploaded.error);
     imageUrl = uploaded.url;
   }
@@ -542,8 +544,36 @@ export async function upsertHeroSlide(formData: FormData, id?: string): Promise<
 
 export async function deleteHeroSlide(id: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
+  if (!id) return actionFail("Missing slide id.");
+
+  const { data: existing, error: fetchError } = await supabase
+    .from("hero_slides")
+    .select("id, image_url")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (fetchError) return actionFail(fetchError.message);
+  if (!existing) return actionFail("Slide not found or you do not have permission to delete it.");
+
   const { error } = await supabase.from("hero_slides").delete().eq("id", id);
   if (error) return actionFail(error.message);
+
+  const imageUrl = existing.image_url as string | null;
+  if (imageUrl) {
+    const marker = "/storage/v1/object/public/gallery/";
+    const idx = imageUrl.indexOf(marker);
+    if (idx !== -1) {
+      const path = decodeURIComponent(imageUrl.slice(idx + marker.length).split("?")[0] ?? "");
+      if (path) {
+        try {
+          await supabase.storage.from("gallery").remove([path]);
+        } catch {
+          // Ignore storage cleanup failures — DB row is already gone
+        }
+      }
+    }
+  }
+
   revalidatePath("/admin/hero");
   revalidateCms([CACHE_TAGS.hero, CACHE_TAGS.homepage]);
   revalidatePublicPaths("/");

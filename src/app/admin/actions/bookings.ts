@@ -5,6 +5,8 @@ import { requireAdmin } from "@/lib/admin/auth";
 import { getSiteSettings } from "@/lib/site-settings";
 import { notifyAdminNewBooking } from "@/lib/admin/notify";
 import { parseOfferSelectValue } from "@/lib/booking-offers";
+import { fetchCatalogPriceForBooking } from "@/lib/payments/catalog-price";
+import type { PaymentCurrency } from "@/lib/payments/money";
 import { actionFail, actionOk } from "@/lib/admin/action-result";
 
 export async function submitBookingRequest(formData: FormData) {
@@ -18,6 +20,9 @@ export async function submitBookingRequest(formData: FormData) {
   let referenceSlug: string | null = null;
   let referenceCode: string | null = null;
   let referenceTitle: string | null = null;
+
+  let referencePriceMinor: number | null = null;
+  let referencePriceCurrency: PaymentCurrency | null = null;
 
   if (rawRef && rawRef !== "custom") {
     const parsed = parseOfferSelectValue(rawRef);
@@ -51,6 +56,12 @@ export async function submitBookingRequest(formData: FormData) {
           ? `${data.title_en}${data.start_date ? ` (${data.start_date})` : ""}`
           : parsed.slug;
       }
+
+      const catalog = await fetchCatalogPriceForBooking(client, referenceType, referenceSlug);
+      if (catalog) {
+        referencePriceMinor = catalog.price_minor;
+        referencePriceCurrency = catalog.currency;
+      }
     }
   } else if (rawRef === "custom") {
     referenceType = "custom";
@@ -61,8 +72,11 @@ export async function submitBookingRequest(formData: FormData) {
   const email = String(formData.get("email"));
   const phone = String(formData.get("phone"));
   const travelDate = String(formData.get("travel_date") || "") || null;
+  const bookingId = crypto.randomUUID();
+  const paymentAccessToken = crypto.randomUUID();
 
   const { error } = await client.from("booking_requests").insert({
+    id: bookingId,
     full_name: fullName,
     email,
     phone,
@@ -79,6 +93,11 @@ export async function submitBookingRequest(formData: FormData) {
     status: "new",
     admin_seen: false,
     agreement_accepted_at: new Date().toISOString(),
+    payment_access_token: paymentAccessToken,
+    reference_price_minor: referencePriceMinor,
+    reference_price_currency: referencePriceCurrency,
+    quoted_amount_minor: referencePriceMinor,
+    quoted_currency: referencePriceCurrency,
   });
 
   if (error) return { ok: false as const, error: error.message };
@@ -102,6 +121,12 @@ export async function submitBookingRequest(formData: FormData) {
     referenceCode,
     referenceTitle,
     fullName,
+    bookingId,
+    paymentAccessToken,
+    referencePriceMinor: referencePriceMinor ?? null,
+    referencePriceCurrency: referencePriceCurrency ?? null,
+    quotedAmountMinor: referencePriceMinor ?? null,
+    quotedCurrency: referencePriceCurrency ?? null,
   };
 }
 

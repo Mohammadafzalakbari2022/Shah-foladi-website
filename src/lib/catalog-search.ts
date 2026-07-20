@@ -14,6 +14,7 @@ export type CatalogItem = {
   href: string;
   image_url?: string | null;
   price_from?: number | null;
+  price_currency?: string | null;
   duration_days?: number | null;
   province_slug?: string | null;
   route_label?: string | null;

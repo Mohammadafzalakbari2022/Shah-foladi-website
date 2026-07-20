@@ -184,24 +184,13 @@ insert into public.hotels (slug, title_en, summary_en, location_en, image_url) v
   ('bamiyan-lodge', 'Bamiyan Mountain Lodge', 'Warm hospitality with panoramic valley views.', 'Bamiyan', 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=1200')
 on conflict (slug) do nothing;
 
-insert into public.guides (slug, name_en, bio_en, languages, image_url) values
-  ('ali-reza', 'Ali Reza Najafi', 'Senior tour leader specializing in cultural heritage and bespoke itineraries across Afghanistan.', 'English, Dari, Pashto', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800'),
-  ('mariam-khan', 'Mariam Khan', 'Experienced mountain and city guide with a focus on photography-friendly routes.', 'English, Dari', 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800')
-on conflict (slug) do nothing;
+-- Guides and blog posts are admin-managed only; no default rows are seeded here.
 
 insert into public.itineraries (slug, title_en, summary_en, days) values
   ('heritage-trail', 'Heritage Trail', 'Five days of curated cultural highlights.', '[{"day":1,"title":"Arrival & welcome dinner"},{"day":2,"title":"Old city walking tour"},{"day":3,"title":"Museum & artisan visit"},{"day":4,"title":"Day excursion"},{"day":5,"title":"Departure"}]'::jsonb)
 on conflict (slug) do nothing;
 
-insert into public.blog_posts (slug, title_en, excerpt_en, content_en, image_url) values
-  ('why-travel-with-a-local-guide', 'Why Travel with a Local Guide', 'Personal insight, safety, and authentic experiences make every journey richer.', 'Placeholder blog article content for the Shah Foladi website launch preview.', 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200')
-on conflict (slug) do nothing;
-
-insert into public.gallery_images (title_en, image_url, sort_order) values
-  ('Highland sunrise', 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200', 1),
-  ('Historic courtyard', 'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=1200', 2),
-  ('Desert road journey', 'https://images.unsplash.com/photo-1476517856864-ffcc7fbdc5f1?w=1200', 3)
-on conflict do nothing;
+-- Gallery is admin-managed only; no default rows are seeded here.
 
 alter table public.site_settings enable row level security;
 alter table public.packages enable row level security;

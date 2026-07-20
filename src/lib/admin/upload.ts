@@ -1,4 +1,5 @@
 import { requireAdmin } from "@/lib/admin/auth";
+import { processHeroUpload } from "@/lib/admin/image-process";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type StorageBucket = "gallery" | "brand" | "journey";
@@ -72,4 +73,36 @@ export async function uploadToBucket(
 export async function uploadAdminFile(file: File, bucket: StorageBucket) {
   const { supabase } = await requireAdmin();
   return uploadToBucket(supabase, file, bucket);
+}
+
+/** Upload a hero slide image — center-cropped to 16:9 so the carousel frame stays consistent. */
+export async function uploadHeroImage(file: File) {
+  const { supabase } = await requireAdmin();
+
+  if (!file || file.size === 0) {
+    return { ok: false as const, error: "No file selected" };
+  }
+
+  if (file.size > MAX_BYTES) {
+    return { ok: false as const, error: "File must be under 20 MB" };
+  }
+
+  try {
+    const { buffer, contentType, ext } = await processHeroUpload(file);
+    const path = `hero/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+    const { error } = await supabase.storage.from("gallery").upload(path, buffer, {
+      contentType,
+      upsert: false,
+    });
+
+    if (error) return { ok: false as const, error: error.message };
+
+    const { data } = supabase.storage.from("gallery").getPublicUrl(path);
+    return { ok: true as const, url: data.publicUrl };
+  } catch (err) {
+    return {
+      ok: false as const,
+      error: err instanceof Error ? err.message : "Hero image processing failed",
+    };
+  }
 }

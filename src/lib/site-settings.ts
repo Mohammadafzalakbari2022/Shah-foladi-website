@@ -17,6 +17,7 @@ export type PaymentSettings = {
   payment_instructions_dari: string | null;
   payment_instructions_pashto: string | null;
   payment_whatsapp_note_en: string | null;
+  hesabpay_enabled: boolean;
 };
 
 export type SiteSettings = {
@@ -88,6 +89,7 @@ const defaults: SiteSettings = {
   payment_instructions_dari: null,
   payment_instructions_pashto: null,
   payment_whatsapp_note_en: "Please confirm my booking and payment details before I transfer money.",
+  hesabpay_enabled: false,
 };
 
 async function fetchSiteSettings(): Promise<SiteSettings> {
@@ -104,6 +106,7 @@ async function fetchSiteSettings(): Promise<SiteSettings> {
       accent_color: brandAccent(data.accent_color),
       glass_look_enabled: Boolean(data.glass_look_enabled),
       payment_currency: data.payment_currency || defaults.payment_currency,
+      hesabpay_enabled: Boolean(data.hesabpay_enabled),
     };
   } catch {
     return defaults;

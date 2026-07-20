@@ -147,7 +147,6 @@ async function ensureGalleryCopies() {
 
 async function main() {
   const scraped = JSON.parse(await fs.readFile(SCRAPED, "utf8"));
-  const galleryRows = await ensureGalleryCopies();
 
   const lines = [];
   lines.push("-- Full Peace Hope content sync for Shah Foladi (admin-editable)");
@@ -268,36 +267,16 @@ async function main() {
       ${sqlStr(u.slug)}, ${sqlStr(u.title)}, ${sqlStr(u.summary)}, ${sqlStr(u.start)}, ${sqlStr(u.end)},
       ${u.nights}, ${u.days}, ${sqlStr(u.badge)}, ${sqlStr(u.img)}, ${sqlStr(u.code)}, ${u.sort}, true, now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      summary_en = excluded.summary_en,
-      start_date = excluded.start_date,
-      end_date = excluded.end_date,
-      nights = excluded.nights,
-      days = excluded.days,
-      badge = excluded.badge,
-      image_url = excluded.image_url,
-      reference_code = coalesce(t.reference_code, excluded.reference_code),
-      sort_order = excluded.sort_order,
-      is_published = true,
-      updated_at = now();`);
+    on conflict (slug) do nothing;`);
   }
   lines.push("");
 
-  // FAQs — replace set
-  lines.push("delete from public.faqs;");
-  FAQS.forEach((f, idx) => {
-    lines.push(`insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values (${sqlStr(f.cat)}, ${sqlStr(f.q)}, ${sqlStr(f.a)}, ${idx + 1}, true);`);
-  });
+  // FAQs are admin-managed only — do not generate destructive FAQ SQL in migrations.
+  lines.push("-- FAQs are admin-managed only; never wipe or re-seed default rows in migrations.");
   lines.push("");
 
-  // Gallery — replace with Peace Hope gallery set
-  lines.push("delete from public.gallery_images;");
-  galleryRows.forEach((g) => {
-    lines.push(`insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values (${sqlStr(g.title_en)}, ${sqlStr(g.image_url)}, ${sqlStr(g.location_tag)}, ${g.sort_order}, true);`);
-  });
+  // Gallery is admin-managed only — do not generate destructive gallery SQL in migrations.
+  lines.push("-- Gallery is admin-managed only; never wipe or re-seed default rows in migrations.");
   lines.push("");
 
   // Blog articles — real travel guides only
@@ -325,46 +304,14 @@ async function main() {
       ${sqlStr(slug)}, ${sqlStr(a.title_en)}, ${sqlStr(excerpt)}, ${sqlStr(content)},
       ${sqlStr(image)}, true, now(), now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      excerpt_en = excluded.excerpt_en,
-      content_en = excluded.content_en,
-      image_url = excluded.image_url,
-      is_published = true,
-      updated_at = now();`);
+    on conflict (slug) do nothing;`);
   }
   lines.push("");
 
-  // Team roles (structure only — no Peace Hope personal identities)
-  lines.push("delete from public.team_members;");
-  const team = [
-    { name: "Founder & Director", role: "Owner / Founder", bio: "Leads Shah Foladi Travel Agency with on-the-ground planning, responsible routes, and clear traveler communication." },
-    { name: "Senior Tour Guide", role: "Tour Guide", bio: "Experienced cultural guide covering Kabul, Bamyan, Mazar-e-Sharif, Herat, and surrounding regions." },
-    { name: "Female Tour Guide", role: "Tour Guide", bio: "Supports women-friendly and family journeys with cultural insight and comfortable pacing." },
-    { name: "Logistics Lead", role: "Logistic Expert", bio: "Coordinates vehicles, overnight stays, and day-to-day route adjustments across provinces." },
-    { name: "Guest Relations", role: "Customer Service", bio: "Handles inquiries, booking confirmations, and traveler support before and during the trip." },
-    { name: "Operations Assistant", role: "Tour Guide & Operations Assistant", bio: "Assists guides and operations for smooth airport transfers and daily itinerary flow." },
-    { name: "Support Specialist", role: "Support Specialist", bio: "Provides WhatsApp and on-trip coordination so travelers always know the next step." },
-    { name: "Senior Driver", role: "Senior Driver", bio: "Experienced mountain and city driver familiar with Afghan routes and road conditions." },
-  ];
-  team.forEach((m, idx) => {
-    lines.push(`insert into public.team_members (name, role_en, bio_en, image_url, sort_order, is_published, updated_at)
-      values (${sqlStr(m.name)}, ${sqlStr(m.role)}, ${sqlStr(m.bio)}, ${sqlStr("/media/peace-hope/destinations/kabul.jpg")}, ${idx + 1}, true, now());`);
-  });
+  // Team and guides are admin-managed only — do not generate destructive SQL in migrations.
+  lines.push("-- Team members are admin-managed only; never wipe or re-seed default rows in migrations.");
   lines.push("");
-
-  // Guides placeholders (legacy table — structure only)
-  lines.push("delete from public.guides;");
-  const guides = [
-    { slug: "cultural-heritage-guide", name: "Cultural Heritage Guide", bio: "Specializes in historic cities, museums, and Silk Road stories across Afghanistan.", langs: "English, Dari, Pashto" },
-    { slug: "mountain-nature-guide", name: "Mountain & Nature Guide", bio: "Leads Bamyan, Band-e-Amir, Panjshir, and high-altitude journeys with safety-first pacing.", langs: "English, Dari" },
-    { slug: "female-travel-guide", name: "Female Travel Guide", bio: "Supports women travelers and families with culturally respectful, well-planned day routes.", langs: "English, Dari" },
-    { slug: "operations-guide", name: "Operations Guide", bio: "Coordinates transfers, overnight cities, and practical logistics for group and private tours.", langs: "English, Dari, Pashto" },
-  ];
-  guides.forEach((g) => {
-    lines.push(`insert into public.guides (slug, name_en, bio_en, languages, image_url, is_published, updated_at)
-      values (${sqlStr(g.slug)}, ${sqlStr(g.name)}, ${sqlStr(g.bio)}, ${sqlStr(g.langs)}, ${sqlStr("/media/peace-hope/destinations/herat.jpg")}, true, now());`);
-  });
+  lines.push("-- Guides are admin-managed only; never wipe or re-seed default rows in migrations.");
   lines.push("");
 
   // Site settings about teaser + homepage-facing text
@@ -409,7 +356,7 @@ async function main() {
 
   await fs.writeFile(SQL_OUT, lines.join("\n"));
   console.log("Wrote", SQL_OUT);
-  console.log({ gallery: galleryRows.length, faqs: FAQS.length, articles: articles.length, upcoming: upcoming.length });
+  console.log({ faqs: FAQS.length, articles: articles.length, upcoming: upcoming.length });
 }
 
 main().catch((e) => {

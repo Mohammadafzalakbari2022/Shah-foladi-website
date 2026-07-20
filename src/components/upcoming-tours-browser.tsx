@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { filterCatalog, type CatalogItem } from "@/lib/catalog-search";
+import { formatCatalogPriceLabel } from "@/lib/catalog-price-display";
 import type { Locale } from "@/i18n/config";
 
 function titleFor(item: CatalogItem, locale: Locale) {
@@ -66,9 +67,14 @@ export function UpcomingToursBrowser({
                   </span>
                 ) : null}
                 <h2 className="mt-3 text-xl font-semibold">{titleFor(tour, locale)}</h2>
-                {tour.duration_days != null ? (
+                {tour.duration_days != null || tour.price_from != null ? (
                   <p className="mt-2 text-sm text-muted-foreground">
-                    {tour.duration_days} {t("common.days")}
+                    {[
+                      tour.duration_days != null ? `${tour.duration_days} ${t("common.days")}` : null,
+                      formatCatalogPriceLabel(tour.price_from, tour.price_currency, t("common.from"), locale),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                 ) : null}
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{summaryFor(tour, locale)}</p>

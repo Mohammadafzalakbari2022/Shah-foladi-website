@@ -161,6 +161,7 @@
     "success": "مننه. ژر به له تاسو سره اړیکه ونیسو.",
     "error": "تېروتنه رامنځته شوه. بیا هڅه وکړئ.",
     "back": "بیرته",
+    "showMore": "{count} نور وښایاست",
     "location": "موقعیت",
     "afghanistan": "افغانستان",
     "translatePage": "پاڼه وژباړئ",
@@ -246,7 +247,16 @@
       "backToBooking": "بیرته رزرف ته",
       "payNowTitle": "د رزرف تادیه",
       "payNowSubtitle": "کله چې اندازه ټاکل شي، په خوندي ډول د حساب‌پی له لارې تادیه وکړئ.",
-      "offlineStillAvailable": "د واتساپ بانکي لیږد لا هم شته."
+      "offlineStillAvailable": "د واتساپ بانکي لیږد لا هم شته.",
+      "packagePrice": "د پیکج / سفر بیه",
+      "totalAmountDue": "ټوله د تادیې اندازه",
+      "adminQuote": "ټوله د تادیې اندازه",
+      "alreadyPaid": "لا تادیه شوې",
+      "remaining": "پاتې اندازه",
+      "payAmountLabel": "اوس تادیه کړئ",
+      "payAmountHint": "کولی شئ له بشپړې بیې کم تادیه وکړئ.",
+      "partialNotice": "تاسو {paying} تادیه کوئ. بشپړه پیکج / سفر بیه {packagePrice} ده.",
+      "partialReceived": "جزوي تادیه ترلاسه شوه. موږ تراکنش تایید کوو."
     }
   },
   "contact": {

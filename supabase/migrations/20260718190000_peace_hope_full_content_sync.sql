@@ -182,293 +182,67 @@ insert into public.tour_departures as t
       'june-2026-10-day', '13–22 June 2026 Afghanistan Tour', '9 nights / 10 days group expedition across carefully selected Afghan regions.', '2026-06-13', '2026-06-22',
       9, 10, null, '/media/peace-hope/upcoming/june-2026-10-day.jpg', 'UPC-001', 1, true, now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      summary_en = excluded.summary_en,
-      start_date = excluded.start_date,
-      end_date = excluded.end_date,
-      nights = excluded.nights,
-      days = excluded.days,
-      badge = excluded.badge,
-      image_url = excluded.image_url,
-      reference_code = coalesce(t.reference_code, excluded.reference_code),
-      sort_order = excluded.sort_order,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 insert into public.tour_departures as t
       (slug, title_en, summary_en, start_date, end_date, nights, days, badge, image_url, reference_code, sort_order, is_published, updated_at)
     values (
       'july-2026-7-day', '5–11 July 2026 Afghanistan Tour', '6 nights / 7 days discounted group departure for summer travelers.', '2026-07-05', '2026-07-11',
       6, 7, 'Discounted price', '/media/peace-hope/upcoming/july-2026-7-day.jpg', 'UPC-002', 2, true, now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      summary_en = excluded.summary_en,
-      start_date = excluded.start_date,
-      end_date = excluded.end_date,
-      nights = excluded.nights,
-      days = excluded.days,
-      badge = excluded.badge,
-      image_url = excluded.image_url,
-      reference_code = coalesce(t.reference_code, excluded.reference_code),
-      sort_order = excluded.sort_order,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 insert into public.tour_departures as t
       (slug, title_en, summary_en, start_date, end_date, nights, days, badge, image_url, reference_code, sort_order, is_published, updated_at)
     values (
       'august-2026-10-day', '6–15 August 2026 Afghanistan Tour', '9 nights / 10 days August group journey through culture and landscapes.', '2026-08-06', '2026-08-15',
       9, 10, null, '/media/peace-hope/upcoming/august-2026-10-day.jpg', 'UPC-003', 3, true, now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      summary_en = excluded.summary_en,
-      start_date = excluded.start_date,
-      end_date = excluded.end_date,
-      nights = excluded.nights,
-      days = excluded.days,
-      badge = excluded.badge,
-      image_url = excluded.image_url,
-      reference_code = coalesce(t.reference_code, excluded.reference_code),
-      sort_order = excluded.sort_order,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 insert into public.tour_departures as t
       (slug, title_en, summary_en, start_date, end_date, nights, days, badge, image_url, reference_code, sort_order, is_published, updated_at)
     values (
       'september-2026-cross-border', '4–17 September 2026 Uzbekistan & Afghanistan', '13 nights / 14 days special cross-border journey including Uzbekistan and Afghanistan.', '2026-09-04', '2026-09-17',
       13, 14, 'Special trip including Uzbekistan & Afghanistan', '/media/peace-hope/upcoming/september-2026-cross-border.jpg', 'UPC-004', 4, true, now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      summary_en = excluded.summary_en,
-      start_date = excluded.start_date,
-      end_date = excluded.end_date,
-      nights = excluded.nights,
-      days = excluded.days,
-      badge = excluded.badge,
-      image_url = excluded.image_url,
-      reference_code = coalesce(t.reference_code, excluded.reference_code),
-      sort_order = excluded.sort_order,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 insert into public.tour_departures as t
       (slug, title_en, summary_en, start_date, end_date, nights, days, badge, image_url, reference_code, sort_order, is_published, updated_at)
     values (
       'september-2026-northern-pakistan', '18–30 September 2026 Northern Pakistan', '12 nights / 13 days special journey focused on Northern Pakistan landscapes and culture.', '2026-09-18', '2026-09-30',
       12, 13, 'Special trip of Northern Pakistan', '/media/peace-hope/destinations/panjshir.jpg', 'UPC-006', 5, true, now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      summary_en = excluded.summary_en,
-      start_date = excluded.start_date,
-      end_date = excluded.end_date,
-      nights = excluded.nights,
-      days = excluded.days,
-      badge = excluded.badge,
-      image_url = excluded.image_url,
-      reference_code = coalesce(t.reference_code, excluded.reference_code),
-      sort_order = excluded.sort_order,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 insert into public.tour_departures as t
       (slug, title_en, summary_en, start_date, end_date, nights, days, badge, image_url, reference_code, sort_order, is_published, updated_at)
     values (
       'september-2026-9-day', '19–27 September 2026 Afghanistan Tour', '8 nights / 9 days September group tour across key Afghan destinations.', '2026-09-19', '2026-09-27',
       8, 9, null, '/media/peace-hope/destinations/herat.jpg', 'UPC-007', 6, true, now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      summary_en = excluded.summary_en,
-      start_date = excluded.start_date,
-      end_date = excluded.end_date,
-      nights = excluded.nights,
-      days = excluded.days,
-      badge = excluded.badge,
-      image_url = excluded.image_url,
-      reference_code = coalesce(t.reference_code, excluded.reference_code),
-      sort_order = excluded.sort_order,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 insert into public.tour_departures as t
       (slug, title_en, summary_en, start_date, end_date, nights, days, badge, image_url, reference_code, sort_order, is_published, updated_at)
     values (
       'october-2026-7-day', '3–9 October 2026 Afghanistan Tour', '6 nights / 7 days early October group departure.', '2026-10-03', '2026-10-09',
       6, 7, null, '/media/peace-hope/destinations/kabul.jpg', 'UPC-008', 7, true, now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      summary_en = excluded.summary_en,
-      start_date = excluded.start_date,
-      end_date = excluded.end_date,
-      nights = excluded.nights,
-      days = excluded.days,
-      badge = excluded.badge,
-      image_url = excluded.image_url,
-      reference_code = coalesce(t.reference_code, excluded.reference_code),
-      sort_order = excluded.sort_order,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 insert into public.tour_departures as t
       (slug, title_en, summary_en, start_date, end_date, nights, days, badge, image_url, reference_code, sort_order, is_published, updated_at)
     values (
       'october-2026-14-day', '10–23 October 2026 Afghanistan Tour', '13 nights / 14 days in-depth October expedition across Afghanistan.', '2026-10-10', '2026-10-23',
       13, 14, null, '/media/peace-hope/upcoming/october-2026-14-day.jpg', 'UPC-005', 8, true, now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      summary_en = excluded.summary_en,
-      start_date = excluded.start_date,
-      end_date = excluded.end_date,
-      nights = excluded.nights,
-      days = excluded.days,
-      badge = excluded.badge,
-      image_url = excluded.image_url,
-      reference_code = coalesce(t.reference_code, excluded.reference_code),
-      sort_order = excluded.sort_order,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 insert into public.tour_departures as t
       (slug, title_en, summary_en, start_date, end_date, nights, days, badge, image_url, reference_code, sort_order, is_published, updated_at)
     values (
       'october-2026-monkeyinc', 'MonkeyInc Afghanistan Tour | 17–26 October 2026', '10 days / 9 nights partner group departure for the MonkeyInc Afghanistan Tour.', '2026-10-17', '2026-10-26',
       9, 10, 'Partner group tour', '/media/peace-hope/destinations/bamyan.jpg', 'UPC-009', 9, true, now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      summary_en = excluded.summary_en,
-      start_date = excluded.start_date,
-      end_date = excluded.end_date,
-      nights = excluded.nights,
-      days = excluded.days,
-      badge = excluded.badge,
-      image_url = excluded.image_url,
-      reference_code = coalesce(t.reference_code, excluded.reference_code),
-      sort_order = excluded.sort_order,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 
-delete from public.faqs;
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'Do I need a visa to visit Afghanistan?', 'Yes, most travelers need a visa before arrival. We can guide you through the process and provide the necessary invitation documents if required. The application is usually handled through Afghan embassies or authorized channels.', 1, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'Is it safe to travel to Afghanistan?', 'Safety depends on the regions visited and current conditions. Our tours are carefully planned in safe and approved travel areas, and we continuously monitor the situation. We also work with local partners for reliable on-ground support.', 2, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'Can I travel alone or do I need a group?', 'Both options are available. You can join a group tour or request a private itinerary if you prefer to travel independently or with your own companions.', 3, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'Who guides the tour?', 'All tours are led by local guides who are familiar with the regions, culture, and logistics. In some areas, additional local support is arranged for smoother travel.', 4, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'What kind of accommodation is included?', 'We use clean, comfortable hotels or guesthouses depending on the destination. In major cities, hotel standards are better, while in remote areas, accommodation is more basic but carefully selected.', 5, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'How does transportation work?', 'All ground transportation is included in our packages. We use private vehicles with experienced drivers who understand local routes and conditions.', 6, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'What is included in the tour price?', 'Typically, our packages include accommodation, local transport, guide services, and planned itinerary activities. Not included are international flights, visa fees, and personal expenses.', 7, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'When is the best time to visit?', 'The best travel seasons are spring (April–June) and autumn (September–October), when weather conditions are more comfortable for travel across different regions.', 8, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'What should I pack?', 'We recommend comfortable clothing suitable for both warm and cooler weather, good walking shoes, personal medication, and basic travel essentials. A detailed packing list is shared after booking.', 9, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('Contact & Booking', 'How do I book a tour?', 'You can contact us directly through WhatsApp, email, or the contact form on our website. Once we confirm your itinerary, we guide you through the next steps.', 10, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('Packages', 'Can I customize my itinerary?', 'Yes. We can adjust routes, destinations, and travel pace based on your interests, time, and budget. Custom trips are one of our main services.', 11, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'Where do you operate?', 'We operate across multiple regions including Kabul, Bamyan, Mazar-e-Sharif, Herat, Ghor, Kandahar and surrounding areas depending on the itinerary.', 12, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'Can I get a SIM card and internet?', 'Yes, mobile SIM cards and internet packages can be arranged. Connectivity is generally available in cities, while remote areas may have limited service.', 13, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('Contact & Booking', 'How does payment work?', 'Payment details are shared after booking confirmation. A deposit is usually required, and the remaining balance is handled before or at arrival depending on the package.', 14, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'What food will I try?', 'Afghan cuisine includes Kabuli Pulao, Mantu, Ashak, Kebab, and Bolani — among many regional specialties.', 15, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'Is travel suitable for women?', 'Yes. We offer respectful, safe and women-friendly arrangements, including female guide options where available.', 16, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'What currency is used?', 'The Afghan Afghani (AFN). Cash is widely used. ATMs have limited availability — bring USD or EUR for exchange.', 17, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('General Travel', 'Do you provide support during the trip?', 'Yes, our team is available throughout your journey.', 18, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('Packages', 'How do I choose the right package?', 'Short tours cover highlights, longer ones explore more regions in depth. Tell us your dates, pace, and interests and we will recommend the best fit.', 19, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('Packages', 'Can packages be combined or shortened?', 'Yes, we can customize routes to match your schedule.', 20, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('Packages', 'Are departure dates fixed?', 'Some are fixed group departures, others are flexible for private trips.', 21, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('Services', 'Can I book transport or a guide only?', 'Yes, individual services are available.', 22, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('Services', 'Do you help with custom travel planning?', 'Yes, we assist with routes, logistics and arrangements.', 23, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('About Us', 'How experienced is your team?', 'We have over 6 years of experience organizing tours across Afghanistan.', 24, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('About Us', 'Do you work with international travelers?', 'Yes, we have served travelers from over 70 nationalities.', 25, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('Contact & Booking', 'How quickly will I receive a response?', 'Usually very quickly, especially via WhatsApp.', 26, true);
-insert into public.faqs (category, question_en, answer_en, sort_order, is_published)
-      values ('Contact & Booking', 'When is booking confirmed?', 'Booking is confirmed after availability check and agreement.', 27, true);
+-- FAQs are admin-managed only; never wipe or re-seed default rows in migrations.
 
-delete from public.gallery_images;
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Bamyan highlands', '/media/peace-hope/gallery/01-bamyan.jpg', 'Bamyan', 1, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Band-e-Amir moment', '/media/peace-hope/gallery/02-bamyan.jpg', 'Bamyan', 2, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Buddha valley light', '/media/peace-hope/gallery/03-bamyan.jpg', 'Bamyan', 3, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Central Afghanistan cliffs', '/media/peace-hope/gallery/04-bamyan.jpg', 'Bamyan', 4, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Kabul city view', '/media/peace-hope/gallery/05-kabul.jpg', 'Kabul', 5, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Kabul streets', '/media/peace-hope/gallery/06-kabul..jpg', 'Kabul', 6, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Capital evening', '/media/peace-hope/gallery/07-kabul.jpg', 'Kabul', 7, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Gardens and hills', '/media/peace-hope/gallery/08-kabul.jpg', 'Kabul', 8, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Ghazni heritage', '/media/peace-hope/gallery/09-ghazni..jpg', 'Ghazni', 9, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Historic Ghazni', '/media/peace-hope/gallery/10-ghazni..jpg', 'Ghazni', 10, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Old city textures', '/media/peace-hope/gallery/11-ghazni..jpg', 'Ghazni', 11, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Mountain road', '/media/peace-hope/gallery/12-ghazni.jpg', 'Ghazni', 12, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Blue mosque details', '/media/peace-hope/gallery/13-mazar-sharif..jpg', 'Mazar Sharif', 13, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Northern Afghanistan', '/media/peace-hope/gallery/14-mazar-sharif..jpg', 'Mazar Sharif', 14, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Rawza Sharif', '/media/peace-hope/gallery/15-mazar-sharif.jpg', 'Mazar Sharif', 15, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Mazar courtyard', '/media/peace-hope/gallery/16-mazar-sharif..jpg', 'Mazar Sharif', 16, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Travelers on the trail', '/media/peace-hope/gallery/17-bamyan..jpg', 'Bamyan', 17, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Local markets', '/media/peace-hope/gallery/18-kabul..jpg', 'Kabul', 18, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Valley overlook', '/media/peace-hope/gallery/19-bamyan..jpg', 'Bamyan', 19, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('City life', '/media/peace-hope/gallery/20-kabul..jpg', 'Kabul', 20, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Desert approaches', '/media/peace-hope/gallery/21-ghazni..jpg', 'Ghazni', 21, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Blue lakes shore', '/media/peace-hope/gallery/22-bamyan.jpg', 'Bamyan', 22, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Afghan hospitality', '/media/peace-hope/gallery/23-kabul.jpg', 'Kabul', 23, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Northern light', '/media/peace-hope/gallery/24-mazar-sharif.jpg', 'Mazar Sharif', 24, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Road journey', '/media/peace-hope/gallery/25-ghazni..jpg', 'Ghazni', 25, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Guided city walk', '/media/peace-hope/gallery/26-kabul.jpg', 'Kabul', 26, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Highland path', '/media/peace-hope/gallery/27-bamyan..jpg', 'Bamyan', 27, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Bazaar colors', '/media/peace-hope/gallery/28-mazar-sharif.jpg', 'Mazar Sharif', 28, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Travel moments', '/media/peace-hope/gallery/29-kabul.jpg', 'Kabul', 29, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Mountain stillness', '/media/peace-hope/gallery/30-bamyan..jpg', 'Bamyan', 30, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Historic towers', '/media/peace-hope/gallery/31-ghazni..jpg', 'Ghazni', 31, true);
-insert into public.gallery_images (title_en, image_url, location_tag, sort_order, is_published)
-      values ('Blue tiles', '/media/peace-hope/gallery/32-mazar-sharif..jpg', 'Mazar Sharif', 32, true);
+-- Gallery is admin-managed only; never wipe or re-seed default rows in migrations.
 
 insert into public.blog_posts as b
       (slug, title_en, excerpt_en, content_en, image_url, is_published, published_at, updated_at)
@@ -554,13 +328,7 @@ Research current travel conditions before your trip.
 Learn a few basic Dari or Pashto greetings.',
       '/media/peace-hope/destinations/kabul.jpg', true, now(), now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      excerpt_en = excluded.excerpt_en,
-      content_en = excluded.content_en,
-      image_url = excluded.image_url,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 insert into public.blog_posts as b
       (slug, title_en, excerpt_en, content_en, image_url, is_published, published_at, updated_at)
     values (
@@ -645,13 +413,7 @@ Your email address will not be published. Required fields are marked *
 Save my name, email, and website in this browser for the next time I comment.',
       '/media/peace-hope/destinations/kabul.jpg', true, now(), now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      excerpt_en = excluded.excerpt_en,
-      content_en = excluded.content_en,
-      image_url = excluded.image_url,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 insert into public.blog_posts as b
       (slug, title_en, excerpt_en, content_en, image_url, is_published, published_at, updated_at)
     values (
@@ -736,13 +498,7 @@ We can help you with the invitation letter and guidance if needed.
 The new e-Visa system is making travel to Afghanistan easier than before. It is simple, fast, and fully online.',
       '/media/peace-hope/destinations/kabul.jpg', true, now(), now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      excerpt_en = excluded.excerpt_en,
-      content_en = excluded.content_en,
-      image_url = excluded.image_url,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 insert into public.blog_posts as b
       (slug, title_en, excerpt_en, content_en, image_url, is_published, published_at, updated_at)
     values (
@@ -827,13 +583,7 @@ Carry enough cash for personal expenses during your trip
 Our team can also assist you with safe and reliable currency exchange during your stay.',
       '/media/peace-hope/destinations/kabul.jpg', true, now(), now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      excerpt_en = excluded.excerpt_en,
-      content_en = excluded.content_en,
-      image_url = excluded.image_url,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 insert into public.blog_posts as b
       (slug, title_en, excerpt_en, content_en, image_url, is_published, published_at, updated_at)
     values (
@@ -900,41 +650,11 @@ Lifestyle in Afghanistan: A Journey Through Culture, Traditions, and Daily Life
 Is It Safe to Travel to Afghanistan in 2026?',
       '/media/peace-hope/destinations/kabul.jpg', true, now(), now()
     )
-    on conflict (slug) do update set
-      title_en = excluded.title_en,
-      excerpt_en = excluded.excerpt_en,
-      content_en = excluded.content_en,
-      image_url = excluded.image_url,
-      is_published = true,
-      updated_at = now();
+    on conflict (slug) do nothing;
 
-delete from public.team_members;
-insert into public.team_members (name, role_en, bio_en, image_url, sort_order, is_published, updated_at)
-      values ('Founder & Director', 'Owner / Founder', 'Leads Shah Foladi Travel Agency with on-the-ground planning, responsible routes, and clear traveler communication.', '/media/peace-hope/destinations/kabul.jpg', 1, true, now());
-insert into public.team_members (name, role_en, bio_en, image_url, sort_order, is_published, updated_at)
-      values ('Senior Tour Guide', 'Tour Guide', 'Experienced cultural guide covering Kabul, Bamyan, Mazar-e-Sharif, Herat, and surrounding regions.', '/media/peace-hope/destinations/kabul.jpg', 2, true, now());
-insert into public.team_members (name, role_en, bio_en, image_url, sort_order, is_published, updated_at)
-      values ('Female Tour Guide', 'Tour Guide', 'Supports women-friendly and family journeys with cultural insight and comfortable pacing.', '/media/peace-hope/destinations/kabul.jpg', 3, true, now());
-insert into public.team_members (name, role_en, bio_en, image_url, sort_order, is_published, updated_at)
-      values ('Logistics Lead', 'Logistic Expert', 'Coordinates vehicles, overnight stays, and day-to-day route adjustments across provinces.', '/media/peace-hope/destinations/kabul.jpg', 4, true, now());
-insert into public.team_members (name, role_en, bio_en, image_url, sort_order, is_published, updated_at)
-      values ('Guest Relations', 'Customer Service', 'Handles inquiries, booking confirmations, and traveler support before and during the trip.', '/media/peace-hope/destinations/kabul.jpg', 5, true, now());
-insert into public.team_members (name, role_en, bio_en, image_url, sort_order, is_published, updated_at)
-      values ('Operations Assistant', 'Tour Guide & Operations Assistant', 'Assists guides and operations for smooth airport transfers and daily itinerary flow.', '/media/peace-hope/destinations/kabul.jpg', 6, true, now());
-insert into public.team_members (name, role_en, bio_en, image_url, sort_order, is_published, updated_at)
-      values ('Support Specialist', 'Support Specialist', 'Provides WhatsApp and on-trip coordination so travelers always know the next step.', '/media/peace-hope/destinations/kabul.jpg', 7, true, now());
-insert into public.team_members (name, role_en, bio_en, image_url, sort_order, is_published, updated_at)
-      values ('Senior Driver', 'Senior Driver', 'Experienced mountain and city driver familiar with Afghan routes and road conditions.', '/media/peace-hope/destinations/kabul.jpg', 8, true, now());
+-- Team members are admin-managed only; never wipe or re-seed default rows in migrations.
 
-delete from public.guides;
-insert into public.guides (slug, name_en, bio_en, languages, image_url, is_published, updated_at)
-      values ('cultural-heritage-guide', 'Cultural Heritage Guide', 'Specializes in historic cities, museums, and Silk Road stories across Afghanistan.', 'English, Dari, Pashto', '/media/peace-hope/destinations/herat.jpg', true, now());
-insert into public.guides (slug, name_en, bio_en, languages, image_url, is_published, updated_at)
-      values ('mountain-nature-guide', 'Mountain & Nature Guide', 'Leads Bamyan, Band-e-Amir, Panjshir, and high-altitude journeys with safety-first pacing.', 'English, Dari', '/media/peace-hope/destinations/herat.jpg', true, now());
-insert into public.guides (slug, name_en, bio_en, languages, image_url, is_published, updated_at)
-      values ('female-travel-guide', 'Female Travel Guide', 'Supports women travelers and families with culturally respectful, well-planned day routes.', 'English, Dari', '/media/peace-hope/destinations/herat.jpg', true, now());
-insert into public.guides (slug, name_en, bio_en, languages, image_url, is_published, updated_at)
-      values ('operations-guide', 'Operations Guide', 'Coordinates transfers, overnight cities, and practical logistics for group and private tours.', 'English, Dari, Pashto', '/media/peace-hope/destinations/herat.jpg', true, now());
+-- Guides are admin-managed only; never wipe or re-seed default rows in migrations.
 
 update public.site_settings set
     about_teaser_en = 'Shah Foladi Travel Agency offers travelers the opportunity to visit Afghanistan with clear planning and local expertise. We are a local travel team based in Afghanistan. We work with travelers who want to explore the country in a safe, organized, and meaningful way. Our focus is simple: to make travel in Afghanistan clear, comfortable, and well planned without losing the real experience of being here.',

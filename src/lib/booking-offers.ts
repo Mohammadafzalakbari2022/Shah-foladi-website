@@ -9,6 +9,7 @@ export type BookingOfferOption = {
   title_pashto?: string | null;
   duration_days?: number | null;
   price_from?: number | null;
+  price_currency?: string | null;
   start_date?: string | null;
 };
 
@@ -18,6 +19,7 @@ export const BOOKING_STATUSES = [
   "quoted",
   "confirmed",
   "traveling",
+  "declined",
 ] as const;
 
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];

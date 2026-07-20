@@ -47,7 +47,8 @@ export const placeholderPackages = [
     slug: "bamiyan-highlands",
     title_en: "Bamiyan Highlands Escape",
     summary_en: "A refined journey through ancient valleys, crystal lakes, and UNESCO heritage landscapes.",
-    price_from: 890,
+    price_from: null as number | null,
+    price_currency: null as string | null,
     duration_days: 5,
     image_url: "/media/peace-hope/packages/kabul-bamyan-5-day.jpg",
   },
@@ -55,7 +56,8 @@ export const placeholderPackages = [
     slug: "kabul-cultural-weekend",
     title_en: "Kabul Cultural Weekend",
     summary_en: "An elegant short break combining heritage sites, artisan markets, and fine local dining.",
-    price_from: 420,
+    price_from: null as number | null,
+    price_currency: null as string | null,
     duration_days: 3,
     image_url: "/media/peace-hope/destinations/kabul.jpg",
   },
@@ -86,30 +88,22 @@ export const placeholderHotels = [
   },
 ];
 
-export const placeholderGuides = [
-  {
-    slug: "ali-reza",
-    name_en: "Ali Reza Najafi",
-    bio_en: "Senior tour leader specializing in cultural heritage and bespoke itineraries.",
-    languages: "English, Dari, Pashto",
-    image_url: "/media/peace-hope/destinations/herat.jpg",
-  },
-];
+export const placeholderGuides: Array<{
+  slug: string;
+  name_en: string;
+  bio_en: string;
+  languages: string;
+  image_url: string;
+}> = [];
 
-export const placeholderGallery = [
-  { image_url: "/media/peace-hope/destinations/bamyan.jpg", title_en: "Band-e-Amir blue lakes" },
-  { image_url: "/media/peace-hope/destinations/herat.jpg", title_en: "Herat Friday Mosque" },
-  { image_url: "/media/peace-hope/destinations/wakhan.jpg", title_en: "Wakhan Corridor" },
-];
+export const placeholderGallery: Array<{ image_url: string; title_en: string }> = [];
 
-export const placeholderBlog = [
-  {
-    slug: "why-travel-with-a-local-guide",
-    title_en: "Why Travel with a Local Guide",
-    excerpt_en: "Personal insight, safety, and authentic experiences make every journey richer.",
-    image_url: "/media/peace-hope/destinations/panjshir.jpg",
-  },
-];
+export const placeholderBlog: Array<{
+  slug: string;
+  title_en: string;
+  excerpt_en: string;
+  image_url: string;
+}> = [];
 
 export const placeholderItineraries = [
   {

@@ -51,6 +51,7 @@ export function ImageUploadField({
   showDownload = true,
   allowClear = true,
   showSaveHint = true,
+  heroCrop = false,
   onUrlChange,
 }: {
   label?: string;
@@ -70,6 +71,8 @@ export function ImageUploadField({
   allowClear?: boolean;
   /** Show “click Save image” hint after a successful upload. */
   showSaveHint?: boolean;
+  /** When true, uploads are center-cropped to the hero carousel frame (16:9). */
+  heroCrop?: boolean;
   /** Optional callback when the public URL changes (e.g. attraction drafts). */
   onUrlChange?: (url: string) => void;
 }) {
@@ -187,6 +190,25 @@ export function ImageUploadField({
             setPreview(URL.createObjectURL(file));
 
             try {
+              if (heroCrop) {
+                const body = new FormData();
+                body.set("file", file);
+                const res = await fetch("/api/admin/upload/hero", {
+                  method: "POST",
+                  body,
+                  credentials: "same-origin",
+                });
+                const payload = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+                if (res.ok && payload.url) {
+                  applyUrl(payload.url, true);
+                  return;
+                }
+                setError(payload.error || "Upload failed. Please try again.");
+                setPreview(url || defaultUrl);
+                input.value = "";
+                return;
+              }
+
               const supabase = createClient();
               const {
                 data: { user },

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookingForm } from "@/components/booking-form";
 import { localizedField, placeholderPackages } from "@/lib/content";
+import { catalogCurrency, formatPackageCardMeta } from "@/lib/catalog-price-display";
 import { createClient } from "@/lib/supabase/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -42,7 +43,19 @@ export async function generateMetadata({
   try {
     const supabase = await createClient();
     const { data } = await supabase.from("packages").select("*").eq("slug", slug).maybeSingle();
-    if (data) item = data;
+    if (data) {
+      item = data;
+    } else if (item) {
+      const { data: priceRow } = await supabase
+        .from("packages")
+        .select("price_from, price_currency")
+        .eq("slug", slug)
+        .eq("is_published", true)
+        .maybeSingle();
+      if (priceRow) {
+        item = { ...item, price_from: priceRow.price_from, price_currency: priceRow.price_currency };
+      }
+    }
   } catch {
     // fallback
   }
@@ -90,8 +103,20 @@ export default async function PackageDetailPage({
 
   try {
     const supabase = await createClient();
-    const { data } = await supabase.from("packages").select("*").eq("slug", slug).single();
-    if (data) item = data;
+    const { data } = await supabase.from("packages").select("*").eq("slug", slug).maybeSingle();
+    if (data) {
+      item = data;
+    } else if (item) {
+      const { data: priceRow } = await supabase
+        .from("packages")
+        .select("price_from, price_currency")
+        .eq("slug", slug)
+        .eq("is_published", true)
+        .maybeSingle();
+      if (priceRow) {
+        item = { ...item, price_from: priceRow.price_from, price_currency: priceRow.price_currency };
+      }
+    }
     if (data?.id) {
       const { data: dayRows } = await supabase
         .from("package_days")
@@ -154,7 +179,9 @@ export default async function PackageDetailPage({
               ? {
                   "@type": "Offer",
                   price: item.price_from,
-                  priceCurrency: "USD",
+                  priceCurrency: catalogCurrency(
+                    typeof item.price_currency === "string" ? item.price_currency : null,
+                  ),
                   url: absoluteUrl(locale, `/packages/${slug}`),
                 }
               : undefined,
@@ -187,7 +214,14 @@ export default async function PackageDetailPage({
         <p className="mt-2 text-secondary font-medium">{item.route_label}</p>
       )}
       <p className="mt-3 text-muted-foreground">
-        {t("common.from")} ${String(item.price_from ?? "")} · {String(item.duration_days ?? "")} {t("common.days")}
+        {formatPackageCardMeta({
+          price_from: typeof item.price_from === "number" ? item.price_from : null,
+          price_currency: typeof item.price_currency === "string" ? item.price_currency : null,
+          duration_days: typeof item.duration_days === "number" ? item.duration_days : null,
+          fromLabel: t("common.from"),
+          daysLabel: t("common.days"),
+          locale,
+        })}
       </p>
       <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
         {localizedField(item as never, locale, "description") || localizedField(item as never, locale, "summary")}
@@ -289,6 +323,7 @@ export default async function PackageDetailPage({
           selectedValue={selectedValue}
           whatsapp={settings.whatsapp ?? "+93700000000"}
           whatsappNote={settings.payment_whatsapp_note_en}
+          hesabPayEnabled={settings.hesabpay_enabled}
         />
       </div>
     </div>

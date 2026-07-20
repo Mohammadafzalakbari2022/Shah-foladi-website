@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ContentCard } from "@/components/content-card";
 import { ScrollReveal } from "@/components/scroll-reveal";
@@ -11,6 +11,7 @@ import {
   type CatalogFilters,
   type CatalogItem,
 } from "@/lib/catalog-search";
+import { formatPackageCardMeta } from "@/lib/catalog-price-display";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
@@ -33,6 +34,7 @@ export function CatalogBrowser({
   showPrice = true,
   showProvince = true,
   emptyKey = "search.noResults",
+  pageSize = 20,
 }: {
   items: CatalogItem[];
   initialQuery?: string;
@@ -40,6 +42,7 @@ export function CatalogBrowser({
   showPrice?: boolean;
   showProvince?: boolean;
   emptyKey?: string;
+  pageSize?: number;
 }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
@@ -47,6 +50,7 @@ export function CatalogBrowser({
   const [duration, setDuration] = useState<CatalogFilters["duration"]>("any");
   const [price, setPrice] = useState<CatalogFilters["price"]>("any");
   const [province, setProvince] = useState("all");
+  const [visibleCount, setVisibleCount] = useState(pageSize);
 
   const provinces = useMemo(() => {
     const slugs = uniqueProvinces(items);
@@ -70,6 +74,13 @@ export function CatalogBrowser({
       ),
     [items, query, duration, price, province, locale, showDuration, showPrice, showProvince],
   );
+
+  useEffect(() => {
+    setVisibleCount(pageSize);
+  }, [filtered, pageSize]);
+
+  const visible = filtered.slice(0, visibleCount);
+  const hasMore = filtered.length > visibleCount;
 
   return (
     <div>
@@ -136,29 +147,47 @@ export function CatalogBrowser({
           {t(emptyKey)}
         </p>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((item, i) => (
-            <ScrollReveal
-              key={`${item.kind}-${item.slug}`}
-              delay={(i % 6) * 70}
-              variant={i % 3 === 0 ? "scale" : i % 3 === 1 ? "slide" : "rise"}
-            >
-              <ContentCard
-                href={item.href}
-                title={titleFor(item, locale)}
-                summary={summaryFor(item, locale)}
-                imageUrl={item.image_url}
-                meta={
-                  item.route_label ||
-                  (item.duration_days != null
-                    ? `${item.duration_days} ${t("common.days")}${item.price_from != null ? ` · $${item.price_from}` : ""}`
-                    : undefined)
-                }
-                cta={t("common.learnMore")}
-              />
-            </ScrollReveal>
-          ))}
-        </div>
+        <>
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            {visible.map((item, i) => (
+              <ScrollReveal
+                key={`${item.kind}-${item.slug}`}
+                delay={(i % 6) * 70}
+                variant={i % 3 === 0 ? "scale" : i % 3 === 1 ? "slide" : "rise"}
+              >
+                <ContentCard
+                  href={item.href}
+                  title={titleFor(item, locale)}
+                  summary={summaryFor(item, locale)}
+                  imageUrl={item.image_url}
+                  meta={formatPackageCardMeta({
+                    route_label: item.route_label,
+                    price_from: item.price_from,
+                    price_currency: item.price_currency,
+                    duration_days: item.duration_days,
+                    fromLabel: t("common.from"),
+                    daysLabel: t("common.days"),
+                    locale,
+                  }) || undefined}
+                  cta={t("common.learnMore")}
+                />
+              </ScrollReveal>
+            ))}
+          </div>
+          {hasMore ? (
+            <div className="mt-10 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((count) => count + pageSize)}
+                className={cn(
+                  "pressable rounded-full border border-primary/30 bg-primary/5 px-6 py-3 text-sm font-medium text-primary transition hover:bg-primary/10",
+                )}
+              >
+                {t("common.showMore", { count: filtered.length - visibleCount })}
+              </button>
+            </div>
+          ) : null}
+        </>
       )}
     </div>
   );

@@ -34,6 +34,7 @@ export default async function BookPage({ params }: { params: Promise<{ locale: L
           offers={offers}
           whatsapp={settings.whatsapp ?? "+93700000000"}
           whatsappNote={settings.payment_whatsapp_note_en}
+          hesabPayEnabled={settings.hesabpay_enabled}
         />
         <OfflinePaymentInfo settings={settings} locale={locale} title={t("paymentInfoTitle")} />
       </div>

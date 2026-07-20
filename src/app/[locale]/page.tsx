@@ -2,8 +2,9 @@ import Image from "next/image";
 import { HeroCarousel, type HeroSlide } from "@/components/hero-carousel";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { ContentCard } from "@/components/content-card";
+import { PackageGridWithShowMore } from "@/components/package-grid-with-show-more";
 import { localizedField, placeholderPackages } from "@/lib/content";
+import { formatPackageCardMeta } from "@/lib/catalog-price-display";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getCachedHomepageContent } from "@/lib/cms-cache";
 import type { Locale } from "@/i18n/config";
@@ -25,30 +26,6 @@ import { ReviewAvatar } from "@/components/review-avatar";
 import { ReviewForm } from "@/components/review-form";
 import { StarRating } from "@/components/star-rating";
 import { MapPinPulse } from "@/components/animations/map-pin-pulse";
-
-const HERO_FALLBACK: HeroSlide[] = [
-  {
-    image_url: "/media/peace-hope/hero/bamyan-highlands.jpg",
-    title_en: "Discover Bamyan's Timeless Highlands",
-    subtitle_en: "Blue lakes, Buddha cliffs, and mountain air — explore Bamyan with trusted local guides.",
-    cta_primary_href: "/packages",
-    cta_secondary_href: "/book",
-  },
-  {
-    image_url: "/media/peace-hope/hero/hospitality.jpg",
-    title_en: "Experience Authentic Afghan Hospitality",
-    subtitle_en: "Journey through provinces with guides who know the roads, stories, and communities.",
-    cta_primary_href: "/destinations",
-    cta_secondary_href: "/book",
-  },
-  {
-    image_url: "/media/peace-hope/hero/wonders.jpg",
-    title_en: "Unveil Afghanistan's Timeless Wonders",
-    subtitle_en: "From historic cities to remote mountain passes — curated trips, clear planning.",
-    cta_primary_href: "/packages",
-    cta_secondary_href: "/book",
-  },
-];
 
 type ServiceRow = {
   slug: string;
@@ -92,8 +69,8 @@ export default async function HomePage({
   const t = await getTranslations();
   const [settings, home] = await Promise.all([getSiteSettings(), getCachedHomepageContent()]);
 
-  let packages = placeholderPackages;
-  let heroSlides: HeroSlide[] = HERO_FALLBACK;
+  let packages: typeof placeholderPackages = [];
+  let heroSlides: HeroSlide[] = [];
   let services: ServiceRow[] = [];
   let gallery: GalleryRow[] = [];
   let faqPreview: FaqPreview[] = [];
@@ -170,23 +147,25 @@ export default async function HomePage({
             </Link>
           </div>
         </ScrollReveal>
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {packages.map((item) => (
-            <ContentCard
-              key={item.slug}
-              href={`/packages/${item.slug}`}
-              title={localizedField(item, locale, "title")}
-              summary={localizedField(item, locale, "summary")}
-              imageUrl={item.image_url}
-              meta={
-                ("route_label" in item && item.route_label
-                  ? String(item.route_label)
-                  : `${t("common.from")} $${item.price_from} · ${item.duration_days} ${t("common.days")}`) as string
-              }
-              cta={t("common.learnMore")}
-            />
-          ))}
-        </div>
+        <PackageGridWithShowMore
+          items={packages.map((item) => ({
+            slug: item.slug,
+            href: `/packages/${item.slug}`,
+            title: localizedField(item, locale, "title"),
+            summary: localizedField(item, locale, "summary"),
+            imageUrl: item.image_url,
+            meta: formatPackageCardMeta({
+              route_label: "route_label" in item && item.route_label ? String(item.route_label) : null,
+              price_from: item.price_from,
+              price_currency: "price_currency" in item ? (item.price_currency as string | null) : null,
+              duration_days: item.duration_days,
+              fromLabel: t("common.from"),
+              daysLabel: t("common.days"),
+              locale,
+            }),
+          }))}
+          ctaLabel={t("common.learnMore")}
+        />
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16">

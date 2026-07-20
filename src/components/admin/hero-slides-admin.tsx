@@ -58,9 +58,12 @@ export function HeroSlidesAdminClient({ items }: { items: HeroSlideAdminRow[] })
         <div className="sm:col-span-2">
           <ImageUploadField
             label="Background image"
-            hint="Upload a wide landscape photo (recommended 1600×900+), then add the slide."
+            hint="Upload a wide landscape photo. It is auto-cropped to the hero frame (extra top/bottom trimmed as needed)."
             required
             showSaveHint={false}
+            heroCrop
+            previewFrameClassName="aspect-[16/9] w-full max-w-2xl"
+            previewImageClassName="h-full w-full object-cover object-center scale-110"
           />
         </div>
         <input name="title_en" required placeholder="Title (EN) — e.g. Discover Bamyan" className="rounded-lg border border-border px-3 py-2 sm:col-span-2" />
@@ -96,8 +99,11 @@ export function HeroSlidesAdminClient({ items }: { items: HeroSlideAdminRow[] })
               <ImageUploadField
                 label="Replace image"
                 defaultUrl={item.image_url}
-                hint="Upload a new file, then click Save image."
+                hint="Upload a new file, then click Save image. Images are cropped to the hero frame."
                 allowClear={false}
+                heroCrop
+                previewFrameClassName="aspect-[16/9] w-full max-w-2xl"
+                previewImageClassName="h-full w-full object-cover object-center scale-110"
               />
               <button type="submit" className="w-fit rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground">
                 Save image

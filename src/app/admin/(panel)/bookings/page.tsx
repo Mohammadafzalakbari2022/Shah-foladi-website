@@ -11,6 +11,7 @@ const STATUS_STYLES: Record<BookingStatus, string> = {
   quoted: "bg-violet-100 text-violet-900",
   confirmed: "bg-emerald-100 text-emerald-900",
   traveling: "bg-teal-100 text-teal-900",
+  declined: "bg-red-100 text-red-900",
 };
 
 function statusLabel(

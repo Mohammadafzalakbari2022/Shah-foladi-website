@@ -9,6 +9,7 @@ import {
   offerSelectValue,
   type BookingOfferOption,
 } from "@/lib/booking-offers";
+import { formatCatalogPriceLabel } from "@/lib/catalog-price-display";
 
 type BookingOfferPickerProps = {
   name?: string;
@@ -28,9 +29,8 @@ function offerDays(option: BookingOfferOption) {
   return null;
 }
 
-function offerPrice(option: BookingOfferOption) {
-  if (option.price_from != null) return `From $${option.price_from}`;
-  return null;
+function offerPrice(option: BookingOfferOption, locale: string, fromLabel: string) {
+  return formatCatalogPriceLabel(option.price_from, option.price_currency, fromLabel, locale);
 }
 
 function offerDate(option: BookingOfferOption) {
@@ -45,6 +45,7 @@ export function BookingOfferPicker({
   required,
 }: BookingOfferPickerProps) {
   const t = useTranslations("booking");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const listId = useId();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -184,7 +185,7 @@ export function BookingOfferPicker({
                 title={offerTitle(opt, locale)}
                 code={opt.reference_code}
                 days={offerDays(opt)}
-                price={offerPrice(opt)}
+                price={offerPrice(opt, locale, tc("from"))}
                 onSelect={() => select(offerSelectValue(opt))}
               />
             ))}
@@ -198,7 +199,7 @@ export function BookingOfferPicker({
                 title={offerTitle(opt, locale)}
                 code={opt.reference_code}
                 days={offerDays(opt)}
-                price={offerPrice(opt)}
+                price={offerPrice(opt, locale, tc("from"))}
                 date={offerDate(opt)}
                 onSelect={() => select(offerSelectValue(opt))}
               />
@@ -212,7 +213,7 @@ export function BookingOfferPicker({
                 selected={value === offerSelectValue(opt)}
                 title={offerTitle(opt, locale)}
                 code={opt.reference_code}
-                price={offerPrice(opt)}
+                price={offerPrice(opt, locale, tc("from"))}
                 onSelect={() => select(offerSelectValue(opt))}
               />
             ))}
@@ -230,7 +231,7 @@ export function BookingOfferPicker({
   ) : null;
 
   const selectedDays = selectedOffer ? offerDays(selectedOffer) : null;
-  const selectedPrice = selectedOffer ? offerPrice(selectedOffer) : null;
+  const selectedPrice = selectedOffer ? offerPrice(selectedOffer, locale, tc("from")) : null;
 
   return (
     <div className="relative min-w-0">

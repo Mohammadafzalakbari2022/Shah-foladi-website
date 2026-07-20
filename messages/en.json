@@ -163,6 +163,7 @@
     "success": "Thank you. We will contact you shortly.",
     "error": "Something went wrong. Please try again.",
     "back": "Back",
+    "showMore": "Show {count} more",
     "location": "Location",
     "afghanistan": "Afghanistan",
     "translatePage": "Translate page",
@@ -246,7 +247,16 @@
       "backToBooking": "Back to your booking",
       "payNowTitle": "Pay for your booking",
       "payNowSubtitle": "Complete your tour payment securely with HesabPay when your amount is ready.",
-      "offlineStillAvailable": "Bank transfer via WhatsApp remains available if you prefer offline payment."
+      "offlineStillAvailable": "Bank transfer via WhatsApp remains available if you prefer offline payment.",
+      "packagePrice": "Package / tour price",
+      "totalAmountDue": "Total amount due",
+      "adminQuote": "Total amount due",
+      "alreadyPaid": "Already paid",
+      "remaining": "Remaining balance",
+      "payAmountLabel": "Amount to pay now",
+      "payAmountHint": "You may pay less than the full package price. Enter any amount up to the remaining balance.",
+      "partialNotice": "You are paying {paying}. The full package / tour price is {packagePrice}.",
+      "partialReceived": "Partial payment received. We are confirming this transaction."
     }
   },
   "contact": {
@@ -518,6 +528,8 @@
       "addDestination": "Add destination",
       "noPackageDestinations": "No destinations linked yet.",
       "priceFrom": "Price from (USD)",
+      "catalogPrice": "Catalog price",
+      "catalogPriceCurrency": "Currency",
       "durationDays": "Duration (days)",
       "locationEn": "Location (EN)",
       "latitude": "Latitude",
