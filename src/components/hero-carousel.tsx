@@ -58,6 +58,7 @@ function HeroCarouselSlides({
   fallbackPrimaryCta: string;
   fallbackSecondaryCta: string;
 }) {
+  const [index, setIndex] = useState(0);
   const [flash, setFlash] = useState(false);
   const [dragPx, setDragPx] = useState(0);
   const [dragging, setDragging] = useState(false);
