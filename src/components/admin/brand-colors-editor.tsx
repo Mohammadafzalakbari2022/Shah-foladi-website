@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { BRAND_COLORS } from "@/lib/brand";
 import { normalizeHexColor } from "@/lib/colors";
 import { useAdminFeedback } from "@/components/admin/admin-feedback";
@@ -74,6 +74,34 @@ export function BrandColorsEditor({
     restoreNow: string;
   };
 }) {
+  return (
+    <BrandColorsEditorForm
+      key={`${primary}|${secondary}|${accent}`}
+      primary={primary}
+      secondary={secondary}
+      accent={accent}
+      labels={labels}
+    />
+  );
+}
+
+function BrandColorsEditorForm({
+  primary,
+  secondary,
+  accent,
+  labels,
+}: {
+  primary: string;
+  secondary: string;
+  accent: string;
+  labels: {
+    primary: string;
+    secondary: string;
+    accent: string;
+    restore: string;
+    restoreNow: string;
+  };
+}) {
   const router = useRouter();
   const feedback = useAdminFeedback();
   const [pending, startTransition] = useTransition();
@@ -82,12 +110,6 @@ export function BrandColorsEditor({
     normalizeHexColor(secondary, BRAND_COLORS.secondary),
   );
   const [accentValue, setAccentValue] = useState(normalizeHexColor(accent, BRAND_COLORS.accent));
-
-  useEffect(() => {
-    setPrimaryValue(normalizeHexColor(primary, BRAND_COLORS.primary));
-    setSecondaryValue(normalizeHexColor(secondary, BRAND_COLORS.secondary));
-    setAccentValue(normalizeHexColor(accent, BRAND_COLORS.accent));
-  }, [primary, secondary, accent]);
 
   const restoreFields = () => {
     setPrimaryValue(BRAND_COLORS.primary);

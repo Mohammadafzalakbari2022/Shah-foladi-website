@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useIsClient } from "@/lib/use-is-client";
 import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, ChevronDown, Search, X } from "lucide-react";
@@ -52,11 +53,7 @@ export function BookingOfferPicker({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [value, setValue] = useState(defaultValue);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient();
 
   const packages = offers.filter((o) => o.kind === "package");
   const services = offers.filter((o) => o.kind === "service");

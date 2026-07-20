@@ -1,7 +1,7 @@
 "use client";
 
 import Image, { type ImageProps } from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { isUsableImageUrl, resolveImageSrc } from "@/lib/cms-media";
 import { cn } from "@/lib/utils";
 
@@ -14,15 +14,32 @@ type CmsMediaImageProps = Omit<ImageProps, "src"> & {
  * No default/stock fallback images.
  */
 export function CmsMediaImage({ src, alt, className, fill, onError, ...props }: CmsMediaImageProps) {
-  const [currentSrc, setCurrentSrc] = useState(() => resolveImageSrc(src));
+  const resolvedSrc = resolveImageSrc(src);
+
+  return (
+    <CmsMediaImageInner
+      key={resolvedSrc ?? "empty"}
+      src={resolvedSrc}
+      alt={alt}
+      className={className}
+      fill={fill}
+      onError={onError}
+      {...props}
+    />
+  );
+}
+
+function CmsMediaImageInner({
+  src,
+  alt,
+  className,
+  fill,
+  onError,
+  ...props
+}: Omit<CmsMediaImageProps, "src"> & { src: string | null }) {
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    setCurrentSrc(resolveImageSrc(src));
-    setFailed(false);
-  }, [src]);
-
-  if (!currentSrc || failed) {
+  if (!src || failed) {
     return (
       <div
         className={cn("bg-muted", fill && "absolute inset-0", className)}
@@ -38,11 +55,11 @@ export function CmsMediaImage({ src, alt, className, fill, onError, ...props }: 
       {...props}
       fill={fill}
       className={className}
-      src={currentSrc}
+      src={src}
       alt={alt}
       onError={(event) => {
         onError?.(event);
-        if (isUsableImageUrl(currentSrc)) setFailed(true);
+        if (isUsableImageUrl(src)) setFailed(true);
       }}
     />
   );

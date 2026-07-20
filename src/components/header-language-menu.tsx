@@ -103,13 +103,14 @@ export function HeaderLanguageMenu({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("common");
   const pageLanguage = localeToGooglePageLanguage(locale);
   const [open, setOpen] = useState(false);
-  const [googleTarget, setGoogleTarget] = useState<string | null>(null);
+  const [googleTarget, setGoogleTarget] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : readGoogleTranslateTarget(),
+  );
   const [pending, startTransition] = useTransition();
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (maybeAutoTranslate(pageLanguage, locale)) return;
-    setGoogleTarget(readGoogleTranslateTarget());
     loadTranslateEngine(pageLanguage);
   }, [locale, pageLanguage]);
 

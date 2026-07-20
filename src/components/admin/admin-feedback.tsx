@@ -11,6 +11,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useIsClient } from "@/lib/use-is-client";
 import { createPortal } from "react-dom";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -54,14 +55,14 @@ export function AdminFeedbackProvider({ children }: { children: ReactNode }) {
   const [confirmState, setConfirmState] = useState<(ConfirmOptions & { resolve: (v: boolean) => void }) | null>(
     null,
   );
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
   const timers = useRef<Map<string, number>>(new Map());
 
   useEffect(() => {
-    setMounted(true);
+    const activeTimers = timers.current;
     return () => {
-      timers.current.forEach((id) => window.clearTimeout(id));
-      timers.current.clear();
+      activeTimers.forEach((id) => window.clearTimeout(id));
+      activeTimers.clear();
     };
   }, []);
 

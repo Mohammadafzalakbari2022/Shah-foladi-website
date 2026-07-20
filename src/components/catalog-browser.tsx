@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ContentCard } from "@/components/content-card";
 import { ScrollReveal } from "@/components/scroll-reveal";
@@ -44,12 +44,77 @@ export function CatalogBrowser({
   emptyKey?: string;
   pageSize?: number;
 }) {
-  const t = useTranslations();
-  const locale = useLocale() as Locale;
   const [query, setQuery] = useState(initialQuery);
   const [duration, setDuration] = useState<CatalogFilters["duration"]>("any");
   const [price, setPrice] = useState<CatalogFilters["price"]>("any");
   const [province, setProvince] = useState("all");
+
+  const filterKey = useMemo(
+    () =>
+      JSON.stringify({
+        query,
+        duration,
+        price,
+        province,
+        items: items.map((item) => `${item.kind}:${item.slug}`).join("|"),
+      }),
+    [items, query, duration, price, province],
+  );
+
+  return (
+    <CatalogBrowserResults
+      key={filterKey}
+      items={items}
+      query={query}
+      setQuery={setQuery}
+      duration={duration}
+      setDuration={setDuration}
+      price={price}
+      setPrice={setPrice}
+      province={province}
+      setProvince={setProvince}
+      showDuration={showDuration}
+      showPrice={showPrice}
+      showProvince={showProvince}
+      emptyKey={emptyKey}
+      pageSize={pageSize}
+    />
+  );
+}
+
+function CatalogBrowserResults({
+  items,
+  query,
+  setQuery,
+  duration,
+  setDuration,
+  price,
+  setPrice,
+  province,
+  setProvince,
+  showDuration,
+  showPrice,
+  showProvince,
+  emptyKey,
+  pageSize,
+}: {
+  items: CatalogItem[];
+  query: string;
+  setQuery: (value: string) => void;
+  duration: CatalogFilters["duration"];
+  setDuration: (value: CatalogFilters["duration"]) => void;
+  price: CatalogFilters["price"];
+  setPrice: (value: CatalogFilters["price"]) => void;
+  province: string;
+  setProvince: (value: string) => void;
+  showDuration: boolean;
+  showPrice: boolean;
+  showProvince: boolean;
+  emptyKey: string;
+  pageSize: number;
+}) {
+  const t = useTranslations();
+  const locale = useLocale() as Locale;
   const [visibleCount, setVisibleCount] = useState(pageSize);
 
   const provinces = useMemo(() => {
@@ -74,10 +139,6 @@ export function CatalogBrowser({
       ),
     [items, query, duration, price, province, locale, showDuration, showPrice, showProvince],
   );
-
-  useEffect(() => {
-    setVisibleCount(pageSize);
-  }, [filtered, pageSize]);
 
   const visible = filtered.slice(0, visibleCount);
   const hasMore = filtered.length > visibleCount;

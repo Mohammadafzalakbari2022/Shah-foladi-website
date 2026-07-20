@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ContentCard } from "@/components/content-card";
 import { ScrollReveal } from "@/components/scroll-reveal";
@@ -28,13 +28,32 @@ export function PackageGridWithShowMore({
   ctaLabel: string;
   className?: string;
 }) {
+  const listKey = useMemo(() => items.map((item) => item.slug).join("|"), [items]);
+
+  return (
+    <PackageGridResults
+      key={listKey}
+      items={items}
+      pageSize={pageSize}
+      ctaLabel={ctaLabel}
+      className={className}
+    />
+  );
+}
+
+function PackageGridResults({
+  items,
+  pageSize,
+  ctaLabel,
+  className,
+}: {
+  items: PackageGridItem[];
+  pageSize: number;
+  ctaLabel: string;
+  className?: string;
+}) {
   const t = useTranslations("common");
   const [visibleCount, setVisibleCount] = useState(pageSize);
-
-  useEffect(() => {
-    setVisibleCount(pageSize);
-  }, [items, pageSize]);
-
   const visible = items.slice(0, visibleCount);
   const hasMore = items.length > visibleCount;
 
