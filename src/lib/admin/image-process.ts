@@ -40,5 +40,8 @@ export async function processHeroUpload(file: File): Promise<{
   }
 
   const buffer = await pipeline.jpeg({ quality: HERO_JPEG_QUALITY, mozjpeg: true }).toBuffer();
+  if (!buffer.length || buffer.length < 128) {
+    throw new Error(friendlyImageProcessError("Processed image was empty"));
+  }
   return { buffer, contentType: "image/jpeg", ext: "jpg" };
 }

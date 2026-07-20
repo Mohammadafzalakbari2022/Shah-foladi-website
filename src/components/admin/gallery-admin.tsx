@@ -46,7 +46,7 @@ function GalleryImageSaveForm({
     >
       <ImageUploadField
         ref={imageRef}
-        key={imageUrl}
+        key={itemId}
         label="Replace image"
         defaultUrl={imageUrl}
         hint="Upload a new file, wait until you see “ready to save”, then click Save image."
@@ -87,7 +87,10 @@ export function GalleryAdminClient({ items }: { items: GalleryItem[] }) {
             const ok = await feedback.run(() => upsertGalleryImage(fd), {
               successMessage: "Gallery image added",
             });
-            if (ok) router.refresh();
+            if (ok) {
+              newImageRef.current?.markSaved();
+              router.refresh();
+            }
           });
         }}
         encType="multipart/form-data"

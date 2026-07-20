@@ -60,8 +60,13 @@ export async function uploadHeroImage(file: File) {
 
   try {
     const { buffer, contentType, ext } = await processHeroUpload(file);
+    if (!buffer?.length || buffer.length < 128) {
+      return { ok: false as const, error: "Processed image was empty. Please try a different JPEG or PNG file." };
+    }
+
     const path = `hero/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-    const { error } = await supabase.storage.from("gallery").upload(path, buffer, {
+    const body = new Uint8Array(buffer);
+    const { error } = await supabase.storage.from("gallery").upload(path, body, {
       contentType,
       upsert: false,
     });

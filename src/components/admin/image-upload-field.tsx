@@ -3,6 +3,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { validateImageFile } from "@/lib/admin/image-upload-validation";
+import { isUsableImageUrl } from "@/lib/cms-media";
 import { cn } from "@/lib/utils";
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -14,6 +15,8 @@ export type ImageUploadFieldHandle = {
   getUrl: () => string;
   isUploading: () => boolean;
   isDirty: () => boolean;
+  /** Call after a successful save so the field syncs with server props again. */
+  markSaved: () => void;
 };
 
 /** After upload, try loading the public URL; keep local blob preview until it works. */
@@ -87,15 +90,33 @@ export const ImageUploadField = forwardRef<
   const [uploading, setUploading] = useState(false);
   const [dirty, setDirty] = useState(false);
   const hiddenRef = useRef<HTMLInputElement>(null);
+  /** Authoritative URL for form submit — hidden inputs can be empty while React state has the URL. */
+  const urlRef = useRef(defaultUrl);
   const blobRef = useRef<string | null>(null);
   const dirtyRef = useRef(false);
   const uploadingRef = useRef(false);
   const justUploadedRef = useRef(false);
 
+  const readStoredUrl = () => {
+    const fromHidden = hiddenRef.current?.value?.trim() ?? "";
+    const fromRef = urlRef.current.trim();
+    return fromHidden || fromRef;
+  };
+
+  const writeStoredUrl = (next: string) => {
+    urlRef.current = next;
+    if (hiddenRef.current) hiddenRef.current.value = next;
+  };
+
   useImperativeHandle(ref, () => ({
-    getUrl: () => hiddenRef.current?.value?.trim() ?? url.trim(),
+    getUrl: () => readStoredUrl(),
     isUploading: () => uploadingRef.current,
     isDirty: () => dirtyRef.current,
+    markSaved: () => {
+      setDirty(false);
+      dirtyRef.current = false;
+      justUploadedRef.current = false;
+    },
   }));
 
   useEffect(() => {
@@ -106,6 +127,7 @@ export const ImageUploadField = forwardRef<
   // Sync from server only when the saved URL changes — never clobber an in-progress upload.
   useEffect(() => {
     if (dirtyRef.current) return;
+    urlRef.current = defaultUrl;
     setUrl(defaultUrl);
     setPreview(defaultUrl);
     setDirty(false);
@@ -113,7 +135,7 @@ export const ImageUploadField = forwardRef<
     justUploadedRef.current = false;
     setError(null);
     setPreviewNote(null);
-    if (hiddenRef.current) hiddenRef.current.value = defaultUrl;
+    writeStoredUrl(defaultUrl);
   }, [defaultUrl]);
 
   useEffect(() => {
@@ -134,9 +156,9 @@ export const ImageUploadField = forwardRef<
 
   const commitPublicUrl = (next: string, markDirty: boolean) => {
     setUrl(next);
+    writeStoredUrl(next);
     setDirty(markDirty);
     dirtyRef.current = markDirty;
-    if (hiddenRef.current) hiddenRef.current.value = next;
     onUrlChange?.(next);
     setError(null);
     setPreviewNote(null);
@@ -170,7 +192,7 @@ export const ImageUploadField = forwardRef<
       setPreview("");
       setDirty(markDirty);
       dirtyRef.current = markDirty;
-      if (hiddenRef.current) hiddenRef.current.value = "";
+      writeStoredUrl("");
       onUrlChange?.("");
       return;
     }
@@ -188,7 +210,7 @@ export const ImageUploadField = forwardRef<
     setPreview(next);
     setDirty(markDirty);
     dirtyRef.current = markDirty;
-    if (hiddenRef.current) hiddenRef.current.value = next;
+    writeStoredUrl(next);
     onUrlChange?.(next);
   };
 
@@ -273,7 +295,7 @@ export const ImageUploadField = forwardRef<
               ? "image/jpeg,image/png,image/webp,image/gif,image/svg+xml,.jpg,.jpeg,.png,.webp,.gif,.svg"
               : "image/jpeg,image/png,image/webp,image/gif,.jpg,.jpeg,.png,.webp,.gif"
           }
-          required={required && !url}
+          required={required && !isUsableImageUrl(url)}
           disabled={uploading}
           className="rounded-lg border border-border bg-background px-3 py-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1 file:text-sm file:text-primary-foreground disabled:opacity-60"
           onChange={async (e) => {
@@ -306,7 +328,7 @@ export const ImageUploadField = forwardRef<
             setPreviewNote(null);
             setBlobPreview(file);
 
-            const previousUrl = hiddenRef.current?.value?.trim() ?? url;
+            const previousUrl = readStoredUrl() || url;
 
             try {
               if (heroCrop) {
@@ -325,7 +347,7 @@ export const ImageUploadField = forwardRef<
                 justUploadedRef.current = false;
                 setError(payload.error || "Upload failed. Please try again.");
                 setPreview(previousUrl);
-                if (hiddenRef.current) hiddenRef.current.value = previousUrl;
+                writeStoredUrl(previousUrl);
                 input.value = "";
                 return;
               }
@@ -341,7 +363,7 @@ export const ImageUploadField = forwardRef<
                 if (refreshError || !refreshed.session) {
                   setError("Your admin session expired. Please sign in again, then retry the upload.");
                   setPreview(previousUrl);
-                  if (hiddenRef.current) hiddenRef.current.value = previousUrl;
+                  writeStoredUrl(previousUrl);
                   input.value = "";
                   return;
                 }
@@ -375,7 +397,7 @@ export const ImageUploadField = forwardRef<
                 }
                 justUploadedRef.current = false;
                 setPreview(previousUrl);
-                if (hiddenRef.current) hiddenRef.current.value = previousUrl;
+                writeStoredUrl(previousUrl);
                 input.value = "";
                 return;
               }
@@ -386,7 +408,7 @@ export const ImageUploadField = forwardRef<
               justUploadedRef.current = false;
               setError(err instanceof Error ? err.message : "Upload failed. Please try again.");
               setPreview(previousUrl);
-              if (hiddenRef.current) hiddenRef.current.value = previousUrl;
+              writeStoredUrl(previousUrl);
               input.value = "";
             } finally {
               setUploading(false);

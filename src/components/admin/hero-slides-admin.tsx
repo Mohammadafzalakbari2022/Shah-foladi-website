@@ -59,7 +59,10 @@ function HeroSlideImageForm({
           const ok = await feedback.run(() => updateHeroSlideImage(slideId, fd), {
             successMessage: "Hero image saved",
           });
-          if (ok) onSaved();
+          if (ok) {
+            imageRef.current?.markSaved();
+            onSaved();
+          }
         });
       }}
       encType="multipart/form-data"
@@ -69,7 +72,7 @@ function HeroSlideImageForm({
       <div className="sm:col-span-2">
         <ImageUploadField
           ref={imageRef}
-          key={imageUrl}
+          key={slideId}
           label="Background image"
           defaultUrl={imageUrl}
           hint="Upload a new file, wait until you see “ready to save”, then click Save image."
@@ -133,7 +136,10 @@ export function HeroSlidesAdminClient({ items }: { items: HeroSlideAdminRow[] })
             const ok = await feedback.run(() => upsertHeroSlide(fd), {
               successMessage: "Hero slide added",
             });
-            if (ok) router.refresh();
+            if (ok) {
+              newSlideImageRef.current?.markSaved();
+              router.refresh();
+            }
           });
         }}
         encType="multipart/form-data"

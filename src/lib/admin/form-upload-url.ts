@@ -1,6 +1,17 @@
 import type { ImageUploadFieldHandle } from "@/components/admin/image-upload-field";
 import { isUsableImageUrl } from "@/lib/cms-media";
 
+/** Pick the best available upload URL from ref + FormData. */
+export function resolveUploadUrl(
+  formData: FormData,
+  imageRef: ImageUploadFieldHandle | null | undefined,
+  fieldName = "image_url",
+): string {
+  const fromRef = imageRef?.getUrl()?.trim() ?? "";
+  const fromForm = String(formData.get(fieldName) ?? "").trim();
+  return fromRef || fromForm;
+}
+
 /**
  * Merge the live upload field value into FormData before a server action runs.
  * React form actions can omit hidden fields; the ref always has the latest URL.
@@ -10,9 +21,7 @@ export function ensureUploadFieldInFormData(
   imageRef: ImageUploadFieldHandle | null | undefined,
   fieldName = "image_url",
 ): string {
-  const fromRef = imageRef?.getUrl()?.trim() ?? "";
-  const fromForm = String(formData.get(fieldName) ?? "").trim();
-  const url = fromRef || fromForm;
+  const url = resolveUploadUrl(formData, imageRef, fieldName);
   if (url) formData.set(fieldName, url);
   return url;
 }

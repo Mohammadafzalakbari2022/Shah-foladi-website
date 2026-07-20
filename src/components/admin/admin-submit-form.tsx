@@ -62,7 +62,10 @@ export function AdminSubmitForm({
 
         startTransition(async () => {
           const ok = await feedback.run(() => action(fd), { successMessage });
-          if (ok) onSuccess?.();
+          if (ok) {
+            imageRef?.current?.markSaved();
+            onSuccess?.();
+          }
         });
       }}
     >

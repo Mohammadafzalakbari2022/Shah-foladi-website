@@ -89,7 +89,7 @@ export function ContentEditForm({
           >
             <ImageUploadField
               ref={coverImageRef}
-              key={String(item?.image_url ?? "")}
+              key={id}
               label={t("imageUrl")}
               defaultUrl={String(item?.image_url ?? "")}
               hint="Upload JPEG, PNG, WebP, or GIF under 20 MB, wait for “ready to save”, then click Save image."
@@ -121,6 +121,7 @@ export function ContentEditForm({
               successMessage: id ? "Changes saved" : "Created successfully",
             });
             if (!ok) return;
+            if (!id && table !== "faqs") newItemImageRef.current?.markSaved();
             router.push(adminPath);
             router.refresh();
           });

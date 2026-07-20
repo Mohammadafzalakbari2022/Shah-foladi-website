@@ -29,7 +29,6 @@ export function SiteLogoUploadForm({
     >
       <ImageUploadField
         ref={imageRef}
-        key={defaultUrl}
         label={uploadLabel}
         name="logo_url"
         defaultUrl={defaultUrl}
