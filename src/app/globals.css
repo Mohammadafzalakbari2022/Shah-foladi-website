@@ -468,4 +468,59 @@ button.pressable:active {
   }
 }
 
+/* Google Translate widget — compact dropdown beside native locale switcher */
+.google-translate-widget {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+#google_translate_element {
+  display: inline-flex;
+  align-items: center;
+}
+
+#google_translate_element .goog-te-gadget {
+  font-family: inherit !important;
+  color: transparent !important;
+}
+
+#google_translate_element .goog-te-gadget > span {
+  display: none;
+}
+
+#google_translate_element .goog-te-gadget .goog-te-combo {
+  margin: 0;
+  max-width: 100%;
+  appearance: none;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  padding: 0.375rem 1.75rem 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  color: var(--foreground);
+  outline: none;
+}
+
+#google_translate_element .goog-te-gadget .goog-te-combo:focus {
+  border-color: var(--primary);
+}
+
+/* Hide Google top banner bar */
+.goog-te-banner-frame.skiptranslate,
+iframe.skiptranslate,
+body > .skiptranslate {
+  display: none !important;
+}
+
+body {
+  top: 0 !important;
+}
+
+html.translated-ltr,
+html.translated-rtl {
+  margin-top: 0 !important;
+}
 

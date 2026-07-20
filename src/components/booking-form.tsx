@@ -9,6 +9,7 @@ import {
   type BookingOfferOption,
 } from "@/lib/booking-offers";
 import { BookingOfferPicker } from "@/components/booking-offer-picker";
+import { GuideLanguageSelect } from "@/components/guide-language-select";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 
 type BookingFormProps = {
@@ -108,16 +109,7 @@ export function BookingForm({
         <Field label={t("nationality")} name="nationality" placeholder={t("nationalityPlaceholder")} />
         <label className="grid min-w-0 gap-1.5 text-sm sm:gap-2">
           <span>{t("preferredLanguage")}</span>
-          <select
-            name="preferred_language"
-            className="w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground sm:rounded-xl"
-          >
-            <option value="">{t("languageAny")}</option>
-            <option value="en">English</option>
-            <option value="dari">Dari</option>
-            <option value="ps">Pashto</option>
-            <option value="other">{t("languageOther")}</option>
-          </select>
+          <GuideLanguageSelect anyLabel={t("languageAny")} otherLabel={t("languageOther")} />
         </label>
         <div className="grid min-w-0 gap-1.5 text-sm sm:gap-2 md:col-span-2">
           <span>{t("reference")}</span>

@@ -164,7 +164,9 @@
     "error": "Something went wrong. Please try again.",
     "back": "Back",
     "location": "Location",
-    "afghanistan": "Afghanistan"
+    "afghanistan": "Afghanistan",
+    "translatePage": "Translate page",
+    "translateHint": "Auto-translate this page with Google Translate"
   },
   "reviews": {
     "sectionTitle": "Share your review",

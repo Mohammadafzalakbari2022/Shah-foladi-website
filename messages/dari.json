@@ -163,6 +163,8 @@
     "back": "بازگشت",
     "location": "موقعیت",
     "afghanistan": "افغانستان",
+    "translatePage": "ترجمه صفحه",
+    "translateHint": "ترجمه خودکار این صفحه با Google Translate",
     "bookNow": "همین حالا رزرو کنید",
     "nights": "شب"
   },

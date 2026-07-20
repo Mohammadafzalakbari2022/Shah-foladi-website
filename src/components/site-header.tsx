@@ -12,6 +12,7 @@ import { DestinationsDropdown } from "./destinations-dropdown";
 import { HeaderSearch } from "./header-search";
 import type { CatalogItem } from "@/lib/catalog-search";
 import { LOGO_FRAME } from "@/lib/brand";
+import { GoogleTranslateWidget } from "@/components/google-translate-widget";
 
 /** Fallback mark when no custom logo is set in Admin → Settings. */
 const HEADER_LOGO = "/brand/logo-header.png";
@@ -247,7 +248,10 @@ export function SiteHeader({
           <Link href="/contact" className={navLinkClass(isActive("/contact"))}>
             {t("nav.contact")}
           </Link>
-          <LocaleSwitcher current={locale} />
+          <div className="flex flex-wrap items-center gap-2">
+            <LocaleSwitcher current={locale} />
+            <GoogleTranslateWidget />
+          </div>
         </div>
       </div>
 
@@ -393,8 +397,9 @@ export function SiteHeader({
                 {t("nav.book")}
               </Link>
 
-              <div className="mt-3 border-t border-border pt-4">
+              <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-border pt-4">
                 <LocaleSwitcher current={locale} />
+                <GoogleTranslateWidget />
               </div>
             </nav>
           </div>

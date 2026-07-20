@@ -1,4 +1,5 @@
 import { getResendFromAddress } from "@/lib/resend";
+import { getGuideLanguageLabel } from "@/lib/guide-languages";
 
 export function slugify(text: string) {
   return text
@@ -28,7 +29,7 @@ export async function notifyAdminNewBooking(payload: {
       : "\nPackage/Service: Custom / not specified";
   const extras = [
     payload.nationality ? `Nationality: ${payload.nationality}` : null,
-    payload.preferredLanguage ? `Language: ${payload.preferredLanguage}` : null,
+    payload.preferredLanguage ? `Language: ${getGuideLanguageLabel(payload.preferredLanguage)}` : null,
   ]
     .filter(Boolean)
     .join("\n");

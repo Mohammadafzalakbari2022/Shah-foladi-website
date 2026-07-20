@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
+import { getGuideLanguageLabel } from "@/lib/guide-languages";
 import { deleteBooking, markBookingSeen, updateBookingNotes, updateBookingStatus } from "@/app/admin/actions/bookings";
 import { BookingNotesForm } from "@/components/admin/booking-notes-form";
 import { BookingStatusForm } from "@/components/admin/booking-status-form";
@@ -40,7 +41,7 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
         <Item label="Travel date" value={booking.travel_date ?? "—"} />
         <Item label="Travelers" value={String(booking.travelers ?? 1)} />
         <Item label="Nationality" value={booking.nationality ?? "—"} />
-        <Item label="Preferred language" value={booking.preferred_language ?? "—"} />
+        <Item label="Preferred language" value={getGuideLanguageLabel(booking.preferred_language)} />
         <Item
           label="Reference ID"
           value={booking.reference_code ?? (booking.reference_type === "custom" ? "CUSTOM" : "—")}
