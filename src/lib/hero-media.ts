@@ -12,7 +12,7 @@ export const HERO_UPLOAD_HINT = `${HERO_UPLOAD_SPECS} Preview matches the live h
 
 /** Public carousel + empty-state frame */
 export const HERO_SECTION_CLASS =
-  "relative isolate w-full aspect-[16/9] max-h-[760px] shrink-0 overflow-hidden [contain:layout_size]";
+  "hero-frame relative isolate w-full aspect-[16/9] min-h-[300px] max-h-[760px] shrink-0 overflow-hidden [contain:layout_size]";
 
 /** Admin upload preview frame */
 export const HERO_PREVIEW_FRAME_CLASS = "aspect-[16/9] w-full max-w-xl";

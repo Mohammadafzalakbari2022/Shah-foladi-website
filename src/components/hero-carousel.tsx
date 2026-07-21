@@ -194,7 +194,7 @@ function HeroCarouselSlides({
           >
             <ChevronRight className="h-5 w-5" />
           </button>
-          <div className="absolute bottom-5 start-1/2 z-20 flex -translate-x-1/2 gap-2 sm:bottom-6">
+          <div className="hero-dots absolute start-1/2 z-20 flex -translate-x-1/2 gap-2">
             {items.map((_, i) => (
               <button
                 key={i}
@@ -211,29 +211,19 @@ function HeroCarouselSlides({
         </>
       )}
 
-      <div className="absolute inset-0 z-10 flex items-center justify-center px-4 md:px-6">
+      <div className="absolute inset-0 z-10 flex items-center justify-center px-4 pb-[2.75rem] pt-4 sm:px-6 sm:pb-8 md:pb-6">
         <div
           key={activeIndex}
-          className="mx-auto w-full max-w-7xl text-center text-white"
+          className="hero-copy"
           style={{ animation: "heroCopySnap 280ms ease-out" }}
         >
-          <h1 className="font-display mx-auto max-w-3xl text-balance text-4xl font-semibold tracking-tight md:text-6xl">
-            {title}
-          </h1>
-          <p className="mx-auto mt-5 h-[3.5rem] max-w-2xl overflow-hidden text-balance text-lg text-white/90 md:h-[3.75rem]">
-            {subtitle || "\u00a0"}
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link
-              href={primaryHref}
-              className="btn-ghost-hero pressable rounded-2xl px-6 py-3 text-sm font-medium md:rounded-3xl md:px-7 md:text-base"
-            >
+          <h1 className="hero-copy__title">{title}</h1>
+          <p className="hero-copy__subtitle">{subtitle || "\u00a0"}</p>
+          <div className="hero-copy__actions">
+            <Link href={primaryHref} className="btn-ghost-hero hero-copy__cta pressable">
               {primaryLabel}
             </Link>
-            <Link
-              href={secondaryHref}
-              className="btn-ghost-hero pressable rounded-2xl px-6 py-3 text-sm font-medium md:rounded-3xl md:px-7 md:text-base"
-            >
+            <Link href={secondaryHref} className="btn-ghost-hero hero-copy__cta pressable">
               {secondaryLabel}
             </Link>
           </div>
