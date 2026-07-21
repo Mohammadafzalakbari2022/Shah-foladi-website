@@ -78,7 +78,10 @@ export function UpcomingToursBrowser({
                   </p>
                 ) : null}
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{summaryFor(tour, locale)}</p>
-                <Link href="/book" className="mt-5 inline-flex text-sm font-medium text-primary hover:underline">
+                <Link
+                  href={`/book?ref=${encodeURIComponent(`upcoming:${tour.slug}`)}`}
+                  className="mt-5 inline-flex rounded-full border border-primary/25 bg-primary/8 px-4 py-2 text-sm font-medium text-primary transition hover:bg-primary/15"
+                >
                   {t("common.bookNow")}
                 </Link>
               </article>

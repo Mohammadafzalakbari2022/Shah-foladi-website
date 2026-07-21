@@ -13,6 +13,7 @@ export type PackageGridItem = {
   imageUrl?: string | null;
   meta?: string;
   href: string;
+  bookHref?: string;
 };
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -21,11 +22,13 @@ export function PackageGridWithShowMore({
   items,
   pageSize = DEFAULT_PAGE_SIZE,
   ctaLabel,
+  bookLabel,
   className,
 }: {
   items: PackageGridItem[];
   pageSize?: number;
   ctaLabel: string;
+  bookLabel?: string;
   className?: string;
 }) {
   const listKey = useMemo(() => items.map((item) => item.slug).join("|"), [items]);
@@ -36,6 +39,7 @@ export function PackageGridWithShowMore({
       items={items}
       pageSize={pageSize}
       ctaLabel={ctaLabel}
+      bookLabel={bookLabel}
       className={className}
     />
   );
@@ -45,11 +49,13 @@ function PackageGridResults({
   items,
   pageSize,
   ctaLabel,
+  bookLabel,
   className,
 }: {
   items: PackageGridItem[];
   pageSize: number;
   ctaLabel: string;
+  bookLabel?: string;
   className?: string;
 }) {
   const t = useTranslations("common");
@@ -73,6 +79,8 @@ function PackageGridResults({
               imageUrl={item.imageUrl}
               meta={item.meta}
               cta={ctaLabel}
+              bookHref={item.bookHref}
+              bookLabel={bookLabel}
             />
           </ScrollReveal>
         ))}

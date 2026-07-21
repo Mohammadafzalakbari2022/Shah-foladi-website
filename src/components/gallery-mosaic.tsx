@@ -97,7 +97,7 @@ function MosaicTile({
         onError={() => setFailed(true)}
       />
       {(item.title || item.location_tag) && (
-        <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-3 pb-3 pt-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+        <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/65 via-black/25 to-transparent px-3 pb-3 pt-10 opacity-100 transition-opacity duration-300 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100">
           {item.location_tag ? (
             <p className="text-[11px] font-semibold uppercase tracking-wider text-white/85">
               {item.location_tag}

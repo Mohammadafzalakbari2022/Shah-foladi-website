@@ -30,6 +30,13 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
     { address: "tours@shahfoladi.com", label: t("emailTours") },
     { address: "partners@shahfoladi.com", label: t("emailPartners") },
   ] as const;
+  const primaryEmails = [
+    officialEmails.find((e) => e.address === "bookings@shahfoladi.com") ?? officialEmails[3],
+    officialEmails.find((e) => e.address === "info@shahfoladi.com") ?? officialEmails[0],
+  ];
+  const secondaryEmails = officialEmails.filter(
+    (item) => !primaryEmails.some((primary) => primary.address === item.address),
+  );
 
   const explore = [
     { href: "/", label: tNav("home") },
@@ -93,8 +100,8 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
 
           <div className="col-span-2 lg:col-span-1">
             <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("officialEmails")}</p>
-            <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-              {officialEmails.map((item) => (
+            <ul className="mt-3 space-y-3">
+              {primaryEmails.map((item) => (
                 <li key={item.address}>
                   <a href={`mailto:${item.address}`} className="block text-xs hover:text-primary hover:underline">
                     {item.address}
@@ -103,6 +110,23 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
                 </li>
               ))}
             </ul>
+            {secondaryEmails.length > 0 ? (
+              <details className="mt-3">
+                <summary className="cursor-pointer text-xs font-medium text-primary hover:underline">
+                  {t("moreEmails")}
+                </summary>
+                <ul className="mt-2 space-y-2">
+                  {secondaryEmails.map((item) => (
+                    <li key={item.address}>
+                      <a href={`mailto:${item.address}`} className="block text-xs hover:text-primary hover:underline">
+                        {item.address}
+                      </a>
+                      <span className="block text-[11px] text-muted-foreground">{item.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
           </div>
 
           <div className="col-span-2 space-y-3 lg:col-span-1">

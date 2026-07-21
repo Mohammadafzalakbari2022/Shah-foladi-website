@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { PackageGridWithShowMore } from "@/components/package-grid-with-show-more";
 import { localizedField, placeholderPackages } from "@/lib/content";
+import { offerSelectValue } from "@/lib/booking-offers";
 import { formatPackageCardMeta } from "@/lib/catalog-price-display";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getCachedHomepageContent } from "@/lib/cms-cache";
@@ -147,6 +148,7 @@ export default async function HomePage({
           items={packages.map((item) => ({
             slug: item.slug,
             href: `/packages/${item.slug}`,
+            bookHref: `/book?ref=${encodeURIComponent(offerSelectValue({ kind: "package", slug: item.slug }))}`,
             title: localizedField(item, locale, "title"),
             summary: localizedField(item, locale, "summary"),
             imageUrl: item.image_url,
@@ -161,6 +163,7 @@ export default async function HomePage({
             }),
           }))}
           ctaLabel={t("common.learnMore")}
+          bookLabel={t("common.bookNow")}
         />
       </section>
 
@@ -231,7 +234,7 @@ export default async function HomePage({
                 summary={localizedField(item, locale, "summary")}
                 iconKey={item.icon_key}
                 askLabel={t("sections.bookService")}
-                href="/book"
+                href={`/book?ref=${encodeURIComponent(`service:${item.slug}`)}`}
               />
             ))}
           </div>

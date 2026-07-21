@@ -23,6 +23,7 @@ type BookingFormProps = {
   whatsapp: string;
   whatsappNote?: string | null;
   hesabPayEnabled?: boolean;
+  offlinePaymentEnabled?: boolean;
 };
 
 export function BookingForm({
@@ -31,6 +32,7 @@ export function BookingForm({
   whatsapp,
   whatsappNote,
   hesabPayEnabled = false,
+  offlinePaymentEnabled = true,
 }: BookingFormProps) {
   const t = useTranslations("booking");
   const tc = useTranslations("common");
@@ -62,6 +64,19 @@ export function BookingForm({
     parseOfferSelectValue(referenceValue)?.kind === "package";
 
   const hasVipOption = isPackageSelection && selectedOffer != null && packageHasVipChoice(selectedOffer);
+  const showOfflinePaymentFlow = offlinePaymentEnabled;
+  const showOnlinePaymentFlow = hesabPayEnabled;
+  const onlineOnlyPayment = showOnlinePaymentFlow && !showOfflinePaymentFlow;
+
+  const successBodyKey =
+    onlineOnlyPayment ? "successBodyOnline" : showOnlinePaymentFlow && showOfflinePaymentFlow ? "successBodyHybrid" : "successBody";
+  const paymentNotesHintKey =
+    onlineOnlyPayment
+      ? "paymentNotesHintOnline"
+      : showOnlinePaymentFlow && showOfflinePaymentFlow
+        ? "paymentNotesHintHybrid"
+        : "paymentNotesHint";
+  const paymentNotesPlaceholderKey = onlineOnlyPayment ? "paymentNotesPlaceholderOnline" : "paymentNotesPlaceholder";
 
   useEffect(() => {
     setReferenceValue(selectedValue || "");
@@ -124,20 +139,22 @@ export function BookingForm({
   }
 
   if (status === "success" && successMeta) {
-    const waUrl = buildBookingWhatsAppUrl({
-      whatsapp,
-      referenceCode: successMeta.referenceCode,
-      referenceTitle: successMeta.referenceTitle,
-      fullName: successMeta.fullName,
-      packageTier: successMeta.packageTier,
-      note: whatsappNote,
-    });
+    const waUrl = showOfflinePaymentFlow
+      ? buildBookingWhatsAppUrl({
+          whatsapp,
+          referenceCode: successMeta.referenceCode,
+          referenceTitle: successMeta.referenceTitle,
+          fullName: successMeta.fullName,
+          packageTier: successMeta.packageTier,
+          note: whatsappNote,
+        })
+      : null;
     const tierText = packageTierLabel(successMeta.packageTier);
 
     return (
       <div className="space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900">
         <p className="font-medium">{tc("success")}</p>
-        <p className="text-sm">{t("successBody")}</p>
+        <p className="text-sm">{t(successBodyKey)}</p>
         {(successMeta.referenceCode || successMeta.referenceTitle) && (
           <p className="text-sm">
             <span className="font-medium">{t("yourReference")}: </span>
@@ -152,18 +169,22 @@ export function BookingForm({
             <span className="font-semibold">{tierText}</span>
           </p>
         ) : null}
-        <p className="text-sm">{t("whatsappNext")}</p>
-        <a
-          href={waUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-medium text-white"
-        >
-          <WhatsAppIcon className="h-5 w-5" />
-          {t("whatsappConfirm")}
-        </a>
-        {hesabPayEnabled ? (
-          <div className="border-t border-emerald-200 pt-4">
+        {showOfflinePaymentFlow && waUrl ? (
+          <>
+            <p className="text-sm">{t("whatsappNext")}</p>
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-medium text-white"
+            >
+              <WhatsAppIcon className="h-5 w-5" />
+              {t("whatsappConfirm")}
+            </a>
+          </>
+        ) : null}
+        {showOnlinePaymentFlow ? (
+          <div className={showOfflinePaymentFlow ? "border-t border-emerald-200 pt-4" : undefined}>
             <HesabPayPaymentPanel
               paymentAccessToken={successMeta.paymentAccessToken}
               hesabPayEnabled={hesabPayEnabled}
@@ -233,10 +254,10 @@ export function BookingForm({
         <textarea
           name="payment_notes"
           rows={2}
-          placeholder={t("paymentNotesPlaceholder")}
+          placeholder={t(paymentNotesPlaceholderKey)}
           className="w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm sm:rounded-xl"
         />
-        <span className="text-xs text-muted-foreground">{t("paymentNotesHint")}</span>
+        <span className="text-xs text-muted-foreground">{t(paymentNotesHintKey)}</span>
       </label>
       <label className="grid min-w-0 gap-1.5 text-sm sm:gap-2">
         <span>{t("message")}</span>

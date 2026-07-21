@@ -18,6 +18,8 @@ import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
 import { absoluteUrl, buildMetadata, getSiteUrl } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
+import { PackageBookBar } from "@/components/package-book-bar";
+import { cn } from "@/lib/utils";
 
 function asStringArray(value: unknown): string[] {
   if (Array.isArray(value)) return value.map(String).filter(Boolean);
@@ -105,19 +107,38 @@ export default async function PackageDetailPage({
   const summary =
     localizedField(item as never, locale, "description") ||
     localizedField(item as never, locale, "summary");
+  const cardMeta = formatPackageCardMeta({
+    price_from: parseCatalogPrice(item.price_from),
+    price_currency: typeof item.price_currency === "string" ? item.price_currency : null,
+    duration_days: typeof item.duration_days === "number" ? item.duration_days : null,
+    fromLabel: t("common.from"),
+    daysLabel: t("common.days"),
+    locale,
+  });
 
   return (
-    <div>
+    <div className="pb-24 lg:pb-0">
       {isUsableImageUrl(typeof item.image_url === "string" ? item.image_url : null) && (
-        <div className={HERO_SECTION_CLASS}>
+        <div className={cn(HERO_SECTION_CLASS, "relative")}>
           <CmsMediaImage
             src={String(item.image_url)}
-            alt={localizedField(item as never, locale, "title")}
+            alt={title}
             fill
             className="object-cover"
             priority
             sizes={HERO_IMAGE_SIZES}
           />
+          <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/80 via-black/35 to-black/25" />
+          <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-10 pt-20 md:px-6 md:pb-14">
+            <p className="text-xs uppercase tracking-[0.2em] text-white/75">{t("packageDetail.tourItinerary")}</p>
+            <h1 className="mt-2 max-w-4xl text-3xl font-semibold tracking-tight text-white sm:text-4xl md:text-5xl">
+              {title}
+            </h1>
+            {typeof item.route_label === "string" && item.route_label ? (
+              <p className="mt-2 text-sm font-medium text-white/90">{item.route_label}</p>
+            ) : null}
+            {cardMeta ? <p className="mt-3 text-sm text-white/85">{cardMeta}</p> : null}
+          </div>
         </div>
       )}
 
@@ -161,26 +182,18 @@ export default async function PackageDetailPage({
         ]}
       />
 
-      <p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">{t("packageDetail.tourItinerary")}</p>
-      <h1 className="mt-2 text-4xl font-semibold tracking-tight">
-        {localizedField(item as never, locale, "title")}
-      </h1>
-      {typeof item.route_label === "string" && item.route_label && (
-        <p className="mt-2 text-secondary font-medium">{item.route_label}</p>
-      )}
-      <p className="mt-3 text-muted-foreground">
-        {formatPackageCardMeta({
-          price_from: parseCatalogPrice(item.price_from),
-          price_currency: typeof item.price_currency === "string" ? item.price_currency : null,
-          duration_days: typeof item.duration_days === "number" ? item.duration_days : null,
-          fromLabel: t("common.from"),
-          daysLabel: t("common.days"),
-          locale,
-        })}
-      </p>
-      <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-        {localizedField(item as never, locale, "description") || localizedField(item as never, locale, "summary")}
-      </p>
+      {!isUsableImageUrl(typeof item.image_url === "string" ? item.image_url : null) ? (
+        <>
+          <p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">{t("packageDetail.tourItinerary")}</p>
+          <h1 className="mt-2 text-4xl font-semibold tracking-tight">{title}</h1>
+          {typeof item.route_label === "string" && item.route_label ? (
+            <p className="mt-2 text-secondary font-medium">{item.route_label}</p>
+          ) : null}
+          {cardMeta ? <p className="mt-3 text-muted-foreground">{cardMeta}</p> : null}
+        </>
+      ) : null}
+
+      <p className="mt-6 text-lg leading-relaxed text-muted-foreground">{summary}</p>
 
       <div className="mt-10 rounded-3xl border border-border bg-muted/20 p-6">
         <h2 className="text-xl font-semibold">{t("packageDetail.upcomingGroups")}</h2>
@@ -274,7 +287,7 @@ export default async function PackageDetailPage({
         </section>
       )}
 
-      <div className="mt-12">
+      <div id="book" className="mt-12 scroll-mt-28">
         <h2 className="mb-6 text-2xl font-semibold">{t("common.bookNow")}</h2>
         {typeof item.reference_code === "string" && item.reference_code ? (
           <p className="mb-4 text-sm text-muted-foreground">
@@ -287,8 +300,10 @@ export default async function PackageDetailPage({
           whatsapp={settings.whatsapp ?? "+93700000000"}
           whatsappNote={settings.payment_whatsapp_note_en}
           hesabPayEnabled={settings.hesabpay_enabled}
+          offlinePaymentEnabled={settings.offline_payment_enabled}
         />
       </div>
+      <PackageBookBar title={title} meta={cardMeta || null} bookLabel={t("common.bookNow")} />
     </div>
     </div>
   );

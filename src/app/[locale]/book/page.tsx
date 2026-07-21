@@ -4,6 +4,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { OfflinePaymentInfo } from "@/components/offline-payment-info";
 import { PaymentSecurityNote } from "@/components/payment-security-note";
 import { getBookingOffers } from "@/lib/booking-offers-server";
+import { offerSelectValue } from "@/lib/booking-offers";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -17,13 +18,22 @@ export async function generateMetadata({
   return staticPageMetadata(params, "/book", "bookTitle", "bookDescription");
 }
 
-export default async function BookPage({ params }: { params: Promise<{ locale: Locale }> }) {
+export default async function BookPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: Locale }>;
+  searchParams: Promise<{ ref?: string }>;
+}) {
   const { locale } = await params;
+  const { ref } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations("booking");
   const tNav = await getTranslations("nav");
   const offers = await getBookingOffers();
   const settings = await getSiteSettings();
+  const selectedValue =
+    ref && offers.some((offer) => offerSelectValue(offer) === ref) ? ref : "";
 
   return (
     <div className="mx-auto max-w-5xl px-3 py-8 sm:px-4 sm:py-12 md:px-6 md:py-16">
@@ -38,9 +48,11 @@ export default async function BookPage({ params }: { params: Promise<{ locale: L
         <div className="min-w-0 space-y-4">
           <BookingForm
             offers={offers}
+            selectedValue={selectedValue}
             whatsapp={settings.whatsapp ?? "+93700000000"}
             whatsappNote={settings.payment_whatsapp_note_en}
             hesabPayEnabled={settings.hesabpay_enabled}
+            offlinePaymentEnabled={settings.offline_payment_enabled}
           />
           <PaymentSecurityNote />
         </div>

@@ -11,6 +11,7 @@ import type { NavTourItem } from "@/lib/nav-types";
 import { HeaderSearch } from "./header-search";
 import type { CatalogItem } from "@/lib/catalog-search";
 import { HeaderLanguageMenu } from "@/components/header-language-menu";
+import { HeaderDesktopNav } from "@/components/header-desktop-nav";
 
 function itemTitle(item: NavTourItem, locale: Locale) {
   if (locale === "dari" && item.title_dari) return item.title_dari;
@@ -19,7 +20,16 @@ function itemTitle(item: NavTourItem, locale: Locale) {
 }
 
 /** Minimal gap between logo and search row */
-const HEADER_GAP = "gap-0";
+const HEADER_GAP = "gap-1";
+
+function isCommercePath(pathname: string) {
+  return (
+    pathname === "/book" ||
+    pathname.startsWith("/book/") ||
+    pathname.startsWith("/packages/") ||
+    pathname.includes("/pay/")
+  );
+}
 
 export function SiteHeader({
   brandMark,
@@ -89,6 +99,12 @@ export function SiteHeader({
         return;
       }
 
+      if (isCommercePath(pathname)) {
+        setHeaderHidden(false);
+        lastScrollY.current = window.scrollY;
+        return;
+      }
+
       const y = window.scrollY;
       const delta = y - lastScrollY.current;
 
@@ -105,7 +121,7 @@ export function SiteHeader({
 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [open]);
+  }, [open, pathname]);
 
   return (
     <header
@@ -116,15 +132,16 @@ export function SiteHeader({
     >
       <div className={cn("mx-auto flex max-w-7xl flex-col px-3 pb-1 sm:px-4", HEADER_GAP)}>
         <div className="flex justify-center leading-none">{brandMark}</div>
+        <HeaderDesktopNav packages={packages} destinations={destinations} />
         <HeaderSearch
           catalog={catalog}
-          className="-mt-2 w-full"
+          className="-mt-1 w-full lg:-mt-2"
           compact
           leading={
             <button
               ref={toggleRef}
               type="button"
-              className="rounded-full p-1.5 transition hover:bg-muted"
+              className="rounded-full p-1.5 transition hover:bg-muted lg:hidden"
               aria-label={t("nav.menu")}
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}

@@ -220,7 +220,7 @@ function HeroCarouselSlides({
           <h1 className="hero-copy__title">{title}</h1>
           <p className="hero-copy__subtitle">{subtitle || "\u00a0"}</p>
           <div className="hero-copy__actions">
-            <Link href={primaryHref} className="btn-ghost-hero hero-copy__cta pressable">
+            <Link href={primaryHref} className="btn-hero-primary hero-copy__cta pressable">
               {primaryLabel}
             </Link>
             <Link href={secondaryHref} className="btn-ghost-hero hero-copy__cta pressable">

@@ -41,7 +41,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
               }
               iconKey={typeof item.icon_key === "string" ? item.icon_key : null}
               askLabel={t("sections.askAboutService")}
-              href="/contact"
+              href={`/book?ref=${encodeURIComponent(`service:${String(item.slug)}`)}`}
             />
           </ScrollReveal>
         ))}
