@@ -279,7 +279,9 @@ async function fetchBookingOffers(): Promise<BookingOfferOption[]> {
     const [{ data: packages }, { data: services }, { data: upcoming }] = await Promise.all([
       supabase
         .from("packages")
-        .select("slug, reference_code, title_en, title_dari, title_pashto, duration_days, price_from, price_currency")
+        .select(
+          "slug, reference_code, title_en, title_dari, title_pashto, duration_days, price_from, vip_price, price_currency, standard_includes, vip_includes, includes",
+        )
         .eq("is_published", true)
         .order("duration_days", { ascending: true }),
       supabase
@@ -307,7 +309,11 @@ async function fetchBookingOffers(): Promise<BookingOfferOption[]> {
         title_pashto: p.title_pashto,
         duration_days: p.duration_days,
         price_from: p.price_from,
+        vip_price: p.vip_price,
         price_currency: p.price_currency ?? "USD",
+        standard_includes: Array.isArray(p.standard_includes) ? (p.standard_includes as string[]) : null,
+        vip_includes: Array.isArray(p.vip_includes) ? (p.vip_includes as string[]) : null,
+        includes: Array.isArray(p.includes) ? (p.includes as string[]) : null,
       }));
 
     const serviceOffers: BookingOfferOption[] = (services ?? [])

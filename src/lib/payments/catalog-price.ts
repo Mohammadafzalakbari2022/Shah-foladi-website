@@ -63,16 +63,19 @@ export async function fetchCatalogPriceForBooking(
   client: SupabaseClient,
   referenceType: string,
   referenceSlug: string | null,
+  packageTier: "standard" | "vip" | null = null,
 ): Promise<CatalogPrice | null> {
   if (!referenceSlug) return null;
 
   if (referenceType === "package") {
     const { data } = await client
       .from("packages")
-      .select("price_from, price_currency")
+      .select("price_from, vip_price, price_currency")
       .eq("slug", referenceSlug)
       .maybeSingle();
-    return toCatalog(data?.price_from ?? null);
+    const price =
+      packageTier === "vip" && data?.vip_price != null ? data.vip_price : (data?.price_from ?? null);
+    return toCatalog(price);
   }
 
   if (referenceType === "upcoming") {

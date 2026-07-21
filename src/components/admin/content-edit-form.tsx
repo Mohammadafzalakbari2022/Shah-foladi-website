@@ -184,8 +184,21 @@ export function ContentEditForm({
 
         {extraFields.includes("price") && (
           <>
-            <Field label={t("catalogPrice")} name="price_from" type="number" defaultValue={String(item?.price_from ?? "")} />
+            <Field
+              label={table === "packages" ? "Standard price (USD)" : t("catalogPrice")}
+              name="price_from"
+              type="number"
+              defaultValue={String(item?.price_from ?? "")}
+            />
             <input type="hidden" name="price_currency" value="USD" />
+            {table === "packages" ? (
+              <Field
+                label="VIP price (USD, optional)"
+                name="vip_price"
+                type="number"
+                defaultValue={String(item?.vip_price ?? "")}
+              />
+            ) : null}
             {extraFields.includes("durationDays") || table === "packages" ? (
               <Field label={t("durationDays")} name="duration_days" type="number" defaultValue={String(item?.duration_days ?? "")} />
             ) : null}
@@ -202,9 +215,20 @@ export function ContentEditForm({
             <TextArea label="Important notes (Dari)" name="important_notes_dari" defaultValue={tr("important_notes_dari", "important_notes_en")} hint={TRANSLATION_HINT} placeholder={en("important_notes_en")} />
             <TextArea label="Important notes (Pashto)" name="important_notes_pashto" defaultValue={tr("important_notes_pashto", "important_notes_en")} hint={TRANSLATION_HINT} placeholder={en("important_notes_en")} />
             <TextArea
-              label="Includes (one per line)"
-              name="includes_text"
-              defaultValue={Array.isArray(item?.includes) ? (item?.includes as string[]).join("\n") : ""}
+              label="Standard includes (one per line)"
+              name="standard_includes_text"
+              defaultValue={
+                Array.isArray(item?.standard_includes)
+                  ? (item?.standard_includes as string[]).join("\n")
+                  : Array.isArray(item?.includes)
+                    ? (item?.includes as string[]).join("\n")
+                    : ""
+              }
+            />
+            <TextArea
+              label="VIP includes (one per line)"
+              name="vip_includes_text"
+              defaultValue={Array.isArray(item?.vip_includes) ? (item?.vip_includes as string[]).join("\n") : ""}
             />
             <TextArea
               label="Excludes (one per line)"

@@ -234,17 +234,22 @@ export async function upsertContent(
     raw.image_url = imageUrl;
   }
 
-  const includesRaw = String(formData.get("includes_text") ?? "");
-  raw.includes = includesRaw.split("\n").map((s) => s.trim()).filter(Boolean);
+  const standardIncludesRaw = String(formData.get("standard_includes_text") ?? "");
+  raw.standard_includes = standardIncludesRaw.split("\n").map((s) => s.trim()).filter(Boolean);
+  const vipIncludesRaw = String(formData.get("vip_includes_text") ?? "");
+  raw.vip_includes = vipIncludesRaw.split("\n").map((s) => s.trim()).filter(Boolean);
+  raw.includes = raw.standard_includes;
   const excludesRaw = String(formData.get("excludes_text") ?? "");
   raw.excludes = excludesRaw.split("\n").map((s) => s.trim()).filter(Boolean);
+  raw.vip_price = formData.get("vip_price") ? Number(formData.get("vip_price")) : null;
 
   const fieldMap: Record<ContentTable, string[]> = {
     packages: [
       "slug", "title_en", "title_dari", "title_pashto", "summary_en", "summary_dari", "summary_pashto",
       "description_en", "description_dari", "description_pashto", "image_url", "price_from", "price_currency", "duration_days",
       "province_slug", "route_label", "audience_en", "audience_dari", "audience_pashto",
-      "important_notes_en", "important_notes_dari", "important_notes_pashto", "includes", "excludes",
+      "important_notes_en", "important_notes_dari", "important_notes_pashto", "includes", "standard_includes", "vip_includes",
+      "excludes", "vip_price",
       "travel_style", "reference_code", "is_published", "updated_at",
     ],
     destinations: [

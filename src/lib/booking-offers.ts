@@ -9,7 +9,11 @@ export type BookingOfferOption = {
   title_pashto?: string | null;
   duration_days?: number | null;
   price_from?: number | null;
+  vip_price?: number | null;
   price_currency?: string | null;
+  standard_includes?: string[] | null;
+  vip_includes?: string[] | null;
+  includes?: string[] | null;
   start_date?: string | null;
 };
 
@@ -55,15 +59,23 @@ export function buildBookingWhatsAppUrl(opts: {
   referenceCode?: string | null;
   referenceTitle?: string | null;
   fullName?: string;
+  packageTier?: string | null;
   note?: string | null;
 }) {
   const wa = opts.whatsapp.replace(/\D/g, "") || "937000000000";
   const ref = [opts.referenceCode, opts.referenceTitle].filter(Boolean).join(" — ") || "Custom / TBD";
+  const tierLine =
+    opts.packageTier === "vip"
+      ? "Tier: VIP"
+      : opts.packageTier === "standard"
+        ? "Tier: Standard"
+        : null;
   const lines = [
     opts.note?.trim() || "Please confirm my booking and payment details before I transfer money.",
     "",
     `Name: ${opts.fullName || ""}`,
     `Reference: ${ref}`,
+    ...(tierLine ? [tierLine] : []),
   ];
   return `https://wa.me/${wa}?text=${encodeURIComponent(lines.join("\n"))}`;
 }

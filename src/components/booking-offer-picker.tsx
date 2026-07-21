@@ -17,6 +17,7 @@ type BookingOfferPickerProps = {
   offers: BookingOfferOption[];
   defaultValue?: string;
   required?: boolean;
+  onValueChange?: (value: string) => void;
 };
 
 function offerTitle(option: BookingOfferOption, locale: string) {
@@ -44,6 +45,7 @@ export function BookingOfferPicker({
   offers,
   defaultValue = "",
   required,
+  onValueChange,
 }: BookingOfferPickerProps) {
   const t = useTranslations("booking");
   const tc = useTranslations("common");
@@ -109,8 +111,13 @@ export function BookingOfferPicker({
     if (active instanceof HTMLElement) active.blur();
   }
 
+  useEffect(() => {
+    setValue(defaultValue);
+  }, [defaultValue]);
+
   function select(next: string) {
     setValue(next);
+    onValueChange?.(next);
     setOpen(false);
     setQuery("");
   }

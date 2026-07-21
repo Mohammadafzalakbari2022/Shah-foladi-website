@@ -22,6 +22,7 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
     supabase,
     booking.reference_type ?? "",
     booking.reference_slug,
+    booking.package_tier === "vip" || booking.package_tier === "standard" ? booking.package_tier : null,
   );
 
   let catalogEditHref: string | null = null;
@@ -76,6 +77,12 @@ export default async function AdminBookingDetailPage({ params }: { params: Promi
           value={booking.reference_code ?? (booking.reference_type === "custom" ? "CUSTOM" : "—")}
         />
         <Item label="Package / service" value={booking.reference_title ?? booking.reference_slug ?? "—"} />
+        {booking.package_tier ? (
+          <Item
+            label="Package tier"
+            value={booking.package_tier === "vip" ? "VIP" : "Standard"}
+          />
+        ) : null}
         <Item label="Type" value={booking.reference_type ?? "general"} />
         <Item label="Status" value={booking.status} />
         <Item label="Payment" value={booking.payment_status ?? "unpaid"} />

@@ -56,6 +56,10 @@ export async function submitBookingRequest(formData: FormData) {
   let referencePriceMinor: number | null = null;
   let referencePriceCurrency: PaymentCurrency | null = null;
 
+  const rawTier = String(formData.get("package_tier") ?? "").trim();
+  let packageTier: "standard" | "vip" | null =
+    rawTier === "vip" ? "vip" : rawTier === "standard" ? "standard" : null;
+
   if (rawRef && rawRef !== "custom") {
     const parsed = parseOfferSelectValue(rawRef);
     if (parsed) {
@@ -64,12 +68,17 @@ export async function submitBookingRequest(formData: FormData) {
       if (parsed.kind === "package") {
         const { data } = await catalogClient
           .from("packages")
-          .select("reference_code, title_en")
+          .select("reference_code, title_en, vip_price")
           .eq("slug", parsed.slug)
           .maybeSingle();
         referenceCode = data?.reference_code ?? null;
         referenceTitle = data?.title_en ?? parsed.slug;
+        if (!packageTier) packageTier = "standard";
+        if (packageTier === "vip" && (data?.vip_price == null || Number(data.vip_price) <= 0)) {
+          packageTier = "standard";
+        }
       } else if (parsed.kind === "service") {
+        packageTier = null;
         const { data } = await catalogClient
           .from("services")
           .select("reference_code, title_en")
@@ -78,6 +87,7 @@ export async function submitBookingRequest(formData: FormData) {
         referenceCode = data?.reference_code ?? null;
         referenceTitle = data?.title_en ?? parsed.slug;
       } else {
+        packageTier = null;
         const { data } = await catalogClient
           .from("tour_departures")
           .select("reference_code, title_en, start_date")
@@ -89,7 +99,12 @@ export async function submitBookingRequest(formData: FormData) {
           : parsed.slug;
       }
 
-      const catalog = await fetchCatalogPriceForBooking(catalogClient, referenceType, referenceSlug);
+      const catalog = await fetchCatalogPriceForBooking(
+        catalogClient,
+        referenceType,
+        referenceSlug,
+        referenceType === "package" ? packageTier : null,
+      );
       if (catalog) {
         referencePriceMinor = catalog.price_minor;
         referencePriceCurrency = catalog.currency;
@@ -98,6 +113,7 @@ export async function submitBookingRequest(formData: FormData) {
   } else if (rawRef === "custom") {
     referenceType = "custom";
     referenceTitle = "Custom / not sure yet";
+    packageTier = null;
   }
 
   const travelDate = String(formData.get("travel_date") || "") || null;
@@ -118,6 +134,7 @@ export async function submitBookingRequest(formData: FormData) {
     reference_slug: referenceSlug,
     reference_code: referenceCode,
     reference_title: referenceTitle,
+    package_tier: packageTier,
     message,
     status: "new",
     admin_seen: false,
@@ -141,6 +158,7 @@ export async function submitBookingRequest(formData: FormData) {
     referenceTitle,
     nationality: String(formData.get("nationality") || "") || null,
     preferredLanguage: String(formData.get("preferred_language") || "") || null,
+    packageTier,
     notificationEmail: await getNotificationEmail(),
     telegramBotToken: process.env.TELEGRAM_BOT_TOKEN ?? null,
     telegramChatId: process.env.TELEGRAM_CHAT_ID ?? null,

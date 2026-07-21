@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { CmsMediaImage } from "@/components/cms-media-image";
-import { DETAIL_COVER_SIZES } from "@/lib/hero-media";
+import { HERO_IMAGE_SIZES, HERO_SECTION_CLASS } from "@/lib/hero-media";
 import { isUsableImageUrl } from "@/lib/cms-media";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookingForm } from "@/components/booking-form";
+import { PackageTierCards } from "@/components/package-tier-cards";
+import { hasVipTier } from "@/lib/package-tiers";
 import { localizedField } from "@/lib/content";
 import { catalogCurrency, formatPackageCardMeta } from "@/lib/catalog-price-display";
 import { getCachedPackageDetail } from "@/lib/cms-pages";
@@ -76,8 +78,10 @@ export default async function PackageDetailPage({
 
   const { item, days } = detail;
 
-  const includes = asStringArray(item.includes);
+  const includes = asStringArray(item.standard_includes ?? item.includes);
   const excludes = asStringArray(item.excludes);
+  const vipPrice = typeof item.vip_price === "number" ? item.vip_price : null;
+  const showTiers = includes.length > 0 || hasVipTier(vipPrice) || item.price_from != null;
   const travelStyle = (item.travel_style && typeof item.travel_style === "object"
     ? (item.travel_style as Record<string, string>)
     : {}) as Record<string, string>;
@@ -100,7 +104,21 @@ export default async function PackageDetailPage({
     localizedField(item as never, locale, "summary");
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-16 md:px-6">
+    <div>
+      {isUsableImageUrl(typeof item.image_url === "string" ? item.image_url : null) && (
+        <div className={HERO_SECTION_CLASS}>
+          <CmsMediaImage
+            src={String(item.image_url)}
+            alt={localizedField(item as never, locale, "title")}
+            fill
+            className="object-cover"
+            priority
+            sizes={HERO_IMAGE_SIZES}
+          />
+        </div>
+      )}
+
+      <div className="mx-auto max-w-5xl px-4 py-16 md:px-6">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -139,18 +157,6 @@ export default async function PackageDetailPage({
           { label: title },
         ]}
       />
-      {isUsableImageUrl(typeof item.image_url === "string" ? item.image_url : null) && (
-        <div className="media-zoom group relative mb-8 aspect-[16/7] rounded-[2rem]">
-          <CmsMediaImage
-            src={String(item.image_url)}
-            alt={localizedField(item as never, locale, "title")}
-            fill
-            className="object-cover"
-            priority
-            sizes={DETAIL_COVER_SIZES}
-          />
-        </div>
-      )}
 
       <p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">{t("packageDetail.tourItinerary")}</p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight">
@@ -211,18 +217,26 @@ export default async function PackageDetailPage({
 
       {(includes.length > 0 || excludes.length > 0) && (
         <div className="mt-10 grid gap-6 md:grid-cols-2">
-          {includes.length > 0 && (
-            <section>
-              <h2 className="text-xl font-semibold">{t("packageDetail.included")}</h2>
-              <ul className="mt-3 list-disc space-y-1 ps-5 text-muted-foreground">
-                {includes.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
+          {showTiers ? (
+            <section className="md:col-span-2">
+              <h2 className="text-xl font-semibold">{t("packageDetail.chooseTier")}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{t("packageDetail.chooseTierDesc")}</p>
+              <PackageTierCards
+                className="mt-6"
+                pkg={{
+                  price_from: typeof item.price_from === "number" ? item.price_from : null,
+                  vip_price: vipPrice,
+                  price_currency: typeof item.price_currency === "string" ? item.price_currency : null,
+                  standard_includes: item.standard_includes ?? item.includes,
+                  vip_includes: item.vip_includes,
+                  includes: item.includes,
+                }}
+                locale={locale}
+              />
             </section>
-          )}
+          ) : null}
           {excludes.length > 0 && (
-            <section>
+            <section className={showTiers ? "md:col-span-2" : ""}>
               <h2 className="text-xl font-semibold">{t("packageDetail.notIncluded")}</h2>
               <ul className="mt-3 list-disc space-y-1 ps-5 text-muted-foreground">
                 {excludes.map((line) => (
@@ -272,6 +286,7 @@ export default async function PackageDetailPage({
           hesabPayEnabled={settings.hesabpay_enabled}
         />
       </div>
+    </div>
     </div>
   );
 }

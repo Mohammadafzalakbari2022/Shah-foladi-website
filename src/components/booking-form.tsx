@@ -1,17 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useEffect, useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { submitBookingRequest } from "@/app/admin/actions/bookings";
 import {
   buildBookingWhatsAppUrl,
+  offerSelectValue,
+  parseOfferSelectValue,
   type BookingOfferOption,
 } from "@/lib/booking-offers";
 import { BookingOfferPicker } from "@/components/booking-offer-picker";
 import { GuideLanguageSelect } from "@/components/guide-language-select";
 import { HesabPayPaymentPanel } from "@/components/hesabpay-pay-button";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
+import { PackageTierCards } from "@/components/package-tier-cards";
+import { hasVipTier, type PackageTier } from "@/lib/package-tiers";
 
 type BookingFormProps = {
   selectedValue?: string;
@@ -30,18 +34,42 @@ export function BookingForm({
 }: BookingFormProps) {
   const t = useTranslations("booking");
   const tc = useTranslations("common");
+  const locale = useLocale();
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState("");
+  const [referenceValue, setReferenceValue] = useState(selectedValue || "");
+  const [packageTier, setPackageTier] = useState<PackageTier>("standard");
   const [successMeta, setSuccessMeta] = useState<{
     referenceCode: string | null;
     referenceTitle: string | null;
     fullName: string;
+    packageTier: PackageTier | null;
     paymentAccessToken: string;
     referencePriceMinor: number | null;
     referencePriceCurrency: string | null;
     quotedAmountMinor: number | null;
     quotedCurrency: string | null;
   } | null>(null);
+
+  const selectedOffer = useMemo(
+    () => offers.find((o) => offerSelectValue(o) === referenceValue) ?? null,
+    [offers, referenceValue],
+  );
+
+  const isPackageSelection =
+    referenceValue !== "custom" &&
+    referenceValue !== "" &&
+    parseOfferSelectValue(referenceValue)?.kind === "package";
+
+  const showTierPicker = isPackageSelection && selectedOffer != null && hasVipTier(selectedOffer.vip_price);
+
+  useEffect(() => {
+    setReferenceValue(selectedValue || "");
+  }, [selectedValue]);
+
+  useEffect(() => {
+    if (!showTierPicker) setPackageTier("standard");
+  }, [showTierPicker, referenceValue]);
 
   async function onSubmit(formData: FormData) {
     if (!formData.get("agreement")) {
@@ -65,6 +93,7 @@ export function BookingForm({
       referenceCode: result.referenceCode,
       referenceTitle: result.referenceTitle,
       fullName: result.fullName,
+      packageTier: isPackageSelection ? packageTier : null,
       paymentAccessToken: result.paymentAccessToken,
       referencePriceMinor: result.referencePriceMinor,
       referencePriceCurrency: result.referencePriceCurrency,
@@ -80,6 +109,7 @@ export function BookingForm({
       referenceCode: successMeta.referenceCode,
       referenceTitle: successMeta.referenceTitle,
       fullName: successMeta.fullName,
+      packageTier: successMeta.packageTier,
       note: whatsappNote,
     });
     return (
@@ -141,10 +171,33 @@ export function BookingForm({
         </label>
         <div className="grid min-w-0 gap-1.5 text-sm sm:gap-2 md:col-span-2">
           <span>{t("reference")}</span>
-          <BookingOfferPicker offers={offers} defaultValue={selectedValue || ""} required />
+          <BookingOfferPicker
+            offers={offers}
+            defaultValue={selectedValue || ""}
+            required
+            onValueChange={setReferenceValue}
+          />
           <span className="text-xs text-muted-foreground">{t("referenceHint")}</span>
         </div>
       </div>
+
+      {isPackageSelection && selectedOffer ? (
+        <div className="grid min-w-0 gap-3 rounded-2xl border border-border bg-muted/20 p-4 sm:p-5">
+          <div>
+            <p className="text-sm font-semibold">{t("packageTierTitle")}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t("packageTierHint")}</p>
+          </div>
+          <PackageTierCards
+            pkg={selectedOffer}
+            locale={locale}
+            selectedTier={packageTier}
+            onSelectTier={setPackageTier}
+            selectable={showTierPicker}
+          />
+          <input type="hidden" name="package_tier" value={packageTier} />
+        </div>
+      ) : null}
+
       <label className="grid min-w-0 gap-1.5 text-sm sm:gap-2">
         <span>{t("paymentNotes")}</span>
         <textarea

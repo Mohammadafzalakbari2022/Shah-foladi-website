@@ -150,7 +150,7 @@ export async function syncBookingFromCatalog(bookingId: string): Promise<import(
   const supabase = createServiceClient();
   const { data: booking } = await supabase
     .from("booking_requests")
-    .select("reference_type, reference_slug, amount_paid_minor")
+    .select("reference_type, reference_slug, amount_paid_minor, package_tier")
     .eq("id", bookingId)
     .maybeSingle();
 
@@ -158,7 +158,12 @@ export async function syncBookingFromCatalog(bookingId: string): Promise<import(
     return actionFail("No package or tour linked to this booking");
   }
 
-  const catalog = await fetchCatalogPriceForBooking(supabase, booking.reference_type ?? "", booking.reference_slug);
+  const catalog = await fetchCatalogPriceForBooking(
+    supabase,
+    booking.reference_type ?? "",
+    booking.reference_slug,
+    booking.package_tier === "vip" || booking.package_tier === "standard" ? booking.package_tier : null,
+  );
   if (!catalog) {
     return actionFail("No catalog price set for this package or tour. Edit it under Packages or Upcoming Tours.");
   }
