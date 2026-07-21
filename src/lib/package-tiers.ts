@@ -21,6 +21,14 @@ export function hasVipTier(vipPrice: unknown): boolean {
   return parseCatalogPrice(vipPrice) != null;
 }
 
+/** Package offers Standard + VIP choice when VIP price or VIP includes are configured. */
+export function packageHasVipChoice(pkg: {
+  vip_price?: unknown;
+  vip_includes?: unknown;
+}): boolean {
+  return hasVipTier(pkg.vip_price) || parseIncludesList(pkg.vip_includes).length > 0;
+}
+
 export function tierPrice(
   tier: PackageTier,
   standardPrice: unknown,

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   hasVipTier,
+  packageHasVipChoice,
   parseCatalogPrice,
   parseIncludesList,
   tierIncludes,
@@ -22,6 +23,12 @@ describe("package-tiers", () => {
     expect(parseCatalogPrice(1498)).toBe(1498);
     expect(parseCatalogPrice(null)).toBeNull();
     expect(parseCatalogPrice("abc")).toBeNull();
+  });
+
+  it("detects VIP choice from price or includes", () => {
+    expect(packageHasVipChoice({ vip_price: "1498.00", vip_includes: [] })).toBe(true);
+    expect(packageHasVipChoice({ vip_price: null, vip_includes: ["Private guide"] })).toBe(true);
+    expect(packageHasVipChoice({ vip_price: null, vip_includes: [] })).toBe(false);
   });
 
   it("returns tier-specific includes with legacy fallback", () => {

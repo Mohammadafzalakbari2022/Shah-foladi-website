@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookingForm } from "@/components/booking-form";
 import { PackageTierCards } from "@/components/package-tier-cards";
-import { hasVipTier, parseCatalogPrice } from "@/lib/package-tiers";
+import { packageHasVipChoice, parseCatalogPrice } from "@/lib/package-tiers";
 import { localizedField } from "@/lib/content";
 import { catalogCurrency, formatPackageCardMeta } from "@/lib/catalog-price-display";
 import { getCachedPackageDetail } from "@/lib/cms-pages";
@@ -81,7 +81,10 @@ export default async function PackageDetailPage({
   const includes = asStringArray(item.standard_includes ?? item.includes);
   const excludes = asStringArray(item.excludes);
   const vipPrice = parseCatalogPrice(item.vip_price);
-  const showTiers = includes.length > 0 || hasVipTier(vipPrice) || parseCatalogPrice(item.price_from) != null;
+  const showTiers =
+    includes.length > 0 ||
+    packageHasVipChoice({ vip_price: item.vip_price, vip_includes: item.vip_includes }) ||
+    parseCatalogPrice(item.price_from) != null;
   const travelStyle = (item.travel_style && typeof item.travel_style === "object"
     ? (item.travel_style as Record<string, string>)
     : {}) as Record<string, string>;

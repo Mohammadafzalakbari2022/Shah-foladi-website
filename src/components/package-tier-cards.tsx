@@ -1,10 +1,12 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { formatCatalogPriceLabel } from "@/lib/catalog-price-display";
 import {
   hasVipTier,
+  packageHasVipChoice,
   parseIncludesList,
   parseCatalogPrice,
   tierIncludes,
@@ -25,9 +27,9 @@ type PackageTierCardsProps = {
   locale: string;
   selectedTier?: PackageTier | null;
   onSelectTier?: (tier: PackageTier) => void;
-  /** When true, Standard/VIP cards are clickable (booking flow with VIP available). */
-  selectable?: boolean;
-  /** Booking form: emit native radio/hidden inputs named package_tier. */
+  /** When true, cards are clickable with visible selected state (booking flow). */
+  choiceMode?: boolean;
+  /** Booking form: emit native radio inputs named package_tier. */
   bookingMode?: boolean;
   className?: string;
 };
@@ -38,7 +40,7 @@ function TierCard({
   priceLabel,
   items,
   selected,
-  selectable,
+  choiceMode,
   bookingMode,
   onSelect,
 }: {
@@ -47,39 +49,59 @@ function TierCard({
   priceLabel: string | null;
   items: string[];
   selected: boolean;
-  selectable: boolean;
+  choiceMode: boolean;
   bookingMode: boolean;
   onSelect?: (tier: PackageTier) => void;
 }) {
+  const cardClass = cn(
+    "block w-full rounded-3xl border bg-card p-6 text-start transition md:p-8",
+    choiceMode && "cursor-pointer select-none",
+    selected && choiceMode
+      ? "border-primary bg-primary/10 ring-2 ring-primary/35 shadow-sm"
+      : "border-border",
+    choiceMode && !selected && "hover:border-primary/45 hover:bg-primary/[0.03]",
+  );
+
+  const selectionMark = choiceMode ? (
+    <span
+      className={cn(
+        "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition",
+        selected
+          ? "border-primary bg-primary text-primary-foreground"
+          : "border-muted-foreground/45 bg-background",
+      )}
+      aria-hidden
+    >
+      {selected ? <Check className="h-3 w-3 stroke-[3]" /> : null}
+    </span>
+  ) : null;
+
   const body = (
     <>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-lg font-semibold">{title}</h3>
-        {priceLabel ? (
-          <p className="text-lg font-semibold text-secondary">{priceLabel}</p>
-        ) : null}
+      <div className="flex items-start gap-3">
+        {selectionMark}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="text-lg font-semibold">{title}</h3>
+            {priceLabel ? (
+              <p className="text-lg font-semibold text-secondary">{priceLabel}</p>
+            ) : null}
+          </div>
+          {items.length > 0 ? (
+            <ul className="mt-4 list-disc space-y-1.5 ps-5 text-sm text-muted-foreground">
+              {items.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-4 text-sm text-muted-foreground">—</p>
+          )}
+        </div>
       </div>
-      {items.length > 0 ? (
-        <ul className="mt-4 list-disc space-y-1.5 ps-5 text-sm text-muted-foreground">
-          {items.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-4 text-sm text-muted-foreground">—</p>
-      )}
     </>
   );
 
-  const cardClass = cn(
-    "block w-full rounded-3xl border bg-card p-6 text-start transition md:p-8",
-    selected && (selectable || bookingMode)
-      ? "border-primary ring-2 ring-primary/25"
-      : "border-border",
-    (selectable || bookingMode) && !selected && "hover:border-primary/40 cursor-pointer",
-  );
-
-  if (bookingMode && selectable) {
+  if (choiceMode && bookingMode) {
     return (
       <label className={cardClass}>
         <input
@@ -96,7 +118,7 @@ function TierCard({
     );
   }
 
-  if (selectable) {
+  if (choiceMode) {
     return (
       <button type="button" onClick={() => onSelect?.(tier)} className={cardClass}>
         {body}
@@ -112,17 +134,17 @@ export function PackageTierCards({
   locale,
   selectedTier = "standard",
   onSelectTier,
-  selectable = false,
+  choiceMode = false,
   bookingMode = false,
   className,
 }: PackageTierCardsProps) {
   const t = useTranslations("packageDetail");
   const tc = useTranslations("common");
-  const showVip = hasVipTier(pkg.vip_price);
+  const showVip = packageHasVipChoice(pkg);
   const standardItems = tierIncludes("standard", pkg.standard_includes, pkg.vip_includes, pkg.includes);
   const vipItems = tierIncludes("vip", pkg.standard_includes, pkg.vip_includes, pkg.includes);
   const currency = pkg.price_currency ?? "USD";
-  const tierChoiceRequired = bookingMode && showVip;
+  const tierChoiceActive = choiceMode && showVip;
 
   const standardPrice = formatCatalogPriceLabel(
     pkg.price_from,
@@ -140,7 +162,7 @@ export function PackageTierCards({
 
   return (
     <div className={cn("grid gap-6", showVip ? "md:grid-cols-2" : "max-w-xl", className)}>
-      {!tierChoiceRequired && bookingMode ? (
+      {!tierChoiceActive && bookingMode ? (
         <input type="hidden" name="package_tier" value={selectedTier ?? "standard"} />
       ) : null}
       <TierCard
@@ -149,8 +171,8 @@ export function PackageTierCards({
         priceLabel={standardPrice}
         items={standardItems}
         selected={selectedTier === "standard"}
-        selectable={selectable && showVip}
-        bookingMode={tierChoiceRequired}
+        choiceMode={tierChoiceActive}
+        bookingMode={bookingMode}
         onSelect={onSelectTier}
       />
       {showVip ? (
@@ -160,8 +182,8 @@ export function PackageTierCards({
           priceLabel={vipPrice}
           items={vipItems.length > 0 ? vipItems : standardItems}
           selected={selectedTier === "vip"}
-          selectable={selectable}
-          bookingMode={tierChoiceRequired}
+          choiceMode={tierChoiceActive}
+          bookingMode={bookingMode}
           onSelect={onSelectTier}
         />
       ) : null}
@@ -169,5 +191,5 @@ export function PackageTierCards({
   );
 }
 
-export { parseIncludesList, hasVipTier };
+export { parseIncludesList, hasVipTier, packageHasVipChoice };
 export { packageTierLabel } from "@/lib/package-tiers";

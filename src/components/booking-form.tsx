@@ -15,7 +15,7 @@ import { GuideLanguageSelect } from "@/components/guide-language-select";
 import { HesabPayPaymentPanel } from "@/components/hesabpay-pay-button";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { PackageTierCards } from "@/components/package-tier-cards";
-import { hasVipTier, packageTierLabel, type PackageTier } from "@/lib/package-tiers";
+import { hasVipTier, packageHasVipChoice, packageTierLabel, type PackageTier } from "@/lib/package-tiers";
 
 type BookingFormProps = {
   selectedValue?: string;
@@ -61,7 +61,7 @@ export function BookingForm({
     referenceValue !== "" &&
     parseOfferSelectValue(referenceValue)?.kind === "package";
 
-  const hasVipOption = isPackageSelection && selectedOffer != null && hasVipTier(selectedOffer.vip_price);
+  const hasVipOption = isPackageSelection && selectedOffer != null && packageHasVipChoice(selectedOffer);
 
   useEffect(() => {
     setReferenceValue(selectedValue || "");
@@ -222,7 +222,7 @@ export function BookingForm({
             locale={locale}
             selectedTier={packageTier}
             onSelectTier={setPackageTier}
-            selectable={hasVipOption}
+            choiceMode={hasVipOption}
             bookingMode
           />
         </div>
