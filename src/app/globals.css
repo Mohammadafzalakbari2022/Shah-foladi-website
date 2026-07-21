@@ -550,23 +550,6 @@ body:has(.site-shell) {
     0 10px 36px color-mix(in srgb, #000 6%, transparent);
 }
 
-.site-header .brand-mark {
-  height: 3rem !important;
-  width: 3.25rem !important;
-  align-items: center !important;
-}
-
-.site-header .brand-mark img {
-  object-position: center !important;
-}
-
-@media (min-width: 1024px) {
-  .site-header .brand-mark {
-    height: 2.35rem !important;
-    width: 2.6rem !important;
-  }
-}
-
 .header-toolbar {
   min-height: 2.125rem;
 }

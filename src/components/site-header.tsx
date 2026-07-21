@@ -19,10 +19,6 @@ function itemTitle(item: NavTourItem, locale: Locale) {
   return item.title_en;
 }
 
-/** Compact header — logo scales via .site-header .brand-mark in globals.css */
-const LOGO_SLOT =
-  "flex shrink-0 justify-center leading-none lg:justify-start [&_.brand-mark_img]:object-center";
-
 function isCommercePath(pathname: string) {
   return (
     pathname === "/book" ||
@@ -131,11 +127,11 @@ export function SiteHeader({
         headerHidden && !open ? "-translate-y-full" : "translate-y-0",
       )}
     >
-      <div className="mx-auto flex max-w-7xl flex-col gap-0 px-3 py-0.5 sm:px-4 lg:flex-row lg:items-center lg:gap-2 lg:py-1">
-        <div className={LOGO_SLOT}>{brandMark}</div>
+      <div className="mx-auto flex max-w-7xl flex-col gap-0 px-3 py-0.5 sm:px-4">
+        <div className="flex justify-center leading-none">{brandMark}</div>
         <HeaderSearch
           catalog={catalog}
-          className="min-w-0 w-full lg:flex-1"
+          className="-mt-2 w-full"
           compact
           leading={
             <button
