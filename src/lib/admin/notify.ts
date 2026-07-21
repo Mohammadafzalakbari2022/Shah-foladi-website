@@ -79,9 +79,15 @@ export async function notifyAdminNewBooking(payload: {
       : "\nPackage/Service: Custom / not specified";
   const tierLine =
     payload.packageTier === "vip"
-      ? "\nTier: VIP"
+      ? "\nPackage tier: VIP"
       : payload.packageTier === "standard"
-        ? "\nTier: Standard"
+        ? "\nPackage tier: Standard"
+        : "";
+  const tierSubject =
+    payload.packageTier === "vip"
+      ? " (VIP)"
+      : payload.packageTier === "standard"
+        ? " (Standard)"
         : "";
   const extras = [
     payload.nationality ? `Nationality: ${payload.nationality}` : null,
@@ -111,7 +117,7 @@ export async function notifyAdminNewBooking(payload: {
       body: JSON.stringify({
         from: getResendFromAddress(),
         to: [payload.notificationEmail],
-        subject: "New booking request — Shah Foladi",
+        subject: `New booking request${tierSubject} — Shah Foladi`,
         text: message,
       }),
     }).catch(() => undefined);

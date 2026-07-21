@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasVipTier, parseIncludesList, tierIncludes, tierPrice } from "@/lib/package-tiers";
+import { hasVipTier, parseIncludesList, tierIncludes, tierPrice, packageTierLabel } from "@/lib/package-tiers";
 
 describe("package-tiers", () => {
   it("detects VIP when price is positive", () => {
@@ -22,5 +22,7 @@ describe("package-tiers", () => {
     expect(tierPrice("standard", 800, 1200)).toBe(800);
     expect(tierPrice("vip", 800, 1200)).toBe(1200);
     expect(parseIncludesList(["a", ""])).toEqual(["a"]);
+    expect(packageTierLabel("vip")).toBe("VIP");
+    expect(packageTierLabel("standard")).toBe("Standard");
   });
 });

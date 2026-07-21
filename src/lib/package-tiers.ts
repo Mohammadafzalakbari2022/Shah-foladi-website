@@ -35,3 +35,9 @@ export function tierIncludes(
 export function tierLabelKey(tier: PackageTier): "standard" | "vip" {
   return tier;
 }
+
+export function packageTierLabel(tier: string | null | undefined): string | null {
+  if (tier === "vip") return "VIP";
+  if (tier === "standard") return "Standard";
+  return null;
+}

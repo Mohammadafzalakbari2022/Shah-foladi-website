@@ -4,6 +4,7 @@ import { AdminDataTable, AdminPageHeader } from "@/components/admin/admin-ui";
 import { BOOKING_STATUSES, type BookingStatus } from "@/lib/booking-offers";
 import { getTranslations } from "next-intl/server";
 import { cn } from "@/lib/utils";
+import { packageTierLabel } from "@/lib/package-tiers";
 
 const STATUS_STYLES: Record<BookingStatus, string> = {
   new: "bg-amber-100 text-amber-900",
@@ -37,7 +38,7 @@ export default async function AdminBookingsPage() {
     <div className="space-y-6">
       <AdminPageHeader title={t("title")} description={t("description")} />
       <AdminDataTable
-        headers={[t("guest"), t("contact"), t("reference"), t("travelDate"), t("status"), t("seen")]}
+        headers={[t("guest"), t("contact"), t("reference"), t("tier"), t("travelDate"), t("status"), t("seen")]}
         emptyMessage={t("empty")}
       >
         {(bookings ?? []).map((b) => {
@@ -59,6 +60,22 @@ export default async function AdminBookingsPage() {
                 {b.reference_title ? (
                   <span className="mt-0.5 block text-xs text-muted-foreground">{b.reference_title}</span>
                 ) : null}
+              </td>
+              <td className="px-4 py-3">
+                {packageTierLabel(b.package_tier) ? (
+                  <span
+                    className={cn(
+                      "inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium",
+                      b.package_tier === "vip"
+                        ? "bg-amber-100 text-amber-900"
+                        : "bg-slate-100 text-slate-800",
+                    )}
+                  >
+                    {packageTierLabel(b.package_tier)}
+                  </span>
+                ) : (
+                  "—"
+                )}
               </td>
               <td className="px-4 py-3">{b.travel_date ?? "—"}</td>
               <td className="px-4 py-3">

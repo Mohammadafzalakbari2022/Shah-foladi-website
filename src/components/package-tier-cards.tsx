@@ -24,7 +24,10 @@ type PackageTierCardsProps = {
   locale: string;
   selectedTier?: PackageTier | null;
   onSelectTier?: (tier: PackageTier) => void;
+  /** When true, Standard/VIP cards are clickable (booking flow with VIP available). */
   selectable?: boolean;
+  /** Booking form: emit native radio/hidden inputs named package_tier. */
+  bookingMode?: boolean;
   className?: string;
 };
 
@@ -35,6 +38,7 @@ function TierCard({
   items,
   selected,
   selectable,
+  bookingMode,
   onSelect,
 }: {
   tier: PackageTier;
@@ -43,6 +47,7 @@ function TierCard({
   items: string[];
   selected: boolean;
   selectable: boolean;
+  bookingMode: boolean;
   onSelect?: (tier: PackageTier) => void;
 }) {
   const body = (
@@ -65,26 +70,40 @@ function TierCard({
     </>
   );
 
-  if (!selectable) {
+  const cardClass = cn(
+    "block w-full rounded-3xl border bg-card p-6 text-start transition md:p-8",
+    selected && (selectable || bookingMode)
+      ? "border-primary ring-2 ring-primary/25"
+      : "border-border",
+    (selectable || bookingMode) && !selected && "hover:border-primary/40 cursor-pointer",
+  );
+
+  if (bookingMode && selectable) {
     return (
-      <article className="rounded-3xl border border-border bg-card p-6 md:p-8">{body}</article>
+      <label className={cardClass}>
+        <input
+          type="radio"
+          name="package_tier"
+          value={tier}
+          checked={selected}
+          onChange={() => onSelect?.(tier)}
+          className="sr-only"
+          required
+        />
+        {body}
+      </label>
     );
   }
 
-  return (
-    <button
-      type="button"
-      onClick={() => onSelect?.(tier)}
-      className={cn(
-        "w-full rounded-3xl border bg-card p-6 text-start transition md:p-8",
-        selected
-          ? "border-primary ring-2 ring-primary/25"
-          : "border-border hover:border-primary/40",
-      )}
-    >
-      {body}
-    </button>
-  );
+  if (selectable) {
+    return (
+      <button type="button" onClick={() => onSelect?.(tier)} className={cardClass}>
+        {body}
+      </button>
+    );
+  }
+
+  return <article className={cn(cardClass, "cursor-default")}>{body}</article>;
 }
 
 export function PackageTierCards({
@@ -93,6 +112,7 @@ export function PackageTierCards({
   selectedTier = "standard",
   onSelectTier,
   selectable = false,
+  bookingMode = false,
   className,
 }: PackageTierCardsProps) {
   const t = useTranslations("packageDetail");
@@ -101,6 +121,7 @@ export function PackageTierCards({
   const standardItems = tierIncludes("standard", pkg.standard_includes, pkg.vip_includes, pkg.includes);
   const vipItems = tierIncludes("vip", pkg.standard_includes, pkg.vip_includes, pkg.includes);
   const currency = pkg.price_currency ?? "USD";
+  const tierChoiceRequired = bookingMode && showVip;
 
   const standardPrice = formatCatalogPriceLabel(
     pkg.price_from,
@@ -113,11 +134,14 @@ export function PackageTierCards({
     : null;
 
   if (!showVip && standardItems.length === 0 && !pkg.price_from) {
-    return null;
+    return bookingMode ? <input type="hidden" name="package_tier" value="standard" /> : null;
   }
 
   return (
     <div className={cn("grid gap-6", showVip ? "md:grid-cols-2" : "max-w-xl", className)}>
+      {!tierChoiceRequired && bookingMode ? (
+        <input type="hidden" name="package_tier" value={selectedTier ?? "standard"} />
+      ) : null}
       <TierCard
         tier="standard"
         title={t("standardTier")}
@@ -125,6 +149,7 @@ export function PackageTierCards({
         items={standardItems}
         selected={selectedTier === "standard"}
         selectable={selectable && showVip}
+        bookingMode={tierChoiceRequired}
         onSelect={onSelectTier}
       />
       {showVip ? (
@@ -135,6 +160,7 @@ export function PackageTierCards({
           items={vipItems.length > 0 ? vipItems : standardItems}
           selected={selectedTier === "vip"}
           selectable={selectable}
+          bookingMode={tierChoiceRequired}
           onSelect={onSelectTier}
         />
       ) : null}
@@ -142,13 +168,5 @@ export function PackageTierCards({
   );
 }
 
-export function packageTierFromOffer(offer: PackageTierData | null | undefined) {
-  if (!offer) return { showVip: false, standardItems: [] as string[], vipItems: [] as string[] };
-  return {
-    showVip: hasVipTier(offer.vip_price),
-    standardItems: tierIncludes("standard", offer.standard_includes, offer.vip_includes, offer.includes),
-    vipItems: tierIncludes("vip", offer.standard_includes, offer.vip_includes, offer.includes),
-  };
-}
-
 export { parseIncludesList, hasVipTier };
+export { packageTierLabel } from "@/lib/package-tiers";

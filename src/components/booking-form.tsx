@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { submitBookingRequest } from "@/app/admin/actions/bookings";
@@ -15,7 +15,7 @@ import { GuideLanguageSelect } from "@/components/guide-language-select";
 import { HesabPayPaymentPanel } from "@/components/hesabpay-pay-button";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { PackageTierCards } from "@/components/package-tier-cards";
-import { hasVipTier, type PackageTier } from "@/lib/package-tiers";
+import { hasVipTier, packageTierLabel, type PackageTier } from "@/lib/package-tiers";
 
 type BookingFormProps = {
   selectedValue?: string;
@@ -61,17 +61,21 @@ export function BookingForm({
     referenceValue !== "" &&
     parseOfferSelectValue(referenceValue)?.kind === "package";
 
-  const showTierPicker = isPackageSelection && selectedOffer != null && hasVipTier(selectedOffer.vip_price);
+  const hasVipOption = isPackageSelection && selectedOffer != null && hasVipTier(selectedOffer.vip_price);
 
   useEffect(() => {
     setReferenceValue(selectedValue || "");
   }, [selectedValue]);
 
   useEffect(() => {
-    if (!showTierPicker) setPackageTier("standard");
-  }, [showTierPicker, referenceValue]);
+    setPackageTier("standard");
+  }, [referenceValue]);
 
-  async function onSubmit(formData: FormData) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
     if (!formData.get("agreement")) {
       setErrorMsg(t("agreementRequired"));
       setStatus("error");
@@ -82,6 +86,17 @@ export function BookingForm({
       setStatus("error");
       return;
     }
+
+    if (isPackageSelection) {
+      const tierFromForm = String(formData.get("package_tier") ?? "").trim();
+      const tier: PackageTier =
+        tierFromForm === "vip" && hasVipOption ? "vip" : "standard";
+      formData.set("package_tier", tier);
+      setPackageTier(tier);
+    } else {
+      formData.delete("package_tier");
+    }
+
     setStatus("loading");
     const result = await submitBookingRequest(formData);
     if (!result.ok) {
@@ -89,11 +104,16 @@ export function BookingForm({
       setStatus("error");
       return;
     }
+
+    const submittedTier = isPackageSelection
+      ? (String(formData.get("package_tier")) as PackageTier)
+      : null;
+
     setSuccessMeta({
       referenceCode: result.referenceCode,
       referenceTitle: result.referenceTitle,
       fullName: result.fullName,
-      packageTier: isPackageSelection ? packageTier : null,
+      packageTier: submittedTier,
       paymentAccessToken: result.paymentAccessToken,
       referencePriceMinor: result.referencePriceMinor,
       referencePriceCurrency: result.referencePriceCurrency,
@@ -112,6 +132,8 @@ export function BookingForm({
       packageTier: successMeta.packageTier,
       note: whatsappNote,
     });
+    const tierText = packageTierLabel(successMeta.packageTier);
+
     return (
       <div className="space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-emerald-900">
         <p className="font-medium">{tc("success")}</p>
@@ -124,6 +146,12 @@ export function BookingForm({
             </span>
           </p>
         )}
+        {tierText ? (
+          <p className="text-sm">
+            <span className="font-medium">{t("packageTierTitle")}: </span>
+            <span className="font-semibold">{tierText}</span>
+          </p>
+        ) : null}
         <p className="text-sm">{t("whatsappNext")}</p>
         <a
           href={waUrl}
@@ -155,7 +183,7 @@ export function BookingForm({
 
   return (
     <form
-      action={onSubmit}
+      onSubmit={handleSubmit}
       className="grid min-w-0 gap-3 overflow-hidden rounded-2xl border border-border bg-card p-4 sm:gap-4 sm:rounded-3xl sm:p-6 md:p-8"
     >
       <div className="grid min-w-0 gap-3 sm:gap-4 md:grid-cols-2">
@@ -182,19 +210,21 @@ export function BookingForm({
       </div>
 
       {isPackageSelection && selectedOffer ? (
-        <div className="grid min-w-0 gap-3 rounded-2xl border border-border bg-muted/20 p-4 sm:p-5">
+        <div className="grid min-w-0 gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
           <div>
             <p className="text-sm font-semibold">{t("packageTierTitle")}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{t("packageTierHint")}</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {hasVipOption ? t("packageTierChoose") : t("packageTierHint")}
+            </p>
           </div>
           <PackageTierCards
             pkg={selectedOffer}
             locale={locale}
             selectedTier={packageTier}
             onSelectTier={setPackageTier}
-            selectable={showTierPicker}
+            selectable={hasVipOption}
+            bookingMode
           />
-          <input type="hidden" name="package_tier" value={packageTier} />
         </div>
       ) : null}
 
