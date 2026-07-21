@@ -12,6 +12,7 @@ import { ImageUploadField, type ImageUploadFieldHandle } from "@/components/admi
 import { AdminDeleteButton } from "@/components/admin/admin-delete-button";
 import { useAdminFeedback } from "@/components/admin/admin-feedback";
 import { ensureUploadFieldInFormData, requireUsableUploadUrl } from "@/lib/admin/form-upload-url";
+import { HERO_PREVIEW_FRAME_CLASS, HERO_UPLOAD_HINT } from "@/lib/hero-media";
 import { isKnownCtaHref, normalizeCtaHref, SITE_CTA_ROUTES } from "@/lib/site-cta-routes";
 
 export type HeroSlideAdminRow = {
@@ -108,12 +109,12 @@ function HeroSlideImageForm({
         key={slideId}
         label="Background image"
         defaultUrl={imageUrl}
-        hint="Upload, wait for “ready to save”, then Save image. Does not change titles or buttons."
+        hint={`${HERO_UPLOAD_HINT} Upload, wait for “ready to save”, then click Save image.`}
         allowClear={false}
         showSaveHint
         heroCrop
         onUploadingChange={setUploading}
-        previewFrameClassName="aspect-[16/9] w-full max-w-xl"
+        previewFrameClassName={HERO_PREVIEW_FRAME_CLASS}
         previewImageClassName="h-full w-full object-cover object-center"
       />
       <button
@@ -271,12 +272,12 @@ export function HeroSlidesAdminClient({ items }: { items: HeroSlideAdminRow[] })
           <ImageUploadField
             ref={newSlideImageRef}
             label="Background image"
-            hint="Wide landscape photo. Auto-cropped to the hero frame."
+            hint={HERO_UPLOAD_HINT}
             required
             showSaveHint={false}
             heroCrop
             onUploadingChange={setUploadingNew}
-            previewFrameClassName="aspect-[16/9] w-full max-w-xl"
+            previewFrameClassName={HERO_PREVIEW_FRAME_CLASS}
             previewImageClassName="h-full w-full object-cover object-center"
           />
         </div>

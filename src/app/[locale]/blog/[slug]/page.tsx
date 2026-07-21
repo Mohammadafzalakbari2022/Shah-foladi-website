@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CmsMediaImage } from "@/components/cms-media-image";
+import { DETAIL_COVER_SIZES } from "@/lib/hero-media";
 import { isUsableImageUrl } from "@/lib/cms-media";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -87,7 +88,7 @@ export default async function BlogDetailPage({
       />
       {isUsableImageUrl(typeof item.image_url === "string" ? item.image_url : null) && (
         <div className="media-zoom group relative mb-8 aspect-[16/7] rounded-[2rem]">
-          <CmsMediaImage src={String(item.image_url)} alt={title} fill className="object-cover" priority />
+          <CmsMediaImage src={String(item.image_url)} alt={title} fill className="object-cover" priority sizes={DETAIL_COVER_SIZES} />
         </div>
       )}
       <h1 className="text-4xl font-semibold tracking-tight">{title}</h1>

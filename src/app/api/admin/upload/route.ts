@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { isAdminUser } from "@/lib/admin/is-admin-user";
 import { storageWriteClient, uploadToBucket, type StorageBucket } from "@/lib/admin/upload";
 
+export const runtime = "nodejs";
+
 const BUCKETS = new Set<StorageBucket>(["gallery", "brand", "journey"]);
 
 export async function POST(request: Request) {

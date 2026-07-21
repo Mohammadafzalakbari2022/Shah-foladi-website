@@ -3,6 +3,8 @@ import { createClient } from "@/lib/supabase/server";
 import { isAdminUser } from "@/lib/admin/is-admin-user";
 import { uploadHeroImage } from "@/lib/admin/upload";
 
+export const runtime = "nodejs";
+
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {

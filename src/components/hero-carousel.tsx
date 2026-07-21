@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/config";
 import { ILoveAfghanistan } from "@/components/animations/i-love-afghanistan";
 import { CmsMediaImage } from "@/components/cms-media-image";
 import { isUsableImageUrl } from "@/lib/cms-media";
+import { HERO_IMAGE_SIZES, HERO_SECTION_CLASS } from "@/lib/hero-media";
 import { normalizeCtaHref } from "@/lib/site-cta-routes";
 
 const AUTO_INTERVAL_MS = 6000;
@@ -41,7 +42,7 @@ function pickSubtitle(slide: HeroSlide, locale: Locale) {
 
 function HeroCarouselEmpty() {
   return (
-    <section className="relative flex min-h-[min(72vh,640px)] items-center justify-center overflow-hidden bg-muted/40">
+    <section className={cn(HERO_SECTION_CLASS, "flex items-center justify-center bg-muted/40")}>
       <ILoveAfghanistan className="opacity-90" />
     </section>
   );
@@ -112,8 +113,7 @@ function HeroCarouselSlides({
 
   return (
     <section
-      /* Locked frame: image aspect never changes section height / page scroll */
-      className="relative isolate h-[min(72dvh,760px)] min-h-[460px] shrink-0 overflow-hidden [contain:layout_size]"
+      className={HERO_SECTION_CLASS}
       onMouseEnter={() => {
         paused.current = true;
       }}
@@ -154,16 +154,15 @@ function HeroCarouselSlides({
               className="relative h-full w-full min-w-full shrink-0 overflow-hidden"
               aria-hidden={i !== activeIndex}
             >
-              <div className="absolute inset-0 scale-[1.12]">
-                <CmsMediaImage
-                  src={item.image_url}
-                  alt={pickTitle(item, locale)}
-                  fill
-                  priority={i === 0}
-                  className="object-cover object-center"
-                  sizes="100vw"
-                />
-              </div>
+              <CmsMediaImage
+                src={item.image_url}
+                alt={pickTitle(item, locale)}
+                fill
+                priority={i === 0}
+                loading={i === 0 ? undefined : "lazy"}
+                className="object-cover object-center"
+                sizes={HERO_IMAGE_SIZES}
+              />
             </div>
           ))}
         </div>

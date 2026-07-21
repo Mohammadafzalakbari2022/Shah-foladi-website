@@ -390,8 +390,8 @@ export const ImageUploadField = forwardRef<
                 return;
               }
 
-              // Fallback: direct Storage upload (local/dev without service role, etc.)
-              if (!heroCrop) {
+              // Fallback: direct Storage upload — development only (skips Sharp; production must use API).
+              if (!heroCrop && process.env.NODE_ENV === "development") {
                 const supabase = createClient();
                 const {
                   data: { user },
@@ -431,7 +431,10 @@ export const ImageUploadField = forwardRef<
                     "Upload failed. Please try again (JPEG/PNG under 20 MB).",
                 );
               } else {
-                setError(payload.error || "Upload failed. Please try again.");
+                setError(
+                  payload.error ||
+                    "Upload failed. On production, ensure SUPABASE_SERVICE_ROLE_KEY is set in Vercel and retry.",
+                );
               }
 
               justUploadedRef.current = false;

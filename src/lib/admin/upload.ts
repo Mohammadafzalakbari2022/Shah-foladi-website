@@ -56,7 +56,7 @@ export async function uploadAdminFile(file: File, bucket: StorageBucket) {
   return uploadToBucket(storageWriteClient(supabase), file, bucket);
 }
 
-/** Upload a hero slide image — center-cropped to 16:9 so the carousel frame stays consistent. */
+/** Upload a hero slide image — center-cropped to 16:9 (see src/lib/hero-media.ts). */
 export async function uploadHeroImage(file: File) {
   const { supabase: userClient } = await requireAdmin();
   const supabase = storageWriteClient(userClient);

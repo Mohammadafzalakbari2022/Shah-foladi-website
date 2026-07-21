@@ -286,7 +286,10 @@ export async function upsertContent(
     if (error) return actionFail(error.message);
   } else {
     const { data: inserted, error } = await supabase.from(table).insert(base).select("id").single();
-    if (error) return actionFail(error.message);
+    if (error) {
+      if (imageUrl) await removeStoredCmsImageIfOrphaned(supabase, imageUrl);
+      return actionFail(error.message);
+    }
     packageId = (inserted as { id?: string } | null)?.id ?? null;
   }
 
@@ -609,10 +612,18 @@ export async function upsertGalleryImage(formData: FormData, id?: string): Promi
 
   const payload = { ...meta, image_url: imageUrl };
   const { data: inserted, error } = await supabase.from("gallery_images").insert(payload).select("id, image_url");
-  if (error) return actionFail(error.message);
-  if (!inserted?.length) return actionFail("Insert failed — permission denied.");
+  if (error) {
+    await removeStoredCmsImageIfOrphaned(supabase, imageUrl);
+    return actionFail(error.message);
+  }
+  if (!inserted?.length) {
+    await removeStoredCmsImageIfOrphaned(supabase, imageUrl);
+    return actionFail("Insert failed — permission denied.");
+  }
   const savedUrl = (inserted[0] as { image_url?: string }).image_url;
   if (!savedUrl || savedUrl !== imageUrl) {
+    await supabase.from("gallery_images").delete().eq("id", (inserted[0] as { id: string }).id);
+    await removeStoredCmsImageIfOrphaned(supabase, imageUrl);
     return actionFail("Gallery image was added but the image URL was not saved. Please edit and save the image again.");
   }
 
@@ -705,10 +716,18 @@ export async function createHeroSlide(formData: FormData): Promise<ActionResult>
 
   const payload = { ...text.data, image_url: imageUrl };
   const { data: inserted, error } = await supabase.from("hero_slides").insert(payload).select("id, image_url");
-  if (error) return actionFail(error.message);
-  if (!inserted?.length) return actionFail("Insert failed — permission denied.");
+  if (error) {
+    await removeStoredCmsImageIfOrphaned(supabase, imageUrl);
+    return actionFail(error.message);
+  }
+  if (!inserted?.length) {
+    await removeStoredCmsImageIfOrphaned(supabase, imageUrl);
+    return actionFail("Insert failed — permission denied.");
+  }
   const savedUrl = (inserted[0] as { image_url?: string }).image_url;
   if (!savedUrl || savedUrl !== imageUrl) {
+    await supabase.from("hero_slides").delete().eq("id", (inserted[0] as { id: string }).id);
+    await removeStoredCmsImageIfOrphaned(supabase, imageUrl);
     return actionFail(
       "Slide was created but the image URL was not saved. Please edit the slide and save the image again.",
     );

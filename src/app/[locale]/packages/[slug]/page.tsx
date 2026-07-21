@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CmsMediaImage } from "@/components/cms-media-image";
+import { DETAIL_COVER_SIZES } from "@/lib/hero-media";
 import { isUsableImageUrl } from "@/lib/cms-media";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -146,6 +147,7 @@ export default async function PackageDetailPage({
             fill
             className="object-cover"
             priority
+            sizes={DETAIL_COVER_SIZES}
           />
         </div>
       )}
