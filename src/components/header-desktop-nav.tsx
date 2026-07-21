@@ -8,6 +8,8 @@ import type { NavTourItem } from "@/lib/nav-types";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 
+const HOVER_CLOSE_MS = 140;
+
 function itemTitle(item: NavTourItem, locale: Locale) {
   if (locale === "dari" && item.title_dari) return item.title_dari;
   if (locale === "ps" && item.title_pashto) return item.title_pashto;
@@ -27,41 +29,91 @@ function NavDropdown({
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearCloseTimer = () => {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  };
+
+  const openMenu = () => {
+    clearCloseTimer();
+    setOpen(true);
+  };
+
+  const scheduleClose = () => {
+    clearCloseTimer();
+    closeTimer.current = setTimeout(() => setOpen(false), HOVER_CLOSE_MS);
+  };
+
+  useEffect(() => {
+    return () => clearCloseTimer();
+  }, []);
 
   useEffect(() => {
     if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     const onPointerDown = (e: PointerEvent) => {
       if (ref.current?.contains(e.target as Node)) return;
       setOpen(false);
     };
+    document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <div
+      ref={ref}
+      className="nav-dropdown relative"
+      onMouseEnter={openMenu}
+      onMouseLeave={scheduleClose}
+    >
       <button
         type="button"
         className={cn("nav-trigger", inline && "nav-trigger--inline", active && "nav-trigger-active")}
         aria-expanded={open}
+        aria-haspopup="menu"
         onClick={() => setOpen((v) => !v)}
+        onFocus={openMenu}
       >
         {label}
         <ChevronDown className={cn("h-3 w-3 transition", open && "rotate-180")} />
       </button>
       {open ? (
-        <div className="nav-panel absolute start-0 top-[calc(100%+0.35rem)] z-50 min-w-[13rem] rounded-2xl border p-2 shadow-xl">
-          {children}
+        <div
+          role="menu"
+          className="nav-dropdown__panel absolute start-0 top-full z-50 min-w-[13rem] pt-1.5"
+          onMouseEnter={openMenu}
+          onMouseLeave={scheduleClose}
+        >
+          <div className="nav-panel rounded-2xl border p-2 shadow-xl">{children}</div>
         </div>
       ) : null}
     </div>
   );
 }
 
-function DropdownLink({ href, children, onNavigate }: { href: string; children: ReactNode; onNavigate?: () => void }) {
+function DropdownLink({
+  href,
+  children,
+  onNavigate,
+}: {
+  href: string;
+  children: ReactNode;
+  onNavigate?: () => void;
+}) {
   return (
     <Link
       href={href}
+      role="menuitem"
       onClick={onNavigate}
       className="block rounded-xl px-3 py-2 text-sm transition hover:bg-primary/8 hover:text-primary"
     >
@@ -87,18 +139,17 @@ export function HeaderDesktopNav({
 
   return (
     <nav
-        className={cn(
-          "inline-flex items-center gap-0.5",
-          inline ? "hidden gap-0.5 lg:flex lg:flex-nowrap" : "hidden flex-wrap justify-center gap-1 lg:flex",
-        )}
+      className={cn(
+        "inline-flex items-center gap-0.5",
+        inline ? "hidden gap-0.5 lg:flex lg:flex-nowrap" : "hidden flex-wrap justify-center gap-1 lg:flex",
+      )}
       aria-label={t("nav.menu")}
     >
-      <Link
-        href="/"
-        className={cn("nav-trigger", inline && "nav-trigger--inline", pathname === "/" && "nav-trigger-active")}
-      >
-        {t("nav.home")}
-      </Link>
+      <NavDropdown label={t("nav.home")} inline={inline} active={pathname === "/"}>
+        <DropdownLink href="/">{t("nav.home")}</DropdownLink>
+        <DropdownLink href="/packages">{t("nav.packages")}</DropdownLink>
+        <DropdownLink href="/upcoming-tours">{t("nav.upcomingTours")}</DropdownLink>
+      </NavDropdown>
 
       <NavDropdown
         label={t("nav.tours")}
@@ -123,29 +174,33 @@ export function HeaderDesktopNav({
         <DropdownLink href="/destinations">{t("nav.viewAllDestinations")} →</DropdownLink>
       </NavDropdown>
 
-      <Link
-        href="/services"
-        className={cn("nav-trigger", inline && "nav-trigger--inline", isActive("/services") && "nav-trigger-active")}
-      >
-        {t("nav.services")}
-      </Link>
+      <NavDropdown label={t("nav.services")} inline={inline} active={isActive("/services")}>
+        <DropdownLink href="/services">{t("nav.services")}</DropdownLink>
+        <DropdownLink href="/book">{t("nav.book")}</DropdownLink>
+      </NavDropdown>
 
       <NavDropdown
         label={t("nav.about")}
         inline={inline}
-        active={isActive("/about") || isActive("/team") || isActive("/gallery")}
+        active={
+          isActive("/about") ||
+          isActive("/team") ||
+          isActive("/gallery") ||
+          isActive("/blog") ||
+          isActive("/faq")
+        }
       >
         <DropdownLink href="/about">{t("nav.aboutUs")}</DropdownLink>
         <DropdownLink href="/team">{t("nav.team")}</DropdownLink>
         <DropdownLink href="/gallery">{t("nav.gallery")}</DropdownLink>
+        <DropdownLink href="/blog">{t("nav.articles")}</DropdownLink>
+        <DropdownLink href="/faq">{t("nav.faq")}</DropdownLink>
       </NavDropdown>
 
-      <Link
-        href="/contact"
-        className={cn("nav-trigger", inline && "nav-trigger--inline", isActive("/contact") && "nav-trigger-active")}
-      >
-        {t("nav.contact")}
-      </Link>
+      <NavDropdown label={t("nav.contact")} inline={inline} active={isActive("/contact") || pathname === "/book"}>
+        <DropdownLink href="/contact">{t("nav.contact")}</DropdownLink>
+        <DropdownLink href="/book">{t("nav.book")}</DropdownLink>
+      </NavDropdown>
     </nav>
   );
 }

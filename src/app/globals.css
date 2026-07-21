@@ -711,6 +711,20 @@ body:has(.site-shell) {
   color: var(--primary);
 }
 
+/* Desktop nav dropdown — hover bridge so panel stays open */
+.nav-dropdown__panel {
+  pointer-events: auto;
+}
+
+@media (min-width: 1024px) {
+  .nav-dropdown:hover > .nav-trigger--inline,
+  .nav-dropdown:focus-within > .nav-trigger--inline {
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+    border-color: color-mix(in srgb, var(--primary) 18%, transparent);
+    color: var(--primary);
+  }
+}
+
 @supports not (backdrop-filter: blur(1px)) {
   .site-header {
     background: color-mix(in srgb, var(--accent) 92%, #fff) !important;
