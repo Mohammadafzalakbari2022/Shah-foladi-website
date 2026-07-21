@@ -18,6 +18,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { LogoPreload } from "@/components/logo-preload";
 import { resolveHeaderLogo } from "@/lib/logo";
 import { GlassLookRoot } from "@/components/glass-look-root";
+import { SiteBackground } from "@/components/site-background";
 import { Analytics } from "@vercel/analytics/react";
 import { buildMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -77,9 +78,10 @@ export default async function LocaleLayout({
   return (
     <div
       style={cssVars}
-      className={cn("flex min-h-screen flex-col", settings.glass_look_enabled && "glass-look")}
+      className={cn("site-shell relative flex min-h-screen flex-col", settings.glass_look_enabled && "glass-look")}
       data-glass={settings.glass_look_enabled ? "on" : "off"}
     >
+      <SiteBackground />
       <LogoPreload src={headerLogo} />
       <style dangerouslySetInnerHTML={{ __html: `:root{${rootColorCss}}` }} />
       <NextIntlClientProvider messages={messages}>

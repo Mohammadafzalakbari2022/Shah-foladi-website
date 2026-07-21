@@ -396,50 +396,149 @@ button.btn-secondary:hover {
     inset 0 1px 0 color-mix(in srgb, #fff 65%, transparent);
 }
 
-/* —— Site-wide frosted glass (Admin → Settings → Glassy look) —— */
-html.glass-look,
-.glass-look {
-  /* More opaque fills so text stays readable over photos/gradients */
-  --glass-fill: color-mix(in srgb, #ffffff 72%, transparent);
-  --glass-fill-strong: color-mix(in srgb, #ffffff 88%, transparent);
-  --glass-stroke: color-mix(in srgb, #ffffff 55%, rgba(140, 120, 100, 0.35));
-  --glass-blur: 14px;
-  --glass-saturate: 140%;
-  --background: color-mix(in srgb, #f7f2ea 82%, transparent);
-  --card: color-mix(in srgb, #ffffff 86%, transparent);
-  --muted: color-mix(in srgb, #efe6d9 78%, transparent);
-  --border: color-mix(in srgb, #d9cfc2 70%, #fff);
-}
-
-html.glass-look body,
-body:has(.glass-look) {
-  background-color: #cfc4b4;
-  background-image:
-    radial-gradient(ellipse 110% 75% at 5% -8%, color-mix(in srgb, var(--primary) 48%, transparent), transparent 60%),
-    radial-gradient(ellipse 90% 60% at 100% 5%, color-mix(in srgb, var(--secondary) 40%, transparent), transparent 55%),
-    radial-gradient(ellipse 95% 65% at 48% 105%, color-mix(in srgb, #fff 62%, var(--accent)), transparent 60%),
-    linear-gradient(165deg, #ebe3d7 0%, #d2c6b6 40%, #e8e0d4 100%);
-  background-attachment: scroll;
-}
-
-html.glass-look .glass-look,
-.glass-look {
+/* —— Unified travel atmosphere (public site) —— */
+body:has(.site-shell) {
   background: transparent;
 }
 
-html.glass-look header,
-.glass-look header {
-  background: color-mix(in srgb, var(--accent) 82%, transparent) !important;
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  border-bottom-color: var(--glass-stroke) !important;
-  box-shadow:
-    0 1px 0 color-mix(in srgb, #fff 55%, transparent),
-    0 8px 24px color-mix(in srgb, #000 5%, transparent);
+.site-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-html.glass-look footer,
-.glass-look footer {
+.site-atmosphere > * {
+  position: absolute;
+  inset: 0;
+}
+
+.site-atmosphere__base {
+  background: linear-gradient(
+    180deg,
+    #eef4f8 0%,
+    #f3ebe2 38%,
+    #eadfce 68%,
+    #e2d4c3 100%
+  );
+}
+
+.site-atmosphere__sky {
+  background:
+    radial-gradient(ellipse 90% 55% at 12% -5%, color-mix(in srgb, #b8d4e8 55%, transparent), transparent 58%),
+    radial-gradient(ellipse 70% 45% at 88% 8%, color-mix(in srgb, var(--primary) 22%, #fff), transparent 52%),
+    linear-gradient(175deg, color-mix(in srgb, #dceaf4 40%, transparent) 0%, transparent 42%);
+}
+
+.site-atmosphere__horizon {
+  background:
+    radial-gradient(ellipse 120% 55% at 50% 92%, color-mix(in srgb, var(--primary) 38%, #f5dcc8), transparent 62%),
+    radial-gradient(ellipse 80% 40% at 72% 88%, color-mix(in srgb, var(--secondary) 28%, transparent), transparent 55%),
+    radial-gradient(ellipse 60% 35% at 28% 90%, color-mix(in srgb, #fff 45%, var(--accent)), transparent 50%);
+  opacity: 0.95;
+}
+
+.site-atmosphere__peaks {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 420' preserveAspectRatio='none'%3E%3Cpath fill='%23a8755a' fill-opacity='0.14' d='M0,280 L120,250 L240,268 L380,210 L520,248 L660,190 L800,230 L940,175 L1080,215 L1220,185 L1360,225 L1440,200 L1440,420 L0,420 Z'/%3E%3Cpath fill='%23cb9274' fill-opacity='0.2' d='M0,310 L100,295 L220,305 L360,270 L500,290 L640,255 L780,285 L920,250 L1060,278 L1200,260 L1340,288 L1440,270 L1440,420 L0,420 Z'/%3E%3Cpath fill='%238a6b52' fill-opacity='0.12' d='M0,340 L160,325 L320,335 L480,315 L640,330 L800,318 L960,332 L1120,320 L1280,338 L1440,328 L1440,420 L0,420 Z'/%3E%3C/svg%3E")
+      bottom center / 100% min(42vh, 420px) no-repeat;
+}
+
+.site-atmosphere__contours {
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cellipse cx='140' cy='140' rx='118' ry='88' fill='none' stroke='%23a8755a' stroke-width='1'/%3E%3Cellipse cx='140' cy='140' rx='92' ry='68' fill='none' stroke='%23a8755a' stroke-width='1'/%3E%3Cellipse cx='140' cy='140' rx='66' ry='48' fill='none' stroke='%23a8755a' stroke-width='1'/%3E%3Cellipse cx='140' cy='140' rx='40' ry='28' fill='none' stroke='%23a8755a' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 280px 280px;
+  mask-image: linear-gradient(180deg, transparent 0%, black 18%, black 72%, transparent 100%);
+}
+
+.site-atmosphere__grain {
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-atmosphere__horizon {
+    animation: atmosphere-glow 18s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes atmosphere-glow {
+  0% {
+    opacity: 0.88;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+
+/* Public header — frosted glass over the atmosphere */
+.site-header {
+  background: color-mix(in srgb, #fff 42%, transparent) !important;
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border-bottom-color: color-mix(in srgb, #fff 52%, var(--border)) !important;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 68%, transparent) inset,
+    0 10px 36px color-mix(in srgb, #000 6%, transparent);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .site-header {
+    background: color-mix(in srgb, var(--accent) 92%, #fff) !important;
+  }
+}
+
+.site-footer {
+  background: color-mix(in srgb, #fff 55%, transparent);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-top-color: color-mix(in srgb, #fff 48%, var(--border)) !important;
+  box-shadow: 0 -1px 0 color-mix(in srgb, #fff 55%, transparent) inset;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .site-footer {
+    background: color-mix(in srgb, var(--accent) 88%, #fff) !important;
+  }
+}
+
+/* —— Site-wide frosted glass surfaces (Admin → Settings → Glassy look) —— */
+html.glass-look,
+.glass-look {
+  --glass-fill: color-mix(in srgb, #ffffff 68%, transparent);
+  --glass-fill-strong: color-mix(in srgb, #ffffff 82%, transparent);
+  --glass-stroke: color-mix(in srgb, #ffffff 58%, rgba(140, 120, 100, 0.32));
+  --glass-blur: 20px;
+  --glass-saturate: 165%;
+  --background: transparent;
+  --card: color-mix(in srgb, #ffffff 78%, transparent);
+  --muted: color-mix(in srgb, #efe6d9 72%, transparent);
+  --border: color-mix(in srgb, #d9cfc2 65%, #fff);
+}
+
+html.glass-look .site-shell,
+.glass-look.site-shell,
+html.glass-look .glass-look {
+  background: transparent;
+}
+
+html.glass-look .site-header,
+.glass-look .site-header {
+  background: color-mix(in srgb, #fff 32%, var(--accent)) !important;
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  border-bottom-color: var(--glass-stroke) !important;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, #fff 72%, transparent) inset,
+    0 12px 40px color-mix(in srgb, #000 7%, transparent);
+}
+
+html.glass-look .site-footer,
+.glass-look .site-footer {
   background: var(--glass-fill-strong) !important;
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
@@ -448,11 +547,13 @@ html.glass-look footer,
 
 html.glass-look .bg-card,
 html.glass-look .bg-background,
-html.glass-look [class*="bg-muted"],
+html.glass-look .glass-surface,
 .glass-look .bg-card,
 .glass-look .bg-background,
-.glass-look [class*="bg-muted"] {
+.glass-look .glass-surface {
   background-color: var(--glass-fill-strong) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
 html.glass-look .rounded-3xl:not(.bg-primary),
@@ -540,14 +641,18 @@ html.glass-look .bg-primary,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.glass-look header,
-  html.glass-look footer,
+  .site-atmosphere__horizon {
+    animation: none;
+  }
+
+  html.glass-look .site-header,
+  html.glass-look .site-footer,
   html.glass-look .bg-card,
-  .glass-look header,
-  .glass-look footer,
+  .glass-look .site-header,
+  .glass-look .site-footer,
   .glass-look .bg-card {
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 }
 

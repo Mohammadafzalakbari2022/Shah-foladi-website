@@ -183,7 +183,7 @@ export default async function HomePage({
       </section>
 
       {gallery.length > 0 && (
-        <section className="bg-muted/30 py-14 md:py-16">
+        <section className="py-14 md:py-16">
           <div className="mx-auto max-w-7xl px-4 md:px-6">
             <ScrollReveal>
               <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
@@ -238,7 +238,7 @@ export default async function HomePage({
         </section>
       )}
 
-      <section className="bg-muted/30 py-14 md:py-16">
+      <section className="py-14 md:py-16">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <ScrollReveal>
             <div className="flex max-w-3xl items-start gap-5">
@@ -330,7 +330,7 @@ export default async function HomePage({
         </section>
       )}
 
-      <section className="bg-muted/30 py-14 md:py-16">
+      <section className="py-14 md:py-16">
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-start">
             <ScrollReveal>
@@ -384,7 +384,7 @@ export default async function HomePage({
 
       <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16 deferred-section">
         <ScrollReveal>
-          <div className="rounded-[2rem] border border-border bg-muted/20 px-8 py-10 md:px-12">
+          <div className="rounded-[2rem] border border-border bg-card/80 px-8 py-10 backdrop-blur-sm md:px-12">
             <h2 className="text-2xl font-semibold tracking-tight">{t("social.connectTitle")}</h2>
             <p className="mt-2 max-w-2xl text-muted-foreground">{t("social.connectBody")}</p>
             <SocialLinks settings={settings} className="mt-6" />

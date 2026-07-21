@@ -110,7 +110,7 @@ export function SiteHeader({
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 border-b border-border/70 bg-[color-mix(in_srgb,var(--accent)_96%,transparent)] backdrop-blur transition-transform duration-300 ease-out",
+        "site-header sticky top-0 z-50 border-b transition-transform duration-300 ease-out",
         headerHidden && !open ? "-translate-y-full" : "translate-y-0",
       )}
     >

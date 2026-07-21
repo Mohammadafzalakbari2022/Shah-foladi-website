@@ -51,7 +51,7 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
   ] as const;
 
   return (
-    <footer className="mt-auto border-t border-border bg-muted/30">
+    <footer className="site-footer mt-auto border-t">
       <div className="mx-auto max-w-7xl px-4 pt-10 pb-4 md:px-6">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-5">
           <div className="col-span-2 space-y-3 lg:col-span-1">
