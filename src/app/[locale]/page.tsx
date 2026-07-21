@@ -27,8 +27,6 @@ import { GalleryMosaic } from "@/components/gallery-mosaic";
 import { ServiceCard } from "@/components/service-card";
 import { ReviewAvatar } from "@/components/review-avatar";
 import { StarRating } from "@/components/star-rating";
-import { MapPinPulse } from "@/components/animations/map-pin-pulse";
-
 const ReviewForm = dynamic(
   () => import("@/components/review-form").then((m) => ({ default: m.ReviewForm })),
   {
@@ -122,7 +120,7 @@ export default async function HomePage({
 
   /*
     Homepage flow (conversion → credibility → visuals → support):
-    Hero → trust → packages → why us → gallery → services → about → reviews → FAQ → social → CTA
+    Hero → packages → why us → gallery → services → about → reviews → FAQ → social → CTA
   */
   return (
     <div>
@@ -132,19 +130,6 @@ export default async function HomePage({
         fallbackPrimaryCta={t("hero.ctaPrimary")}
         fallbackSecondaryCta={t("hero.ctaSecondary")}
       />
-
-      <section className="border-b border-border bg-muted/40">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-2 px-4 py-3 text-center text-sm text-muted-foreground md:px-6">
-          <span className="inline-flex items-center gap-2">
-            <MapPinPulse className="h-8 w-8 scale-90" />
-            {t("sections.trustLocal")}
-          </span>
-          <span className="hidden text-border sm:inline">|</span>
-          <span>{t("sections.trustCustom")}</span>
-          <span className="hidden text-border sm:inline">|</span>
-          <span>{t("sections.trustSupport")}</span>
-        </div>
-      </section>
 
       <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16 deferred-section">
         <ScrollReveal>
@@ -355,7 +340,7 @@ export default async function HomePage({
               <h2 className="text-3xl font-semibold tracking-tight">{t("reviews.sectionTitle")}</h2>
               <p className="mt-3 max-w-xl text-muted-foreground">{t("reviews.sectionSubtitle")}</p>
             </ScrollReveal>
-            <ScrollReveal delay={80}>
+            <ScrollReveal delay={50}>
               <ReviewForm />
             </ScrollReveal>
           </div>

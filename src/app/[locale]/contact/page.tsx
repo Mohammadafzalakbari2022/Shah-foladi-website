@@ -36,7 +36,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         <p className="mt-4 text-muted-foreground">{t("subtitle")}</p>
       </ScrollReveal>
 
-      <ScrollReveal delay={60} variant="scale">
+      <ScrollReveal delay={40} variant="scale">
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
           <a
             href={`https://wa.me/${wa}`}
@@ -59,7 +59,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         </div>
       </ScrollReveal>
 
-      <ScrollReveal delay={120} variant="slide">
+      <ScrollReveal delay={70} variant="slide">
         <p className="mt-8 text-sm font-medium text-muted-foreground">{t("otherWays")}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {settings.phone && (
@@ -103,7 +103,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         </div>
       </ScrollReveal>
 
-      <ScrollReveal delay={160} variant="rise">
+      <ScrollReveal delay={90} variant="rise">
         <div className="mt-8 rounded-2xl border border-border bg-muted/20 p-5">
           <p className="text-sm font-medium">{tSocial("connectTitle")}</p>
           <p className="mt-1 text-sm text-muted-foreground">{tSocial("connectBody")}</p>
@@ -111,7 +111,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
         </div>
       </ScrollReveal>
 
-      <ScrollReveal delay={200} variant="scale">
+      <ScrollReveal delay={110} variant="scale">
         <div className="mt-10">
           <h2 className="mb-4 text-xl font-semibold">{t("formTitle")}</h2>
           <ContactForm />

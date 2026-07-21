@@ -59,7 +59,7 @@ export function UpcomingToursBrowser({
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
           {filtered.map((tour, i) => (
-            <ScrollReveal key={tour.slug} delay={i * 60}>
+            <ScrollReveal key={tour.slug} delay={i * 40}>
               <article className="rounded-3xl border border-border bg-card p-6">
                 {tour.route_label ? (
                   <span className="rounded-full bg-secondary/15 px-3 py-1 text-xs font-medium text-secondary">

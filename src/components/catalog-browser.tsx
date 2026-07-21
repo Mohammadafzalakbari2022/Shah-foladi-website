@@ -213,7 +213,7 @@ function CatalogBrowserResults({
             {visible.map((item, i) => (
               <ScrollReveal
                 key={`${item.kind}-${item.slug}`}
-                delay={(i % 6) * 70}
+                delay={(i % 6) * 45}
                 variant={i % 3 === 0 ? "scale" : i % 3 === 1 ? "slide" : "rise"}
               >
                 <ContentCard

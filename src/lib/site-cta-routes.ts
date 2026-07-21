@@ -17,6 +17,8 @@ export const SITE_CTA_ROUTES = [
   { href: "/team", label: "Team" },
   { href: "/reviews", label: "Reviews" },
   { href: "/agreements", label: "Agreements" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
 ] as const;
 
 export type SiteCtaHref = (typeof SITE_CTA_ROUTES)[number]["href"];

@@ -18,7 +18,7 @@ export default async function AgreementsPage({ params }: { params: Promise<{ loc
       </ScrollReveal>
       <div className="mt-10 space-y-10">
         {docs.map((doc, i) => (
-          <ScrollReveal key={doc.doc_type} delay={i * 80}>
+          <ScrollReveal key={doc.doc_type} delay={i * 50}>
             <article className="rounded-2xl border border-border bg-card p-6 md:p-8">
               <h2 className="text-xl font-semibold">{localizedField(doc, locale, "title")}</h2>
               <div className="prose prose-sm mt-4 max-w-none whitespace-pre-wrap text-muted-foreground">

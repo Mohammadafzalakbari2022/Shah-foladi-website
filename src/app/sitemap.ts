@@ -18,6 +18,8 @@ const staticPaths = [
   "/contact",
   "/book",
   "/agreements",
+  "/privacy",
+  "/terms",
 ];
 
 function entry(

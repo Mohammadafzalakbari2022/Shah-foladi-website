@@ -31,7 +31,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
       </ScrollReveal>
       <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {items.map((item, i) => (
-          <ScrollReveal key={String(item.slug)} delay={i * 60}>
+          <ScrollReveal key={String(item.slug)} delay={i * 40}>
             <ServiceCard
               slug={String(item.slug)}
               title={localizedField(item as never, locale, "title")}

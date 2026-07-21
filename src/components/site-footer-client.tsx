@@ -3,14 +3,25 @@
 import type { SiteSettings } from "@/lib/site-settings";
 import { FooterContactLinks, SocialLinks } from "@/components/social-links";
 import { PwaInstallButton } from "@/components/pwa-install-button";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/config";
+
+function localizedAddress(settings: SiteSettings, locale: Locale) {
+  if (locale === "dari") return settings.address_dari ?? settings.address_en;
+  if (locale === "ps") return settings.address_pashto ?? settings.address_en;
+  return settings.address_en;
+}
 
 export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
+  const locale = useLocale() as Locale;
   const t = useTranslations("footer");
   const tBrand = useTranslations();
   const tNav = useTranslations("nav");
   const tContact = useTranslations("contact");
+  const year = new Date().getFullYear();
+  const address = localizedAddress(settings, locale);
+
   const officialEmails = [
     { address: "info@shahfoladi.com", label: t("emailInfo") },
     { address: "support@shahfoladi.com", label: t("emailSupport") },
@@ -34,6 +45,7 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
     { href: "/gallery", label: tNav("gallery") },
     { href: "/blog", label: tNav("articles") },
     { href: "/faq", label: tNav("faq") },
+    { href: "/agreements", label: t("legalAgreements") },
     { href: "/contact", label: tNav("contact") },
     { href: "/book", label: tNav("book") },
   ] as const;
@@ -41,13 +53,16 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
   return (
     <footer className="mt-auto border-t border-border bg-muted/30">
       <div className="mx-auto max-w-7xl px-4 pt-10 pb-4 md:px-6">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-5">
-          <div className="lg:col-span-1">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-5">
+          <div className="col-span-2 space-y-3 lg:col-span-1">
             <p className="font-display text-lg font-semibold tracking-tight">{tBrand("brand")}</p>
-            <p className="mt-1 max-w-md text-sm text-muted-foreground">{t("agencyLine")}</p>
-            <p className="mt-4 text-xs text-muted-foreground">
-              © {new Date().getFullYear()} Shah Foladi. {t("rights")}
-            </p>
+            <p className="max-w-md text-sm text-muted-foreground">{t("agencyLine")}</p>
+            {address ? <p className="text-sm text-muted-foreground">{address}</p> : null}
+            {settings.phone ? (
+              <a href={`tel:${settings.phone}`} className="block text-sm hover:text-primary hover:underline">
+                {settings.phone}
+              </a>
+            ) : null}
           </div>
 
           <div>
@@ -76,9 +91,9 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
             </ul>
           </div>
 
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("officialEmails")}</p>
-            <ul className="mt-3 space-y-2.5">
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
               {officialEmails.map((item) => (
                 <li key={item.address}>
                   <a href={`mailto:${item.address}`} className="block text-xs hover:text-primary hover:underline">
@@ -90,7 +105,7 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
             </ul>
           </div>
 
-          <div className="space-y-3">
+          <div className="col-span-2 space-y-3 lg:col-span-1">
             <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{t("followUs")}</p>
             <SocialLinks settings={settings} />
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -106,8 +121,29 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
           </div>
         </div>
 
-        {/* Install CTA pinned to the absolute bottom of the footer */}
-        <div className="mt-10 border-t border-border pt-5 pb-2">
+        <div className="mt-10 border-t border-border pt-6">
+          <div className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+            <p>{t("copyright", { year })}</p>
+            <p>{t("trademark")}</p>
+            <p>{t("disclaimer")}</p>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
+              <Link href="/privacy" className="hover:text-primary hover:underline">
+                {t("privacyPolicy")}
+              </Link>
+              <Link href="/terms" className="hover:text-primary hover:underline">
+                {t("termsOfService")}
+              </Link>
+              <Link href="/agreements" className="hover:text-primary hover:underline">
+                {t("legalAgreements")}
+              </Link>
+              <Link href="/contact" className="hover:text-primary hover:underline">
+                {tNav("contact")}
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 border-t border-border pt-5 pb-2">
           <div className="mx-auto flex max-w-xl flex-col items-center gap-3 text-center sm:flex-row sm:justify-between sm:text-start">
             <div>
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type ScrollRevealProps = {
@@ -9,7 +9,7 @@ type ScrollRevealProps = {
   delay?: number;
   as?: "div" | "section" | "article";
   variant?: "rise" | "scale" | "slide";
-  /** When true, re-animate every time the block enters the viewport */
+  /** When false, animate only the first time the block enters the viewport */
   repeat?: boolean;
 };
 
@@ -19,7 +19,7 @@ export function ScrollReveal({
   delay = 0,
   as: Tag = "div",
   variant = "rise",
-  repeat = false,
+  repeat = true,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -41,7 +41,7 @@ export function ScrollReveal({
           el.classList.remove("scroll-reveal-visible");
         }
       },
-      { threshold: 0.14, rootMargin: "0px 0px -6% 0px" },
+      { threshold: 0.1, rootMargin: "0px 0px -4% 0px" },
     );
 
     observer.observe(el);
@@ -52,7 +52,7 @@ export function ScrollReveal({
     <Tag
       ref={ref as never}
       className={cn("scroll-reveal", `scroll-reveal-${variant}`, className)}
-      style={{ transitionDelay: `${delay}ms` }}
+      style={{ "--reveal-delay": `${delay}ms` } as CSSProperties}
     >
       {children}
     </Tag>

@@ -65,7 +65,7 @@ function PackageGridResults({
     <div className={className}>
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {visible.map((item, i) => (
-          <ScrollReveal key={item.slug} delay={(i % 6) * 70}>
+          <ScrollReveal key={item.slug} delay={(i % 6) * 45}>
             <ContentCard
               href={item.href}
               title={item.title}

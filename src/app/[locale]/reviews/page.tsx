@@ -37,7 +37,7 @@ export default async function ReviewsPage({ params }: { params: Promise<{ locale
       ) : (
         <div className="mt-12 grid gap-6 md:grid-cols-2">
           {reviews.map((item, i) => (
-            <ScrollReveal key={item.id} delay={Math.min(i, 8) * 40}>
+            <ScrollReveal key={item.id} delay={Math.min(i, 8) * 30}>
               <blockquote className="pressable rounded-3xl border border-border bg-card p-6">
                 <MessageSquareQuote className="mb-3 h-5 w-5 text-primary/50" aria-hidden />
                 <div className="flex items-center gap-3">
@@ -61,7 +61,7 @@ export default async function ReviewsPage({ params }: { params: Promise<{ locale
         </div>
       )}
 
-      <ScrollReveal delay={80}>
+      <ScrollReveal delay={50}>
         <p className="mt-12 text-center">
           <Link href="/" className="pressable text-sm font-medium text-primary hover:underline">
             {t("pages.reviewsBackHome")}
