@@ -18,6 +18,6 @@ export const LOGO_FRAME = {
   heightRem: 6,
   widthRem: 6.5,
   className: "h-[6rem] w-[6.5rem]",
-  /** Show the whole mark; no margin/padding; block avoids inline baseline gap */
-  imageClassName: "m-0 block h-full w-full p-0 object-contain object-center",
+  /** Bottom-align in frame so the mark sits flush above the search bar */
+  imageClassName: "m-0 block h-full w-full p-0 object-contain object-bottom",
 } as const;

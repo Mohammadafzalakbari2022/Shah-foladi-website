@@ -31,13 +31,22 @@ export function formatCatalogPriceAmount(
 
 /** e.g. "From $890" — returns null when admin has not set a price. */
 export function formatCatalogPriceLabel(
-  priceFrom: number | null | undefined,
+  priceFrom: unknown,
   currency: string | null | undefined,
   fromLabel: string,
   locale?: string,
 ): string | null {
-  if (priceFrom == null) return null;
-  return `${fromLabel} ${formatCatalogPriceAmount(priceFrom, catalogCurrency(currency), locale)}`;
+  const price =
+    typeof priceFrom === "number" && Number.isFinite(priceFrom) && priceFrom > 0
+      ? priceFrom
+      : typeof priceFrom === "string" && priceFrom.trim() !== ""
+        ? (() => {
+            const n = Number(priceFrom.trim());
+            return Number.isFinite(n) && n > 0 ? n : null;
+          })()
+        : null;
+  if (price == null) return null;
+  return `${fromLabel} ${formatCatalogPriceAmount(price, catalogCurrency(currency), locale)}`;
 }
 
 export function formatPackageCardMeta(opts: {

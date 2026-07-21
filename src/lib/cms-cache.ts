@@ -11,6 +11,7 @@ import { placeholderPackages } from "@/lib/content";
 import { mergePlaceholdersWithCatalogPrices } from "@/lib/catalog-price-display";
 import { devPlaceholdersEnabled } from "@/lib/dev-placeholders";
 import { resolveUpcomingTourPrices } from "@/lib/payments/catalog-price";
+import { parseCatalogPrice } from "@/lib/package-tiers";
 import { isUsableImageUrl } from "@/lib/cms-media";
 
 export type NavCatalog = {
@@ -308,8 +309,8 @@ async function fetchBookingOffers(): Promise<BookingOfferOption[]> {
         title_dari: p.title_dari,
         title_pashto: p.title_pashto,
         duration_days: p.duration_days,
-        price_from: p.price_from,
-        vip_price: p.vip_price,
+        price_from: parseCatalogPrice(p.price_from),
+        vip_price: parseCatalogPrice(p.vip_price),
         price_currency: p.price_currency ?? "USD",
         standard_includes: Array.isArray(p.standard_includes) ? (p.standard_includes as string[]) : null,
         vip_includes: Array.isArray(p.vip_includes) ? (p.vip_includes as string[]) : null,

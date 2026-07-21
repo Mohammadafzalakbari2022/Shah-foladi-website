@@ -6,6 +6,7 @@ import { formatCatalogPriceLabel } from "@/lib/catalog-price-display";
 import {
   hasVipTier,
   parseIncludesList,
+  parseCatalogPrice,
   tierIncludes,
   type PackageTier,
 } from "@/lib/package-tiers";
@@ -133,7 +134,7 @@ export function PackageTierCards({
     ? formatCatalogPriceLabel(pkg.vip_price, currency, tc("from"), locale)
     : null;
 
-  if (!showVip && standardItems.length === 0 && !pkg.price_from) {
+  if (!showVip && standardItems.length === 0 && parseCatalogPrice(pkg.price_from) == null) {
     return bookingMode ? <input type="hidden" name="package_tier" value="standard" /> : null;
   }
 

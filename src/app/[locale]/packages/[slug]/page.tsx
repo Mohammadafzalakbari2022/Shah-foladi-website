@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookingForm } from "@/components/booking-form";
 import { PackageTierCards } from "@/components/package-tier-cards";
-import { hasVipTier } from "@/lib/package-tiers";
+import { hasVipTier, parseCatalogPrice } from "@/lib/package-tiers";
 import { localizedField } from "@/lib/content";
 import { catalogCurrency, formatPackageCardMeta } from "@/lib/catalog-price-display";
 import { getCachedPackageDetail } from "@/lib/cms-pages";
@@ -80,8 +80,8 @@ export default async function PackageDetailPage({
 
   const includes = asStringArray(item.standard_includes ?? item.includes);
   const excludes = asStringArray(item.excludes);
-  const vipPrice = typeof item.vip_price === "number" ? item.vip_price : null;
-  const showTiers = includes.length > 0 || hasVipTier(vipPrice) || item.price_from != null;
+  const vipPrice = parseCatalogPrice(item.vip_price);
+  const showTiers = includes.length > 0 || hasVipTier(vipPrice) || parseCatalogPrice(item.price_from) != null;
   const travelStyle = (item.travel_style && typeof item.travel_style === "object"
     ? (item.travel_style as Record<string, string>)
     : {}) as Record<string, string>;
@@ -167,7 +167,7 @@ export default async function PackageDetailPage({
       )}
       <p className="mt-3 text-muted-foreground">
         {formatPackageCardMeta({
-          price_from: typeof item.price_from === "number" ? item.price_from : null,
+          price_from: parseCatalogPrice(item.price_from),
           price_currency: typeof item.price_currency === "string" ? item.price_currency : null,
           duration_days: typeof item.duration_days === "number" ? item.duration_days : null,
           fromLabel: t("common.from"),
@@ -224,7 +224,7 @@ export default async function PackageDetailPage({
               <PackageTierCards
                 className="mt-6"
                 pkg={{
-                  price_from: typeof item.price_from === "number" ? item.price_from : null,
+                  price_from: parseCatalogPrice(item.price_from),
                   vip_price: vipPrice,
                   price_currency: typeof item.price_currency === "string" ? item.price_currency : null,
                   standard_includes: item.standard_includes ?? item.includes,

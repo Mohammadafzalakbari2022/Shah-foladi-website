@@ -115,10 +115,10 @@ export function SiteHeader({
       )}
     >
       <div className={cn("mx-auto flex max-w-7xl flex-col px-3 pb-1 sm:px-4", HEADER_GAP)}>
-        <div className="flex justify-center">{brandMark}</div>
+        <div className="flex justify-center leading-none">{brandMark}</div>
         <HeaderSearch
           catalog={catalog}
-          className="w-full"
+          className="-mt-2 w-full"
           compact
           leading={
             <button

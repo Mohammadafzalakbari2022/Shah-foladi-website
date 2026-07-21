@@ -5,17 +5,29 @@ export function parseIncludesList(value: unknown): string[] {
   return value.map(String).map((s) => s.trim()).filter(Boolean);
 }
 
+/** Coerce Supabase numeric / Postgres decimal strings to a positive price. */
+export function parseCatalogPrice(value: unknown): number | null {
+  if (value == null || value === "") return null;
+  const n =
+    typeof value === "number"
+      ? value
+      : typeof value === "string"
+        ? Number(value.trim())
+        : NaN;
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
 export function hasVipTier(vipPrice: unknown): boolean {
-  return typeof vipPrice === "number" && Number.isFinite(vipPrice) && vipPrice > 0;
+  return parseCatalogPrice(vipPrice) != null;
 }
 
 export function tierPrice(
   tier: PackageTier,
-  standardPrice: number | null | undefined,
-  vipPrice: number | null | undefined,
+  standardPrice: unknown,
+  vipPrice: unknown,
 ): number | null {
-  if (tier === "vip" && hasVipTier(vipPrice)) return vipPrice ?? null;
-  return typeof standardPrice === "number" && standardPrice > 0 ? standardPrice : null;
+  if (tier === "vip") return parseCatalogPrice(vipPrice);
+  return parseCatalogPrice(standardPrice);
 }
 
 export function tierIncludes(

@@ -1,11 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { hasVipTier, parseIncludesList, tierIncludes, tierPrice, packageTierLabel } from "@/lib/package-tiers";
+import {
+  hasVipTier,
+  parseCatalogPrice,
+  parseIncludesList,
+  tierIncludes,
+  tierPrice,
+  packageTierLabel,
+} from "@/lib/package-tiers";
 
 describe("package-tiers", () => {
   it("detects VIP when price is positive", () => {
     expect(hasVipTier(1200)).toBe(true);
+    expect(hasVipTier("1498.00")).toBe(true);
     expect(hasVipTier(null)).toBe(false);
     expect(hasVipTier(0)).toBe(false);
+    expect(hasVipTier("")).toBe(false);
+  });
+
+  it("coerces Supabase numeric strings", () => {
+    expect(parseCatalogPrice("890.00")).toBe(890);
+    expect(parseCatalogPrice(1498)).toBe(1498);
+    expect(parseCatalogPrice(null)).toBeNull();
+    expect(parseCatalogPrice("abc")).toBeNull();
   });
 
   it("returns tier-specific includes with legacy fallback", () => {
@@ -20,7 +36,7 @@ describe("package-tiers", () => {
 
   it("resolves tier price", () => {
     expect(tierPrice("standard", 800, 1200)).toBe(800);
-    expect(tierPrice("vip", 800, 1200)).toBe(1200);
+    expect(tierPrice("vip", 800, "1200.00")).toBe(1200);
     expect(parseIncludesList(["a", ""])).toEqual(["a"]);
     expect(packageTierLabel("vip")).toBe("VIP");
     expect(packageTierLabel("standard")).toBe("Standard");
