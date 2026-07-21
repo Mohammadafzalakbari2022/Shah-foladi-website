@@ -17,10 +17,12 @@ function itemTitle(item: NavTourItem, locale: Locale) {
 function NavDropdown({
   label,
   active,
+  inline,
   children,
 }: {
   label: string;
   active?: boolean;
+  inline?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -40,7 +42,7 @@ function NavDropdown({
     <div ref={ref} className="relative">
       <button
         type="button"
-        className={cn("nav-trigger", active && "nav-trigger-active")}
+        className={cn("nav-trigger", inline && "nav-trigger--inline", active && "nav-trigger-active")}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
@@ -71,9 +73,11 @@ function DropdownLink({ href, children, onNavigate }: { href: string; children: 
 export function HeaderDesktopNav({
   packages,
   destinations,
+  inline = false,
 }: {
   packages: NavTourItem[];
   destinations: NavTourItem[];
+  inline?: boolean;
 }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
@@ -82,12 +86,25 @@ export function HeaderDesktopNav({
   const isActive = (prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
 
   return (
-    <nav className="hidden flex-wrap items-center justify-center gap-1 lg:flex" aria-label={t("nav.menu")}>
-      <Link href="/" className={cn("nav-trigger", pathname === "/" && "nav-trigger-active")}>
+    <nav
+      className={cn(
+        "items-center",
+        inline ? "hidden gap-0.5 lg:flex lg:flex-nowrap" : "hidden flex-wrap justify-center gap-1 lg:flex",
+      )}
+      aria-label={t("nav.menu")}
+    >
+      <Link
+        href="/"
+        className={cn("nav-trigger", inline && "nav-trigger--inline", pathname === "/" && "nav-trigger-active")}
+      >
         {t("nav.home")}
       </Link>
 
-      <NavDropdown label={t("nav.tours")} active={isActive("/packages") || isActive("/upcoming-tours")}>
+      <NavDropdown
+        label={t("nav.tours")}
+        inline={inline}
+        active={isActive("/packages") || isActive("/upcoming-tours")}
+      >
         {packages.slice(0, 8).map((pkg) => (
           <DropdownLink key={pkg.slug} href={`/packages/${pkg.slug}`}>
             {itemTitle(pkg, locale)}
@@ -97,7 +114,7 @@ export function HeaderDesktopNav({
         <DropdownLink href="/upcoming-tours">{t("nav.upcomingTours")} →</DropdownLink>
       </NavDropdown>
 
-      <NavDropdown label={t("nav.destinations")} active={isActive("/destinations")}>
+      <NavDropdown label={t("nav.destinations")} inline={inline} active={isActive("/destinations")}>
         {destinations.slice(0, 8).map((dest) => (
           <DropdownLink key={dest.slug} href={`/destinations/${dest.slug}`}>
             {itemTitle(dest, locale)}
@@ -106,17 +123,27 @@ export function HeaderDesktopNav({
         <DropdownLink href="/destinations">{t("nav.viewAllDestinations")} →</DropdownLink>
       </NavDropdown>
 
-      <Link href="/services" className={cn("nav-trigger", isActive("/services") && "nav-trigger-active")}>
+      <Link
+        href="/services"
+        className={cn("nav-trigger", inline && "nav-trigger--inline", isActive("/services") && "nav-trigger-active")}
+      >
         {t("nav.services")}
       </Link>
 
-      <NavDropdown label={t("nav.about")} active={isActive("/about") || isActive("/team") || isActive("/gallery")}>
+      <NavDropdown
+        label={t("nav.about")}
+        inline={inline}
+        active={isActive("/about") || isActive("/team") || isActive("/gallery")}
+      >
         <DropdownLink href="/about">{t("nav.aboutUs")}</DropdownLink>
         <DropdownLink href="/team">{t("nav.team")}</DropdownLink>
         <DropdownLink href="/gallery">{t("nav.gallery")}</DropdownLink>
       </NavDropdown>
 
-      <Link href="/contact" className={cn("nav-trigger", isActive("/contact") && "nav-trigger-active")}>
+      <Link
+        href="/contact"
+        className={cn("nav-trigger", inline && "nav-trigger--inline", isActive("/contact") && "nav-trigger-active")}
+      >
         {t("nav.contact")}
       </Link>
     </nav>

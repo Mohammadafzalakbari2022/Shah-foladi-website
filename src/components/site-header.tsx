@@ -19,8 +19,9 @@ function itemTitle(item: NavTourItem, locale: Locale) {
   return item.title_en;
 }
 
-/** Minimal gap between logo and search row */
-const HEADER_GAP = "gap-1";
+/** Compact header — logo scales via .site-header .brand-mark in globals.css */
+const LOGO_SLOT =
+  "flex shrink-0 justify-center leading-none lg:justify-start [&_.brand-mark_img]:object-center";
 
 function isCommercePath(pathname: string) {
   return (
@@ -130,18 +131,17 @@ export function SiteHeader({
         headerHidden && !open ? "-translate-y-full" : "translate-y-0",
       )}
     >
-      <div className={cn("mx-auto flex max-w-7xl flex-col px-3 pb-1 sm:px-4", HEADER_GAP)}>
-        <div className="flex justify-center leading-none">{brandMark}</div>
-        <HeaderDesktopNav packages={packages} destinations={destinations} />
+      <div className="mx-auto flex max-w-7xl flex-col gap-0 px-3 py-0.5 sm:px-4 lg:flex-row lg:items-center lg:gap-2 lg:py-1">
+        <div className={LOGO_SLOT}>{brandMark}</div>
         <HeaderSearch
           catalog={catalog}
-          className="-mt-1 w-full lg:-mt-2"
+          className="min-w-0 w-full lg:flex-1"
           compact
           leading={
             <button
               ref={toggleRef}
               type="button"
-              className="rounded-full p-1.5 transition hover:bg-muted lg:hidden"
+              className="rounded-full p-1 transition hover:bg-muted lg:hidden"
               aria-label={t("nav.menu")}
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
@@ -149,12 +149,13 @@ export function SiteHeader({
               {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           }
+          prefix={<HeaderDesktopNav inline packages={packages} destinations={destinations} />}
           trailing={
             <div className="flex shrink-0 items-center gap-0.5">
               <HeaderLanguageMenu compact />
               <Link
                 href="/book"
-                className="btn-primary rounded-full px-3 py-1 text-[11px] font-medium whitespace-nowrap sm:text-xs"
+                className="btn-primary rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap sm:px-3 sm:py-1 sm:text-xs"
               >
                 {t("nav.book")}
               </Link>

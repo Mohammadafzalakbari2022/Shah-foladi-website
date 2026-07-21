@@ -19,6 +19,7 @@ export function HeaderSearch({
   className,
   compact = false,
   leading,
+  prefix,
   trailing,
 }: {
   catalog: CatalogItem[];
@@ -26,6 +27,8 @@ export function HeaderSearch({
   compact?: boolean;
   /** e.g. hamburger menu — rendered inside the pill on the start side */
   leading?: ReactNode;
+  /** Desktop nav — rendered inside the pill before the search field */
+  prefix?: ReactNode;
   /** e.g. Book CTA — rendered inside the pill on the end side */
   trailing?: ReactNode;
 }) {
@@ -63,11 +66,17 @@ export function HeaderSearch({
           goToPackages();
         }}
         className={cn(
-          "flex items-center gap-1.5 rounded-full border border-border/80 bg-background/90",
-          compact ? "px-1.5 py-1" : "px-2 py-1.5",
+          "header-toolbar flex min-h-[2.125rem] items-center gap-1 rounded-full border border-border/80 bg-background/90",
+          compact ? "px-1.5 py-0.5" : "px-2 py-1.5",
         )}
       >
         {leading ? <div className="shrink-0">{leading}</div> : null}
+        {prefix ? (
+          <>
+            <div className="hidden min-w-0 shrink-0 lg:block">{prefix}</div>
+            <div className="hidden h-4 w-px shrink-0 bg-border/70 lg:block" aria-hidden />
+          </>
+        ) : null}
         <Search className={cn("shrink-0 text-muted-foreground", compact ? "h-3.5 w-3.5" : "h-4 w-4")} />
         <input
           value={query}
