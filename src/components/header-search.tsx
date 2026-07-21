@@ -66,43 +66,74 @@ export function HeaderSearch({
           goToPackages();
         }}
         className={cn(
-          "header-toolbar flex min-h-[2.125rem] items-center gap-1 rounded-full border border-border/80 bg-background/90",
-          compact ? "px-1.5 py-0.5" : "px-2 py-1.5",
+          "header-toolbar flex items-center gap-1 rounded-full border border-border/80 bg-background/90",
+          compact ? "px-1.5 py-1 lg:gap-1.5 lg:px-2 lg:py-1.5" : "px-2 py-1.5",
         )}
       >
         {leading ? <div className="shrink-0">{leading}</div> : null}
         {prefix ? (
           <>
-            <div className="hidden min-w-0 shrink-0 lg:block">{prefix}</div>
-            <div className="hidden h-4 w-px shrink-0 bg-border/70 lg:block" aria-hidden />
+            <div className="header-toolbar__nav hidden min-w-0 shrink-0 lg:block">{prefix}</div>
+            <div className="hidden h-5 w-px shrink-0 bg-border/70 lg:block" aria-hidden />
           </>
         ) : null}
-        <Search className={cn("shrink-0 text-muted-foreground", compact ? "h-3.5 w-3.5" : "h-4 w-4")} />
-        <input
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          placeholder={t("search.placeholder")}
-          className={cn(
-            "min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground",
-            compact ? "text-xs" : "text-sm",
-          )}
-          aria-label={t("search.placeholder")}
-        />
-        {query ? (
-          <button
-            type="button"
-            className="rounded-full p-0.5 text-muted-foreground hover:bg-muted"
-            onClick={() => setQuery("")}
-            aria-label={t("search.clear")}
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-        ) : null}
-        {trailing ? <div className="shrink-0">{trailing}</div> : null}
+
+        {/* Mobile: flat search row inside toolbar */}
+        <div className="flex min-w-0 flex-1 items-center gap-1 lg:hidden">
+          <Search className={cn("shrink-0 text-muted-foreground", compact ? "h-3.5 w-3.5" : "h-4 w-4")} />
+          <input
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setOpen(true);
+            }}
+            onFocus={() => setOpen(true)}
+            placeholder={t("search.placeholder")}
+            className={cn(
+              "min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground",
+              compact ? "text-xs" : "text-sm",
+            )}
+            aria-label={t("search.placeholder")}
+          />
+          {query ? (
+            <button
+              type="button"
+              className="rounded-full p-0.5 text-muted-foreground hover:bg-muted"
+              onClick={() => setQuery("")}
+              aria-label={t("search.clear")}
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          ) : null}
+        </div>
+
+        {/* Desktop: nested rounded search field */}
+        <div className="header-search-field hidden min-w-[8rem] flex-1 items-center gap-1.5 lg:flex">
+          <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+          <input
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setOpen(true);
+            }}
+            onFocus={() => setOpen(true)}
+            placeholder={t("search.placeholder")}
+            className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            aria-label={t("search.placeholder")}
+          />
+          {query ? (
+            <button
+              type="button"
+              className="rounded-full p-0.5 text-muted-foreground hover:bg-background/80"
+              onClick={() => setQuery("")}
+              aria-label={t("search.clear")}
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          ) : null}
+        </div>
+
+        {trailing ? <div className="header-toolbar__actions shrink-0">{trailing}</div> : null}
       </form>
 
       {open && query.trim() && (

@@ -147,11 +147,11 @@ export function SiteHeader({
           }
           prefix={<HeaderDesktopNav inline packages={packages} destinations={destinations} />}
           trailing={
-            <div className="flex shrink-0 items-center gap-0.5">
+            <div className="flex shrink-0 items-center gap-1 lg:gap-1.5">
               <HeaderLanguageMenu compact />
               <Link
                 href="/book"
-                className="btn-primary rounded-full px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap sm:px-3 sm:py-1 sm:text-xs"
+                className="btn-primary rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap lg:px-4 lg:py-1.5 lg:text-xs"
               >
                 {t("nav.book")}
               </Link>

@@ -149,49 +149,118 @@ button.btn-secondary:hover {
   border-color: #ffffff;
 }
 
-/* Brand logo — gentle travel-agency motion */
+/* Brand logo — looping glow + shimmer (auto-play) */
 .brand-mark {
   position: relative;
+  z-index: 0;
+  overflow: visible;
+  isolation: isolate;
   transition:
     transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1),
     filter 0.35s ease;
 }
 
+.brand-mark::before,
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: 9999px;
+}
+
+/* Pulsing terracotta halo */
+.brand-mark::before {
+  inset: -10px;
+  z-index: -2;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--primary) 42%, transparent) 0%,
+    color-mix(in srgb, var(--primary) 18%, transparent) 45%,
+    transparent 72%
+  );
+  animation: brandMarkHalo 3.2s ease-in-out infinite;
+}
+
+/* Ring pulse */
+.brand-mark::after {
+  inset: -5px;
+  z-index: -1;
+  border: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  box-shadow:
+    0 0 0 0 color-mix(in srgb, var(--primary) 28%, transparent),
+    0 0 18px color-mix(in srgb, var(--primary) 22%, transparent);
+  animation: brandMarkRing 3.2s ease-in-out infinite;
+}
+
 .brand-mark img {
+  position: relative;
+  z-index: 1;
   transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .brand-mark {
-    animation: brandMarkFloat 5s ease-in-out infinite;
+  .brand-mark img {
+    animation: brandMarkShimmer 4.5s ease-in-out infinite;
   }
 }
 
 .brand-mark:hover {
-  transform: scale(1.04);
-  filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--primary) 28%, transparent));
+  transform: scale(1.05);
+  filter: drop-shadow(0 8px 22px color-mix(in srgb, var(--primary) 38%, transparent));
 }
 
 .brand-mark:hover img {
-  transform: translateY(-2px) scale(1.02);
+  transform: translateY(-2px) scale(1.03);
 }
 
 .brand-mark:active {
   transform: scale(0.98);
 }
 
-@keyframes brandMarkFloat {
+@keyframes brandMarkHalo {
   0%,
   100% {
-    transform: translateY(0);
+    opacity: 0.45;
+    transform: scale(0.88);
   }
   50% {
-    transform: translateY(-3px);
+    opacity: 1;
+    transform: scale(1.14);
+  }
+}
+
+@keyframes brandMarkRing {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.94);
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--primary) 20%, transparent),
+      0 0 10px color-mix(in srgb, var(--primary) 15%, transparent);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, var(--primary) 12%, transparent),
+      0 0 24px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+}
+
+@keyframes brandMarkShimmer {
+  0%,
+  100% {
+    filter: brightness(1) saturate(1);
+  }
+  50% {
+    filter: brightness(1.08) saturate(1.12);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-mark {
+  .brand-mark::before,
+  .brand-mark::after,
+  .brand-mark img {
     animation: none;
   }
 }
@@ -554,6 +623,51 @@ body:has(.site-shell) {
   min-height: 2.125rem;
 }
 
+@media (min-width: 1024px) {
+  .header-toolbar {
+    min-height: 2.875rem;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+  }
+
+  .header-toolbar__nav {
+    display: flex;
+    align-items: center;
+  }
+
+  .header-toolbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .header-toolbar__actions button.rounded-full {
+    height: 2.125rem;
+    width: 2.125rem;
+  }
+
+  .header-search-field {
+    border-radius: 9999px;
+    border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+    background: color-mix(in srgb, var(--muted) 45%, var(--background));
+    padding: 0.45rem 0.85rem;
+    min-height: 2.125rem;
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 65%, transparent);
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .header-search-field:focus-within {
+    border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+    background: color-mix(in srgb, #fff 88%, var(--muted));
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #fff 75%, transparent),
+      0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+  }
+}
+
 .nav-trigger--inline {
   border: none;
   background: transparent;
@@ -566,20 +680,34 @@ body:has(.site-shell) {
   white-space: nowrap;
 }
 
+@media (min-width: 1024px) {
+  .nav-trigger--inline {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.125rem;
+    padding: 0.4rem 0.7rem;
+    font-size: 12px;
+    line-height: 1.2;
+    border-radius: 9999px;
+    border: 1px solid transparent;
+  }
+}
+
 @media (min-width: 1280px) {
   .nav-trigger--inline {
-    padding: 0.2rem 0.45rem;
-    font-size: 11.5px;
+    padding: 0.45rem 0.8rem;
+    font-size: 12.5px;
   }
 }
 
 .nav-trigger--inline:hover {
   background: color-mix(in srgb, var(--primary) 10%, transparent);
-  border-color: transparent;
+  border-color: color-mix(in srgb, var(--primary) 18%, transparent);
 }
 
 .nav-trigger--inline.nav-trigger-active {
-  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  background: color-mix(in srgb, var(--primary) 16%, var(--background));
+  border-color: color-mix(in srgb, var(--primary) 32%, transparent);
   color: var(--primary);
 }
 

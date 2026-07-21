@@ -87,10 +87,10 @@ export function HeaderDesktopNav({
 
   return (
     <nav
-      className={cn(
-        "items-center",
-        inline ? "hidden gap-0.5 lg:flex lg:flex-nowrap" : "hidden flex-wrap justify-center gap-1 lg:flex",
-      )}
+        className={cn(
+          "inline-flex items-center gap-0.5",
+          inline ? "hidden gap-0.5 lg:flex lg:flex-nowrap" : "hidden flex-wrap justify-center gap-1 lg:flex",
+        )}
       aria-label={t("nav.menu")}
     >
       <Link
