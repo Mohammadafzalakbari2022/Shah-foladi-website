@@ -7,6 +7,7 @@ import { ScrollReveal } from "@/components/scroll-reveal";
 import { filterCatalog, type CatalogItem } from "@/lib/catalog-search";
 import { formatCatalogPriceLabel } from "@/lib/catalog-price-display";
 import type { Locale } from "@/i18n/config";
+import { interpolate } from "@/lib/i18n-format";
 
 function titleFor(item: CatalogItem, locale: Locale) {
   if (locale === "dari" && item.title_dari) return item.title_dari;
@@ -50,7 +51,7 @@ export function UpcomingToursBrowser({
         />
       </label>
 
-      <p className="mb-6 text-sm text-muted-foreground">{t("search.resultsCount", { count: filtered.length })}</p>
+      <p className="mb-6 text-sm text-muted-foreground">{interpolate(t.raw("search.resultsCount"), { count: filtered.length })}</p>
 
       {filtered.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-border px-6 py-16 text-center text-muted-foreground">

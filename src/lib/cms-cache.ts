@@ -13,6 +13,7 @@ import { devPlaceholdersEnabled } from "@/lib/dev-placeholders";
 import { resolveUpcomingTourPrices } from "@/lib/payments/catalog-price";
 import { parseCatalogPrice } from "@/lib/package-tiers";
 import { isUsableImageUrl } from "@/lib/cms-media";
+import { toUrlSlug } from "@/lib/slug";
 
 export type NavCatalog = {
   packages: NavTourItem[];
@@ -49,21 +50,33 @@ async function fetchNavCatalog(): Promise<NavCatalog> {
 
     const packages: NavTourItem[] = (packageRows ?? []).map((row) => ({
       slug: row.slug,
+      href: `/packages/${toUrlSlug(row.slug)}`,
       title_en: row.title_en,
       title_dari: row.title_dari,
       title_pashto: row.title_pashto,
       summary_en: row.summary_en,
+      summary_dari: row.summary_dari,
+      summary_pashto: row.summary_pashto,
       route_label: row.route_label,
+      duration_days: row.duration_days,
+      price_from: row.price_from,
+      price_currency: row.price_currency ?? "USD",
     }));
     const upcoming: NavTourItem[] = (upcomingRows ?? []).map((row) => ({
       slug: row.slug,
+      href: "/upcoming-tours",
       title_en: row.title_en,
       title_dari: row.title_dari,
       title_pashto: row.title_pashto,
       summary_en: row.summary_en,
+      summary_dari: row.summary_dari,
+      summary_pashto: row.summary_pashto,
+      route_label: row.badge,
+      duration_days: row.days,
     }));
     const destinations: NavTourItem[] = (destinationRows ?? []).map((row) => ({
       slug: row.slug,
+      href: `/destinations/${toUrlSlug(row.slug)}`,
       title_en: row.title_en,
       title_dari: row.title_dari,
       title_pashto: row.title_pashto,
@@ -83,7 +96,7 @@ async function fetchNavCatalog(): Promise<NavCatalog> {
           summary_en: row.summary_en,
           summary_dari: row.summary_dari,
           summary_pashto: row.summary_pashto,
-          href: `/packages/${row.slug}`,
+          href: `/packages/${toUrlSlug(row.slug)}`,
           price_from: row.price_from,
           price_currency: row.price_currency ?? "USD",
           duration_days: row.duration_days,
@@ -117,7 +130,7 @@ async function fetchNavCatalog(): Promise<NavCatalog> {
           title_dari: row.title_dari,
           title_pashto: row.title_pashto,
           summary_en: row.summary_en,
-          href: `/destinations/${row.slug}`,
+          href: `/destinations/${toUrlSlug(row.slug)}`,
         }),
       ),
     ];

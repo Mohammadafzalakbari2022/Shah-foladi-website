@@ -1,13 +1,10 @@
 import { getResendFromAddress } from "@/lib/resend";
 import { getGuideLanguageLabel } from "@/lib/guide-languages";
+import { toUrlSlug } from "@/lib/slug";
 
+/** Admin-side slug cleaner — shares its rules with the public URL builder. */
 export function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_-]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+  return toUrlSlug(text);
 }
 
 export async function notifyAdminNewContact(payload: {

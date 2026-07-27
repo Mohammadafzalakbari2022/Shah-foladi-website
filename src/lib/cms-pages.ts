@@ -8,6 +8,8 @@ import { placeholderDestinations, placeholderPackages } from "@/lib/content";
 import { mergePlaceholdersWithCatalogPrices } from "@/lib/catalog-price-display";
 import { devPlaceholdersEnabled } from "@/lib/dev-placeholders";
 import { resolveUpcomingTourPrices } from "@/lib/payments/catalog-price";
+import { decodeSlugParam, findBySlug, slugKey, toUrlSlug } from "@/lib/slug";
+import { isUsableImageUrl } from "@/lib/cms-media";
 
 function wrapCached<T>(key: string, tags: CacheTag[], fn: () => Promise<T>) {
   const cached = unstable_cache(fn, [key], {
@@ -27,7 +29,7 @@ function packageRowToCatalogItem(row: Record<string, unknown>): CatalogItem {
     summary_en: (row.summary_en as string | null | undefined) ?? null,
     summary_dari: (row.summary_dari as string | null | undefined) ?? null,
     summary_pashto: (row.summary_pashto as string | null | undefined) ?? null,
-    href: `/packages/${row.slug}`,
+    href: `/packages/${toUrlSlug(row.slug)}`,
     image_url: (row.image_url as string | null | undefined) ?? null,
     price_from: (row.price_from as number | null | undefined) ?? null,
     price_currency: (row.price_currency as string | null | undefined) ?? "USD",
@@ -47,7 +49,7 @@ function destinationRowToCatalogItem(row: Record<string, unknown>): CatalogItem 
     summary_en: (row.summary_en as string | null | undefined) ?? null,
     summary_dari: (row.summary_dari as string | null | undefined) ?? null,
     summary_pashto: (row.summary_pashto as string | null | undefined) ?? null,
-    href: `/destinations/${row.slug}`,
+    href: `/destinations/${toUrlSlug(row.slug)}`,
     image_url: (row.image_url as string | null | undefined) ?? null,
   };
 }
@@ -168,6 +170,65 @@ async function fetchLegalDocuments() {
   }
 }
 
+/** One province inside a package, with its package-specific photo. */
+export type PackageProvince = {
+  slug: string;
+  title_en: string;
+  title_dari?: string | null;
+  title_pashto?: string | null;
+  image_url: string | null;
+  days: number | null;
+};
+
+const PROVINCE_DEST_FIELDS = "destinations(slug, title_en, title_dari, title_pashto, image_url)";
+
+/**
+ * Per-package province photos live in `package_destinations.image_url`. Until that
+ * migration is applied the column is missing, so retry without it rather than
+ * dropping the whole province list.
+ */
+async function fetchPackageProvinces(
+  supabase: ReturnType<typeof createPublicClient>,
+  packageId: unknown,
+): Promise<PackageProvince[]> {
+  const withImage = await supabase
+    .from("package_destinations")
+    .select(`days, sort_order, image_url, ${PROVINCE_DEST_FIELDS}`)
+    .eq("package_id", packageId)
+    .order("sort_order");
+
+  if (!withImage.error) return toPackageProvinces(withImage.data ?? []);
+
+  const { data } = await supabase
+    .from("package_destinations")
+    .select(`days, sort_order, ${PROVINCE_DEST_FIELDS}`)
+    .eq("package_id", packageId)
+    .order("sort_order");
+
+  return toPackageProvinces(data ?? []);
+}
+
+/** Prefers the package-specific photo, falling back to the destination's own image. */
+function toPackageProvinces(rows: Array<Record<string, unknown>>): PackageProvince[] {
+  return rows
+    .map((row): PackageProvince | null => {
+      const dest = row.destinations as Record<string, unknown> | null;
+      if (!dest) return null;
+      const packageImage = typeof row.image_url === "string" ? row.image_url : null;
+      const destImage = typeof dest.image_url === "string" ? dest.image_url : null;
+      const image = isUsableImageUrl(packageImage) ? packageImage : isUsableImageUrl(destImage) ? destImage : null;
+      return {
+        slug: String(dest.slug),
+        title_en: String(dest.title_en ?? ""),
+        title_dari: (dest.title_dari as string | null) ?? null,
+        title_pashto: (dest.title_pashto as string | null) ?? null,
+        image_url: image,
+        days: typeof row.days === "number" ? row.days : null,
+      };
+    })
+    .filter((row): row is PackageProvince => row !== null);
+}
+
 export type PackageDayRow = {
   day_number: number;
   title_en: string;
@@ -179,31 +240,55 @@ export type PackageDayRow = {
   overnight_location?: string | null;
 };
 
+/**
+ * Route params arrive percent-encoded and admin slugs may not be URL-clean, so an
+ * exact match can miss a row that exists. Fall back to matching every published
+ * slug on its normalized key before giving up and rendering a 404.
+ */
+async function findPublishedRowBySlug(
+  supabase: ReturnType<typeof createPublicClient>,
+  table: "packages" | "destinations" | "blog_posts",
+  slug: string,
+) {
+  const decoded = decodeSlugParam(slug);
+  const { data: exact } = await supabase
+    .from(table)
+    .select("*")
+    .eq("slug", decoded)
+    .eq("is_published", true)
+    .limit(1);
+  if (exact?.length) return exact[0] as Record<string, unknown>;
+
+  const { data: candidates } = await supabase.from(table).select("*").eq("is_published", true);
+  return findBySlug((candidates ?? []) as Array<Record<string, unknown>>, slug);
+}
+
 async function fetchPackageDetail(slug: string) {
   try {
     const supabase = createPublicClient();
-    const { data } = await supabase.from("packages").select("*").eq("slug", slug).eq("is_published", true).maybeSingle();
+    const data = await findPublishedRowBySlug(supabase, "packages", slug);
     if (data) {
-      const { data: dayRows } = await supabase
-        .from("package_days")
-        .select("*")
-        .eq("package_id", data.id)
-        .order("day_number");
+      const [{ data: dayRows }, provinces] = await Promise.all([
+        supabase.from("package_days").select("*").eq("package_id", data.id).order("day_number"),
+        fetchPackageProvinces(supabase, data.id),
+      ]);
+
       return {
         item: data as Record<string, unknown>,
         days: (dayRows ?? []) as PackageDayRow[],
+        provinces,
       };
     }
 
     if (!devPlaceholdersEnabled()) return null;
 
-    const placeholder = placeholderPackages.find((p) => p.slug === slug);
+    const placeholder = findBySlug(placeholderPackages, slug);
     if (!placeholder) return null;
 
     const { data: priceRow } = await supabase
       .from("packages")
       .select("price_from, price_currency")
-      .eq("slug", slug)
+      .eq("slug", placeholder.slug)
       .eq("is_published", true)
       .maybeSingle();
 
@@ -213,12 +298,17 @@ async function fetchPackageDetail(slug: string) {
         ...(priceRow ?? {}),
       } as Record<string, unknown>,
       days: [] as PackageDayRow[],
+      provinces: [] as PackageProvince[],
     };
   } catch {
     if (!devPlaceholdersEnabled()) return null;
-    const placeholder = placeholderPackages.find((p) => p.slug === slug);
+    const placeholder = findBySlug(placeholderPackages, slug);
     return placeholder
-      ? { item: placeholder as Record<string, unknown>, days: [] as PackageDayRow[] }
+      ? {
+          item: placeholder as Record<string, unknown>,
+          days: [] as PackageDayRow[],
+          provinces: [] as PackageProvince[],
+        }
       : null;
   }
 }
@@ -226,31 +316,21 @@ async function fetchPackageDetail(slug: string) {
 async function fetchDestinationDetail(slug: string) {
   try {
     const supabase = createPublicClient();
-    const { data } = await supabase
-      .from("destinations")
-      .select("*")
-      .eq("slug", slug)
-      .eq("is_published", true)
-      .maybeSingle();
+    const data = await findPublishedRowBySlug(supabase, "destinations", slug);
     if (data) return data as Record<string, unknown>;
 
     if (!devPlaceholdersEnabled()) return null;
-    return (placeholderDestinations.find((d) => d.slug === slug) as Record<string, unknown> | undefined) ?? null;
+    return (findBySlug(placeholderDestinations, slug) as Record<string, unknown> | null) ?? null;
   } catch {
     if (!devPlaceholdersEnabled()) return null;
-    return (placeholderDestinations.find((d) => d.slug === slug) as Record<string, unknown> | undefined) ?? null;
+    return (findBySlug(placeholderDestinations, slug) as Record<string, unknown> | null) ?? null;
   }
 }
 
 async function fetchBlogPost(slug: string) {
   try {
     const supabase = createPublicClient();
-    const { data } = await supabase
-      .from("blog_posts")
-      .select("*")
-      .eq("slug", slug)
-      .eq("is_published", true)
-      .maybeSingle();
+    const data = await findPublishedRowBySlug(supabase, "blog_posts", slug);
     return (data as Record<string, unknown> | null) ?? null;
   } catch {
     return null;
@@ -312,7 +392,8 @@ export const getCachedPublishedReviews = wrapCached("cms-reviews-list", [CACHE_T
 export const getCachedGalleryImages = wrapCached("cms-gallery-list", [CACHE_TAGS.gallery], fetchGalleryImages);
 
 export function getCachedPackageDetail(slug: string) {
-  const run = unstable_cache(() => fetchPackageDetail(slug), [`cms-package-${slug}`], {
+  // Key on the normalized slug so encoded and clean URLs for one row share a cache entry.
+  const run = unstable_cache(() => fetchPackageDetail(slug), [`cms-package-${slugKey(slug)}`], {
     revalidate: CMS_CACHE_SECONDS,
     tags: [CACHE_TAGS.packages, CACHE_TAGS.all],
   });
@@ -320,7 +401,7 @@ export function getCachedPackageDetail(slug: string) {
 }
 
 export function getCachedDestinationDetail(slug: string) {
-  const run = unstable_cache(() => fetchDestinationDetail(slug), [`cms-destination-${slug}`], {
+  const run = unstable_cache(() => fetchDestinationDetail(slug), [`cms-destination-${slugKey(slug)}`], {
     revalidate: CMS_CACHE_SECONDS,
     tags: [CACHE_TAGS.destinations, CACHE_TAGS.all],
   });
@@ -353,7 +434,7 @@ async function fetchDestinationDetailWithAttractions(slug: string) {
 export function getCachedDestinationDetailWithAttractions(slug: string) {
   const run = unstable_cache(
     () => fetchDestinationDetailWithAttractions(slug),
-    [`cms-destination-detail-${slug}`],
+    [`cms-destination-detail-${slugKey(slug)}`],
     {
       revalidate: CMS_CACHE_SECONDS,
       tags: [CACHE_TAGS.destinations, CACHE_TAGS.all],
@@ -363,7 +444,7 @@ export function getCachedDestinationDetailWithAttractions(slug: string) {
 }
 
 export function getCachedBlogPost(slug: string) {
-  const run = unstable_cache(() => fetchBlogPost(slug), [`cms-blog-${slug}`], {
+  const run = unstable_cache(() => fetchBlogPost(slug), [`cms-blog-${slugKey(slug)}`], {
     revalidate: CMS_CACHE_SECONDS,
     tags: [CACHE_TAGS.blog, CACHE_TAGS.all],
   });

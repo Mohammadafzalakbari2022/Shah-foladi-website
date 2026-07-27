@@ -6,6 +6,7 @@ import { PwaInstallButton } from "@/components/pwa-install-button";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
+import { interpolate } from "@/lib/i18n-format";
 
 function localizedAddress(settings: SiteSettings, locale: Locale) {
   if (locale === "dari") return settings.address_dari ?? settings.address_en;
@@ -147,7 +148,7 @@ export function SiteFooterClient({ settings }: { settings: SiteSettings }) {
 
         <div className="mt-10 border-t border-border pt-6">
           <div className="space-y-2 text-xs leading-relaxed text-muted-foreground">
-            <p>{t("copyright", { year })}</p>
+            <p>{interpolate(t.raw("copyright"), { year })}</p>
             <p>{t("trademark")}</p>
             <p>{t("disclaimer")}</p>
             <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1">

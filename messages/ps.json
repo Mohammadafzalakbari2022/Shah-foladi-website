@@ -48,6 +48,9 @@
     "menu": "مینو خلاص کړئ",
     "viewAllPackages": "ټول بستې وګورئ",
     "viewAllDestinations": "ټولې موخې وګورئ",
+    "showPackageDetails": "د بستې جزئیات وښایاست",
+    "hidePackageDetails": "د بستې جزئیات پټ کړئ",
+    "viewPackage": "بسته وګورئ",
     "noDestinations": "تر اوسه موخې نشته",
     "noPackages": "تر اوسه بستې نشته",
     "noUpcoming": "تر اوسه راتلونکي سفرونه نشته",
@@ -595,6 +598,8 @@
       "days": "ورځې",
       "addDestination": "موخه زیات کړئ",
       "noPackageDestinations": "تر اوسه مورخه نشته.",
+      "provinceImage": "د دې ولایت انځور",
+      "provinceImageHint": "اختیاري. په دې بسته کې د هر ولایت لپاره یو انځور — د بستې په ګالري کې ښکاري. خالي یې پریږدئ ترڅو د منزل خپل انځور وکارول شي.",
       "priceFrom": "قیمت له (ډالر)",
       "durationDays": "موده (ورځې)",
       "locationEn": "ځای (انګلیسي)",
@@ -668,6 +673,9 @@
     "vipTier": "VIP",
     "itinerary": "ورځنی پروګرام",
     "day": "Day",
-    "overnight": "شپه پاتې کېدل"
+    "overnight": "شپه پاتې کېدل",
+    "showDayDetails": "د ورځې جزئیات وښایاست",
+    "hideDayDetails": "د ورځې جزئیات پټ کړئ",
+    "provincesTitle": "د دې سفر ولایتونه"
   }
 }

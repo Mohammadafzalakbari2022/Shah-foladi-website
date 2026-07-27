@@ -55,6 +55,9 @@
     "menu": "Open menu",
     "viewAllPackages": "View all packages",
     "viewAllDestinations": "View all destinations",
+    "showPackageDetails": "Show package details",
+    "hidePackageDetails": "Hide package details",
+    "viewPackage": "View package",
     "noDestinations": "No destinations yet",
     "noPackages": "No packages yet",
     "noUpcoming": "No upcoming tours yet"
@@ -304,8 +307,7 @@
     "whatsappPrimary": "Chat on WhatsApp — fastest response",
     "otherWays": "Other ways to reach us",
     "generalEmailHint": "General contact inquiries",
-    "formTitle": "Send a message",
-    "email": "Email"
+    "formTitle": "Send a message"
   },
   "about": {
     "title": "About Shah Foladi",
@@ -350,7 +352,10 @@
     "standardTier": "Standard",
     "vipTier": "VIP",
     "day": "Day",
-    "overnight": "Overnight"
+    "overnight": "Overnight",
+    "showDayDetails": "Show day details",
+    "hideDayDetails": "Hide day details",
+    "provincesTitle": "Provinces on this tour"
   },
   "journey": {
     "mapLabel": "Afghanistan map route",
@@ -629,6 +634,8 @@
       "days": "Days",
       "addDestination": "Add destination",
       "noPackageDestinations": "No destinations linked yet.",
+      "provinceImage": "Photo for this province",
+      "provinceImageHint": "Optional. One photo per province in this package — shown in the package gallery. Leave empty to use the destination's own photo.",
       "priceFrom": "Price from (USD)",
       "catalogPrice": "Catalog price",
       "catalogPriceCurrency": "Currency",

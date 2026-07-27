@@ -14,6 +14,7 @@ import {
 import { formatPackageCardMeta } from "@/lib/catalog-price-display";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
+import { interpolate } from "@/lib/i18n-format";
 
 function titleFor(item: CatalogItem, locale: Locale) {
   if (locale === "dari" && item.title_dari) return item.title_dari;
@@ -199,7 +200,7 @@ function CatalogBrowserResults({
         </div>
 
         <p className="text-sm text-muted-foreground">
-          {t("search.resultsCount", { count: filtered.length })}
+          {interpolate(t.raw("search.resultsCount"), { count: filtered.length })}
         </p>
       </div>
 
@@ -244,7 +245,7 @@ function CatalogBrowserResults({
                   "pressable rounded-full border border-primary/30 bg-primary/5 px-6 py-3 text-sm font-medium text-primary transition hover:bg-primary/10",
                 )}
               >
-                {t("common.showMore", { count: filtered.length - visibleCount })}
+                {interpolate(t.raw("common.showMore"), { count: filtered.length - visibleCount })}
               </button>
             </div>
           ) : null}

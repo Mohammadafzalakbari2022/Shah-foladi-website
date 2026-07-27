@@ -30,8 +30,7 @@ export default async function BookPage({
   setRequestLocale(locale);
   const t = await getTranslations("booking");
   const tNav = await getTranslations("nav");
-  const offers = await getBookingOffers();
-  const settings = await getSiteSettings();
+  const [offers, settings] = await Promise.all([getBookingOffers(), getSiteSettings()]);
   const selectedValue =
     ref && offers.some((offer) => offerSelectValue(offer) === ref) ? ref : "";
 

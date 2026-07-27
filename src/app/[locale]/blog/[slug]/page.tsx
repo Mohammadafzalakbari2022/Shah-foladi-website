@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CmsMediaImage } from "@/components/cms-media-image";
 import { DETAIL_COVER_SIZES } from "@/lib/hero-media";
 import { isUsableImageUrl } from "@/lib/cms-media";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { localizedField } from "@/lib/content";
@@ -11,6 +11,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import type { Locale } from "@/i18n/config";
 import { absoluteUrl, buildMetadata, getSiteUrl } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
+import { toUrlSlug } from "@/lib/slug";
 
 export async function generateMetadata({
   params,
@@ -24,7 +25,7 @@ export async function generateMetadata({
   if (!item) {
     return buildMetadata({
       locale,
-      path: `/blog/${slug}`,
+      path: `/blog/${toUrlSlug(slug)}`,
       title: "Article",
       description: "Travel article from Shah Foladi.",
     });
@@ -38,7 +39,7 @@ export async function generateMetadata({
 
   return buildMetadata({
     locale,
-    path: `/blog/${slug}`,
+    path: `/blog/${toUrlSlug(item.slug)}`,
     title,
     description: String(description).slice(0, 160),
     image: typeof item.image_url === "string" ? item.image_url : null,
@@ -54,11 +55,15 @@ export default async function BlogDetailPage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("blog");
-  const item = await getCachedBlogPost(slug);
+  const [item, settings] = await Promise.all([getCachedBlogPost(slug), getSiteSettings()]);
 
   if (!item) notFound();
 
-  const settings = await getSiteSettings();
+  // Legacy/encoded slugs resolve, but redirect to the clean URL so only one page is indexed.
+  const canonicalSlug = toUrlSlug(item.slug);
+  if (slug !== canonicalSlug) {
+    permanentRedirect(`/${locale}/blog/${canonicalSlug}`);
+  }
   const publisherLogo = isUsableImageUrl(settings.logo_url)
     ? settings.logo_url!.startsWith("http")
       ? settings.logo_url!
@@ -77,7 +82,7 @@ export default async function BlogDetailPage({
           headline: title,
           description: localizedField(item as never, locale, "excerpt") || body.slice(0, 160),
           image: typeof item.image_url === "string" ? item.image_url : undefined,
-          url: absoluteUrl(locale, `/blog/${slug}`),
+          url: absoluteUrl(locale, `/blog/${toUrlSlug(item.slug)}`),
           author: { "@type": "Organization", name: "Shah Foladi Travel", url: getSiteUrl() },
           publisher: {
             "@type": "Organization",

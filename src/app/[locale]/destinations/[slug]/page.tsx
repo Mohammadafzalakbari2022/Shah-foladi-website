@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CmsMediaImage } from "@/components/cms-media-image";
 import { DETAIL_COVER_SIZES } from "@/lib/hero-media";
 import { isUsableImageUrl } from "@/lib/cms-media";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { MapEmbed } from "@/components/map-embed";
@@ -10,6 +10,7 @@ import { localizedField } from "@/lib/content";
 import { getCachedDestinationDetailWithAttractions } from "@/lib/cms-pages";
 import type { Locale } from "@/i18n/config";
 import { buildMetadata } from "@/lib/seo";
+import { toUrlSlug } from "@/lib/slug";
 
 export async function generateMetadata({
   params,
@@ -24,7 +25,7 @@ export async function generateMetadata({
   if (!item) {
     return buildMetadata({
       locale,
-      path: `/destinations/${slug}`,
+      path: `/destinations/${toUrlSlug(slug)}`,
       title: "Destination",
       description: "Afghanistan destination with Shah Foladi Travel.",
     });
@@ -38,7 +39,7 @@ export async function generateMetadata({
 
   return buildMetadata({
     locale,
-    path: `/destinations/${slug}`,
+    path: `/destinations/${toUrlSlug(item.slug)}`,
     title,
     description: String(description).slice(0, 160),
     image: typeof item.image_url === "string" ? item.image_url : null,
@@ -58,6 +59,12 @@ export default async function DestinationDetailPage({
   if (!detail) notFound();
 
   const { item, attractions } = detail;
+
+  // Legacy/encoded slugs resolve, but redirect to the clean URL so only one page is indexed.
+  const canonicalSlug = toUrlSlug(item.slug);
+  if (slug !== canonicalSlug) {
+    permanentRedirect(`/${locale}/destinations/${canonicalSlug}`);
+  }
   const lat = item.latitude != null ? Number(item.latitude) : null;
   const lng = item.longitude != null ? Number(item.longitude) : null;
 

@@ -12,6 +12,7 @@ import { HeaderSearch } from "./header-search";
 import type { CatalogItem } from "@/lib/catalog-search";
 import { HeaderLanguageMenu } from "@/components/header-language-menu";
 import { HeaderDesktopNav } from "@/components/header-desktop-nav";
+import { NavPackageItem } from "@/components/nav-package-item";
 
 function itemTitle(item: NavTourItem, locale: Locale) {
   if (locale === "dari" && item.title_dari) return item.title_dari;
@@ -185,14 +186,7 @@ export function SiteHeader({
                   {t("nav.packages")}
                 </p>
                 {packages.map((pkg) => (
-                  <Link
-                    key={pkg.slug}
-                    href={`/packages/${pkg.slug}`}
-                    onClick={closeMenu}
-                    className="py-2 text-sm hover:text-primary"
-                  >
-                    {itemTitle(pkg, locale)}
-                  </Link>
+                  <NavPackageItem key={pkg.slug} item={pkg} variant="mobile" onNavigate={closeMenu} />
                 ))}
                 <Link href="/packages" onClick={closeMenu} className="py-2 text-sm font-medium text-primary">
                   {t("nav.viewAllPackages")} →
@@ -217,7 +211,7 @@ export function SiteHeader({
                 {destinations.map((dest) => (
                   <Link
                     key={dest.slug}
-                    href={`/destinations/${dest.slug}`}
+                    href={dest.href}
                     onClick={closeMenu}
                     className="py-2 text-sm hover:text-primary"
                   >

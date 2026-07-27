@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CmsMediaImage } from "@/components/cms-media-image";
 import { HERO_IMAGE_SIZES, HERO_SECTION_CLASS } from "@/lib/hero-media";
 import { isUsableImageUrl } from "@/lib/cms-media";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookingForm } from "@/components/booking-form";
 import { PackageTierCards } from "@/components/package-tier-cards";
@@ -19,6 +19,9 @@ import type { Locale } from "@/i18n/config";
 import { absoluteUrl, buildMetadata, getSiteUrl } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
 import { PackageBookBar } from "@/components/package-book-bar";
+import { PackageDayList } from "@/components/package-day-list";
+import { PackageProvinceGallery } from "@/components/package-province-gallery";
+import { toUrlSlug } from "@/lib/slug";
 import { cn } from "@/lib/utils";
 
 function asStringArray(value: unknown): string[] {
@@ -40,11 +43,14 @@ export async function generateMetadata({
   if (!item) {
     return buildMetadata({
       locale,
-      path: `/packages/${slug}`,
+      path: `/packages/${toUrlSlug(slug)}`,
       title: "Tour package",
       description: "Afghanistan tour package with Shah Foladi Travel.",
     });
   }
+
+  // Canonical URL always uses the row's clean slug, never the (possibly encoded) param.
+  const canonicalSlug = toUrlSlug(item.slug);
 
   const title = localizedField(item as never, locale, "title");
   const description =
@@ -54,7 +60,7 @@ export async function generateMetadata({
 
   return buildMetadata({
     locale,
-    path: `/packages/${slug}`,
+    path: `/packages/${canonicalSlug}`,
     title,
     description: String(description).slice(0, 160),
     image: typeof item.image_url === "string" ? item.image_url : null,
@@ -69,16 +75,28 @@ export default async function PackageDetailPage({
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const offers = await getBookingOffers();
-  const settings = await getSiteSettings();
-  const selectedValue = offers.find((o) => o.kind === "package" && o.slug === slug)
-    ? offerSelectValue({ kind: "package", slug })
-    : "";
-
-  const detail = await getCachedPackageDetail(slug);
+  // Independent reads — run them together so a cold cache costs one round trip, not three.
+  const [offers, settings, detail] = await Promise.all([
+    getBookingOffers(),
+    getSiteSettings(),
+    getCachedPackageDetail(slug),
+  ]);
   if (!detail) notFound();
 
-  const { item, days } = detail;
+  const { item, days, provinces } = detail;
+
+  // Match offers on the resolved row slug — the URL param may be encoded or normalized.
+  const packageSlug = String(item.slug ?? slug);
+  const canonicalSlug = toUrlSlug(packageSlug);
+
+  // Legacy links (encoded spaces/commas from unsafe CMS slugs) resolve, but send
+  // crawlers and users on to the clean URL so there is only one indexable page.
+  if (slug !== canonicalSlug) {
+    permanentRedirect(`/${locale}/packages/${canonicalSlug}`);
+  }
+  const selectedValue = offers.find((o) => o.kind === "package" && o.slug === packageSlug)
+    ? offerSelectValue({ kind: "package", slug: packageSlug })
+    : "";
 
   const includes = asStringArray(item.standard_includes ?? item.includes);
   const excludes = asStringArray(item.excludes);
@@ -149,7 +167,7 @@ export default async function PackageDetailPage({
           "@type": "TouristTrip",
           name: title,
           description: summary,
-          url: absoluteUrl(locale, `/packages/${slug}`),
+          url: absoluteUrl(locale, `/packages/${canonicalSlug}`),
           image:
             typeof item.image_url === "string" && item.image_url
               ? item.image_url.startsWith("http")
@@ -169,7 +187,7 @@ export default async function PackageDetailPage({
                   priceCurrency: catalogCurrency(
                     typeof item.price_currency === "string" ? item.price_currency : null,
                   ),
-                  url: absoluteUrl(locale, `/packages/${slug}`),
+                  url: absoluteUrl(locale, `/packages/${canonicalSlug}`),
                 }
               : undefined,
         }}
@@ -264,26 +282,26 @@ export default async function PackageDetailPage({
         </div>
       )}
 
+      <PackageProvinceGallery
+        provinces={provinces}
+        locale={locale}
+        heading={t("packageDetail.provincesTitle")}
+        daysLabel={t("common.days")}
+      />
+
       {days.length > 0 && (
         <section className="mt-12">
           <h2 className="text-2xl font-semibold tracking-tight">{t("packageDetail.itinerary")}</h2>
-          <div className="mt-6 space-y-4">
-            {days.map((day) => (
-              <article key={day.day_number} className="rounded-2xl border border-border bg-card p-5">
-                <h3 className="font-semibold">
-                  {t("packageDetail.day")} {day.day_number}: {localizedField(day, locale, "title")}
-                </h3>
-                {day.overnight_location && (
-                  <p className="mt-1 text-xs uppercase tracking-wide text-muted-foreground">
-                    {t("packageDetail.overnight")}: {day.overnight_location}
-                  </p>
-                )}
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  {localizedField(day, locale, "body")}
-                </p>
-              </article>
-            ))}
-          </div>
+          <PackageDayList
+            dayLabel={t("packageDetail.day")}
+            overnightLabel={t("packageDetail.overnight")}
+            days={days.map((day) => ({
+              dayNumber: day.day_number,
+              title: localizedField(day, locale, "title"),
+              body: localizedField(day, locale, "body"),
+              overnight: day.overnight_location ?? null,
+            }))}
+          />
         </section>
       )}
 

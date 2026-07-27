@@ -35,9 +35,14 @@ export async function processHeroUpload(file: File): Promise<{
 
 const SANITIZE_MAX_WIDTH = 1600;
 const SANITIZE_JPEG_QUALITY = 88;
+/** The header logo renders at ~104px; anything past this is pure download weight. */
+const BRAND_MAX_WIDTH = 512;
 
 /** Re-encode uploads to strip metadata and polyglot payloads. */
-export async function processSanitizedUpload(file: File): Promise<{
+export async function processSanitizedUpload(
+  file: File,
+  bucket?: "gallery" | "brand" | "journey",
+): Promise<{
   buffer: Buffer;
   contentType: string;
   ext: string;
@@ -51,14 +56,17 @@ export async function processSanitizedUpload(file: File): Promise<{
     throw new Error(friendlyImageProcessError("Invalid image dimensions"));
   }
 
+  const maxWidth = bucket === "brand" ? BRAND_MAX_WIDTH : SANITIZE_MAX_WIDTH;
+
   let pipeline = sharp(input);
-  if (width > SANITIZE_MAX_WIDTH) {
-    pipeline = pipeline.resize(SANITIZE_MAX_WIDTH, undefined, { withoutEnlargement: true });
+  if (width > maxWidth) {
+    pipeline = pipeline.resize(maxWidth, undefined, { withoutEnlargement: true });
   }
 
   const format = meta.format;
   if (format === "png") {
-    const buffer = await pipeline.png({ compressionLevel: 9 }).toBuffer();
+    // Palette encoding keeps logo/flat-colour PNGs small without visible loss.
+    const buffer = await pipeline.png({ compressionLevel: 9, palette: true }).toBuffer();
     return { buffer, contentType: "image/png", ext: "png" };
   }
   if (format === "webp") {

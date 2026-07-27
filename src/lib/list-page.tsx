@@ -7,6 +7,7 @@ import { unstable_cache } from "next/cache";
 import { CMS_CACHE_SECONDS } from "@/lib/cache-config";
 import { CACHE_TAGS } from "@/lib/cache-tags";
 import { devPlaceholdersEnabled } from "@/lib/dev-placeholders";
+import { toUrlSlug } from "@/lib/slug";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 type ListPageProps = {
@@ -66,7 +67,7 @@ export async function renderListPage({
         {items.map((item) => (
           <ContentCard
             key={String(item.slug)}
-            href={`${basePath}/${item.slug}`}
+            href={`${basePath}/${toUrlSlug(item.slug)}`}
             title={localizedField(item as never, locale, field)}
             summary={localizedField(item as never, locale, field === "name" ? "bio" : "summary")}
             imageUrl={item.image_url as string | undefined}

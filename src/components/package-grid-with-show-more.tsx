@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ContentCard } from "@/components/content-card";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { cn } from "@/lib/utils";
+import { interpolate } from "@/lib/i18n-format";
 
 export type PackageGridItem = {
   slug: string;
@@ -94,7 +95,7 @@ function PackageGridResults({
               "pressable rounded-full border border-primary/30 bg-primary/5 px-6 py-3 text-sm font-medium text-primary transition hover:bg-primary/10",
             )}
           >
-            {t("showMore", { count: items.length - visibleCount })}
+            {interpolate(t.raw("showMore"), { count: items.length - visibleCount })}
           </button>
         </div>
       ) : null}

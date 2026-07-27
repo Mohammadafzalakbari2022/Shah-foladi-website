@@ -33,7 +33,7 @@ export async function uploadToBucket(
   if (!validated.ok) return { ok: false as const, error: validated.error };
 
   try {
-    const { buffer, contentType, ext } = await processSanitizedUpload(file);
+    const { buffer, contentType, ext } = await processSanitizedUpload(file, bucket);
     const path = `${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
     const body = new Uint8Array(buffer);
     const { error } = await supabase.storage.from(bucket).upload(path, body, {

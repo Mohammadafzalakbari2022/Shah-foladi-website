@@ -89,6 +89,30 @@ export function filterCatalog(items: CatalogItem[], filters: CatalogFilters, loc
   return items.filter((item) => catalogItemMatches(item, filters, locale));
 }
 
+/**
+ * The header search catalog is serialized into every page, so ship only what the
+ * search actually reads: the fields used by `catalogItemMatches` plus the title it
+ * renders. Titles/summaries for the two inactive locales and image URLs are dropped.
+ */
+export function trimCatalogForLocale(items: CatalogItem[], locale: Locale): CatalogItem[] {
+  return items.map((item) => ({
+    kind: item.kind,
+    slug: item.slug,
+    href: item.href,
+    title_en: item.title_en,
+    title_dari: locale === "dari" ? item.title_dari : null,
+    title_pashto: locale === "ps" ? item.title_pashto : null,
+    summary_en: item.summary_en ?? null,
+    summary_dari: locale === "dari" ? item.summary_dari : null,
+    summary_pashto: locale === "ps" ? item.summary_pashto : null,
+    price_from: item.price_from ?? null,
+    price_currency: item.price_currency ?? null,
+    duration_days: item.duration_days ?? null,
+    province_slug: item.province_slug ?? null,
+    route_label: item.route_label ?? null,
+  }));
+}
+
 export function uniqueProvinces(items: CatalogItem[]) {
   const set = new Set<string>();
   for (const item of items) {

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Plus, X } from "lucide-react";
+import { ImageUploadField } from "@/components/admin/image-upload-field";
 
 type DestOption = {
   id: string;
@@ -16,6 +17,8 @@ type Entry = {
   dest_slug: string;
   days: number | null;
   sort_order: number;
+  /** Package-specific photo for this province — falls back to the destination's own image. */
+  image_url?: string | null;
 };
 
 export function PackageDestinationsManager({
@@ -44,9 +47,14 @@ export function PackageDestinationsManager({
         dest_slug: dest.slug,
         days: null,
         sort_order: prev.length,
+        image_url: "",
       },
     ]);
     setSelectedDest("");
+  };
+
+  const updateImage = (destId: string, url: string) => {
+    setEntries((prev) => prev.map((e) => (e.destination_id === destId ? { ...e, image_url: url } : e)));
   };
 
   const removeEntry = (destId: string) => {
@@ -68,41 +76,53 @@ export function PackageDestinationsManager({
           {entries.map((entry) => (
             <div
               key={entry.destination_id}
-              className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-background p-3"
+              className="space-y-3 rounded-lg border border-border bg-background p-3"
             >
-              <span className="flex-1 text-sm font-medium">
-                {entry.dest_title}
-                <span className="ms-2 text-xs text-muted-foreground">/{entry.dest_slug}</span>
-              </span>
-              <label className="flex items-center gap-1 text-xs">
-                {t("days")}
-                <input
-                  type="number"
-                  min={0}
-                  value={entry.days ?? ""}
-                  onChange={(e) =>
-                    updateEntry(entry.destination_id, "days", e.target.value ? Number(e.target.value) : null)
-                  }
-                  className="w-16 rounded border border-border bg-background px-2 py-1 text-xs"
-                />
-              </label>
-              <label className="flex items-center gap-1 text-xs">
-                #
-                <input
-                  type="number"
-                  min={0}
-                  value={entry.sort_order}
-                  onChange={(e) => updateEntry(entry.destination_id, "sort_order", Number(e.target.value))}
-                  className="w-14 rounded border border-border bg-background px-2 py-1 text-xs"
-                />
-              </label>
-              <button
-                type="button"
-                onClick={() => removeEntry(entry.destination_id)}
-                className="rounded p-1 text-red-500 hover:bg-red-50"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="flex-1 text-sm font-medium">
+                  {entry.dest_title}
+                  <span className="ms-2 text-xs text-muted-foreground">/{entry.dest_slug}</span>
+                </span>
+                <label className="flex items-center gap-1 text-xs">
+                  {t("days")}
+                  <input
+                    type="number"
+                    min={0}
+                    value={entry.days ?? ""}
+                    onChange={(e) =>
+                      updateEntry(entry.destination_id, "days", e.target.value ? Number(e.target.value) : null)
+                    }
+                    className="w-16 rounded border border-border bg-background px-2 py-1 text-xs"
+                  />
+                </label>
+                <label className="flex items-center gap-1 text-xs">
+                  #
+                  <input
+                    type="number"
+                    min={0}
+                    value={entry.sort_order}
+                    onChange={(e) => updateEntry(entry.destination_id, "sort_order", Number(e.target.value))}
+                    className="w-14 rounded border border-border bg-background px-2 py-1 text-xs"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => removeEntry(entry.destination_id)}
+                  className="rounded p-1 text-red-500 hover:bg-red-50"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <ImageUploadField
+                key={`img-${entry.destination_id}`}
+                name={`package_destination_image_${entry.destination_id}`}
+                label={t("provinceImage")}
+                hint={t("provinceImageHint")}
+                defaultUrl={entry.image_url ?? ""}
+                showSaveHint={false}
+                onUrlChange={(url) => updateImage(entry.destination_id, url)}
+              />
             </div>
           ))}
         </div>

@@ -48,6 +48,9 @@
     "menu": "باز کردن منو",
     "viewAllPackages": "مشاهده همه بسته‌ها",
     "viewAllDestinations": "مشاهده همه مقاصد",
+    "showPackageDetails": "نمایش جزئیات بسته",
+    "hidePackageDetails": "پنهان کردن جزئیات بسته",
+    "viewPackage": "مشاهده بسته",
     "noDestinations": "هنوز مقصدی نداریم",
     "noPackages": "هنوز بسته‌ای نداریم",
     "noUpcoming": "هنوز تور آینده‌ای نداریم",
@@ -595,6 +598,8 @@
       "days": "روز",
       "addDestination": "افزودن مقصد",
       "noPackageDestinations": "هنوز مقصدی پیوند نشده است.",
+      "provinceImage": "عکس این ولایت",
+      "provinceImageHint": "اختیاری. یک عکس برای هر ولایت در این بسته — در گالری بسته نمایش داده می‌شود. خالی بگذارید تا از عکس خود مقصد استفاده شود.",
       "priceFrom": "قیمت از (دلار)",
       "durationDays": "مدت (روز)",
       "locationEn": "مکان (انگلیسی)",
@@ -668,6 +673,9 @@
     "vipTier": "VIP",
     "itinerary": "برنامه روزانه",
     "day": "Day",
-    "overnight": "اقامت شبانه"
+    "overnight": "اقامت شبانه",
+    "showDayDetails": "نمایش جزئیات روز",
+    "hideDayDetails": "پنهان کردن جزئیات روز",
+    "provincesTitle": "ولایات این تور"
   }
 }

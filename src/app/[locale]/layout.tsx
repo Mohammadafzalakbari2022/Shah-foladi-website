@@ -11,6 +11,7 @@ import { AppBackGuard } from "@/components/app-back-guard";
 import { locales, type Locale } from "@/i18n/config";
 import { getSiteSettings, siteSettingsCssVars } from "@/lib/site-settings";
 import { getCachedNavCatalog } from "@/lib/cms-cache";
+import { trimCatalogForLocale } from "@/lib/catalog-search";
 import { OrganizationJsonLd } from "@/components/organization-json-ld";
 import { WebsiteJsonLd } from "@/components/website-json-ld";
 import { RoutePrefetcher } from "@/components/route-prefetcher";
@@ -66,8 +67,8 @@ export default async function LocaleLayout({
   const messages = await getMessages();
   const [settings, nav] = await Promise.all([getSiteSettings(), getCachedNavCatalog()]);
   const cssVars = siteSettingsCssVars(settings);
-  const { packages: navPackages, destinations: navDestinations, catalog: headerCatalog } =
-    nav;
+  const { packages: navPackages, destinations: navDestinations } = nav;
+  const headerCatalog = trimCatalogForLocale(nav.catalog, locale as Locale);
   const headerLogo = resolveHeaderLogo(settings.logo_url, settings.updated_at);
 
   // Apply brand colors on :root so Tailwind `bg-primary` / `text-primary` resolve site-wide

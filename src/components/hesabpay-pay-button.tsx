@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatMoney, majorToMinor, minorToMajor, type PaymentCurrency } from "@/lib/payments/money";
+import { interpolate } from "@/lib/i18n-format";
 
 type Props = {
   paymentAccessToken: string;
@@ -179,7 +180,7 @@ export function HesabPayPaymentPanel({
 
       {referenceLabel && payingLabel ? (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          {t("partialNotice", { paying: payingLabel, packagePrice: referenceLabel })}
+          {interpolate(t.raw("partialNotice"), { paying: payingLabel, packagePrice: referenceLabel })}
         </p>
       ) : null}
 

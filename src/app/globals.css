@@ -529,6 +529,68 @@ button.btn-secondary:hover {
     inset 0 1px 0 color-mix(in srgb, #fff 65%, transparent);
 }
 
+/* —— Expandable package rows inside the nav (desktop dropdown + mobile panel) —— */
+.nav-package__toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  color: var(--primary);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.nav-package__toggle:hover {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  transform: scale(1.06);
+}
+
+.nav-package__toggle:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.nav-package--open > .nav-package__toggle,
+.nav-package--open .nav-package__toggle {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+}
+
+.nav-package__details {
+  border-inline-start: 2px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+  animation: nav-package-reveal 160ms ease-out;
+}
+
+@keyframes nav-package-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-package__details {
+    animation: none;
+  }
+
+  .nav-package__toggle:hover {
+    transform: none;
+  }
+}
+
 /* —— Unified travel atmosphere (public site) —— */
 body:has(.site-shell) {
   background: transparent;

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { createPublicClient } from "@/lib/supabase/public";
 import { getSiteUrl, languageAlternates, normalizePath } from "@/lib/seo";
+import { toUrlSlug } from "@/lib/slug";
 
 /** Indexable public marketing paths (exclude redirect stubs & private areas) */
 const staticPaths = [
@@ -70,7 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     for (const row of packages ?? []) {
       entries.push(
-        entry(`/packages/${row.slug}`, {
+        entry(`/packages/${toUrlSlug(row.slug)}`, {
           lastModified: row.updated_at ? new Date(row.updated_at) : undefined,
           changeFrequency: "weekly",
           priority: 0.85,
@@ -79,7 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     for (const row of destinations ?? []) {
       entries.push(
-        entry(`/destinations/${row.slug}`, {
+        entry(`/destinations/${toUrlSlug(row.slug)}`, {
           lastModified: row.updated_at ? new Date(row.updated_at) : undefined,
           changeFrequency: "weekly",
           priority: 0.75,
@@ -88,7 +89,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     for (const row of posts ?? []) {
       entries.push(
-        entry(`/blog/${row.slug}`, {
+        entry(`/blog/${toUrlSlug(row.slug)}`, {
           lastModified: row.updated_at ? new Date(row.updated_at) : undefined,
           changeFrequency: "monthly",
           priority: 0.6,

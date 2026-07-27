@@ -11,6 +11,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { getCachedHomepageContent } from "@/lib/cms-cache";
 import { isUsableImageUrl } from "@/lib/cms-media";
 import { resolveHeaderLogo } from "@/lib/logo";
+import { toUrlSlug } from "@/lib/slug";
 import type { Locale } from "@/i18n/config";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -147,7 +148,7 @@ export default async function HomePage({
         <PackageGridWithShowMore
           items={packages.map((item) => ({
             slug: item.slug,
-            href: `/packages/${item.slug}`,
+            href: `/packages/${toUrlSlug(item.slug)}`,
             bookHref: `/book?ref=${encodeURIComponent(offerSelectValue({ kind: "package", slug: item.slug }))}`,
             title: localizedField(item, locale, "title"),
             summary: localizedField(item, locale, "summary"),

@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/config";
 import type { NavTourItem } from "@/lib/nav-types";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
+import { NavPackageItem } from "@/components/nav-package-item";
 
 const HOVER_CLOSE_MS = 140;
 
@@ -20,11 +21,13 @@ function NavDropdown({
   label,
   active,
   inline,
+  panelClassName,
   children,
 }: {
   label: string;
   active?: boolean;
   inline?: boolean;
+  panelClassName?: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -90,11 +93,13 @@ function NavDropdown({
       {open ? (
         <div
           role="menu"
-          className="nav-dropdown__panel absolute start-0 top-full z-50 min-w-[13rem] pt-1.5"
+          className={cn("nav-dropdown__panel absolute start-0 top-full z-50 min-w-[13rem] pt-1.5", panelClassName)}
           onMouseEnter={openMenu}
           onMouseLeave={scheduleClose}
         >
-          <div className="nav-panel rounded-2xl border p-2 shadow-xl">{children}</div>
+          <div className="nav-panel max-h-[min(70vh,32rem)] overflow-y-auto overscroll-contain rounded-2xl border p-2 shadow-xl">
+            {children}
+          </div>
         </div>
       ) : null}
     </div>
@@ -155,11 +160,10 @@ export function HeaderDesktopNav({
         label={t("nav.tours")}
         inline={inline}
         active={isActive("/packages") || isActive("/upcoming-tours")}
+        panelClassName="w-[22rem] max-w-[calc(100vw-2rem)]"
       >
         {packages.slice(0, 8).map((pkg) => (
-          <DropdownLink key={pkg.slug} href={`/packages/${pkg.slug}`}>
-            {itemTitle(pkg, locale)}
-          </DropdownLink>
+          <NavPackageItem key={pkg.slug} item={pkg} variant="desktop" />
         ))}
         <DropdownLink href="/packages">{t("nav.viewAllPackages")} →</DropdownLink>
         <DropdownLink href="/upcoming-tours">{t("nav.upcomingTours")} →</DropdownLink>
@@ -167,7 +171,7 @@ export function HeaderDesktopNav({
 
       <NavDropdown label={t("nav.destinations")} inline={inline} active={isActive("/destinations")}>
         {destinations.slice(0, 8).map((dest) => (
-          <DropdownLink key={dest.slug} href={`/destinations/${dest.slug}`}>
+          <DropdownLink key={dest.slug} href={dest.href}>
             {itemTitle(dest, locale)}
           </DropdownLink>
         ))}

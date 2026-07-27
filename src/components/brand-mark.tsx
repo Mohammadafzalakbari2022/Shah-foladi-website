@@ -33,6 +33,8 @@ export async function BrandMark({
     >
       {src ? (
         isRemoteLogo(src) ? (
+          // Optimized: admin logos are often multi-hundred-KB PNGs, and this renders
+          // at ~104px on every page. `priority` emits its own preload for this URL.
           <Image
             src={src}
             alt={t("brand")}
@@ -41,7 +43,6 @@ export async function BrandMark({
             sizes={`${width}px`}
             priority
             fetchPriority="high"
-            unoptimized
             className={LOGO_FRAME.imageClassName}
           />
         ) : (

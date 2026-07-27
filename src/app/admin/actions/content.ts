@@ -152,7 +152,8 @@ export async function upsertContent(
   const title = String(
     formData.get("title_en") ?? formData.get("name_en") ?? formData.get("question_en") ?? formData.get("name") ?? "",
   );
-  const slug = String(formData.get("slug") ?? slugify(title));
+  // Always slugify: hand-typed slugs with spaces/commas produce URLs that 404.
+  const slug = slugify(String(formData.get("slug") ?? "").trim() || title);
 
   // Two-button model: only resolve/set image_url on create. Edits use updateContentImage.
   const imageUrl =
@@ -311,6 +312,7 @@ export async function upsertContent(
             destination_id: string;
             days: number | null;
             sort_order: number;
+            image_url?: string | null;
           }>;
           const { setPackageDestinations } = await import("./package-destinations");
           await setPackageDestinations(resolvedPackageId, entries);
