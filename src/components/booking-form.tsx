@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { submitBookingRequest } from "@/app/admin/actions/bookings";
@@ -78,13 +78,19 @@ export function BookingForm({
         : "paymentNotesHint";
   const paymentNotesPlaceholderKey = onlineOnlyPayment ? "paymentNotesPlaceholderOnline" : "paymentNotesPlaceholder";
 
-  useEffect(() => {
+  // Resetting derived state during render (rather than in an effect) keeps the form
+  // from painting one frame with the previous selection's reference or tier.
+  const [prevSelectedValue, setPrevSelectedValue] = useState(selectedValue);
+  if (prevSelectedValue !== selectedValue) {
+    setPrevSelectedValue(selectedValue);
     setReferenceValue(selectedValue || "");
-  }, [selectedValue]);
+  }
 
-  useEffect(() => {
+  const [tierResetFor, setTierResetFor] = useState(referenceValue);
+  if (tierResetFor !== referenceValue) {
+    setTierResetFor(referenceValue);
     setPackageTier("standard");
-  }, [referenceValue]);
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

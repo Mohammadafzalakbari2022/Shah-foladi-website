@@ -432,6 +432,8 @@
       "reviews": "بیاکتنې",
       "agreements": "تړونونه",
       "packages": "بستې",
+      "privatePackages": "خصوصي بستې",
+      "groupPackages": "ډله ییزې بستې",
       "destinations": "منزلونه",
       "hotels": "هوټلونه",
       "guides": "لارښودان",
@@ -608,7 +610,13 @@
       "excerptEn": "برخه (انګلیسي)",
       "contentEn": "منځپانګه (انګلیسي)",
       "daysJson": "د ورځو JSON",
-      "image": "انځور"
+      "image": "انځور",
+      "packageType": "د بستې ډول",
+      "packageTypeHint": "خصوصي تورونه د یوې ډلې په غوښتنه ترسره کیږي. ډله ییز تورونه په ګډه حرکت سره ترسره کیږي چې نور مسافران هم ورسره یوځای کیږي.",
+      "packageTypeOption": {
+        "private": "خصوصي تور",
+        "group": "ډله ییز تور"
+      }
     },
     "journey": {
       "activeRoute": "فعاله د سفر لاره",
@@ -677,5 +685,11 @@
     "showDayDetails": "د ورځې جزئیات وښایاست",
     "hideDayDetails": "د ورځې جزئیات پټ کړئ",
     "provincesTitle": "د دې سفر ولایتونه"
+  },
+  "packageTypes": {
+    "all": "ټولې بستې",
+    "private": "خصوصي تورونه",
+    "group": "ډله ییز تورونه",
+    "tabsLabel": "بستې د ډول له مخې فلټر کړئ"
   }
 }

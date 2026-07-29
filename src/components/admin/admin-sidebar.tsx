@@ -19,6 +19,7 @@ import {
   PanelsTopLeft,
   Star,
   UserCog,
+  UsersRound,
   HardDrive,
 } from "lucide-react";
 import { useState } from "react";
@@ -31,7 +32,8 @@ const links = [
   { href: "/admin/contacts", key: "contacts", icon: Mail },
   { href: "/admin/reviews", key: "reviews", icon: Star },
   { href: "/admin/hero", key: "hero", icon: PanelsTopLeft },
-  { href: "/admin/packages", key: "packages", icon: Package },
+  { href: "/admin/packages", key: "privatePackages", icon: Package },
+  { href: "/admin/group-packages", key: "groupPackages", icon: UsersRound },
   { href: "/admin/upcoming-tours", key: "upcomingTours", icon: CalendarCheck },
   { href: "/admin/destinations", key: "destinations", icon: MapPin },
   { href: "/admin/services", key: "services", icon: Route },
@@ -58,7 +60,7 @@ export function AdminSidebar({
   const tBrand = useTranslations();
 
   const nav = (
-    <nav className="flex flex-col gap-1 p-4">
+    <nav className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] [-webkit-overflow-scrolling:touch]">
       {links.map(({ href, key, icon: Icon }) => {
         const active = pathname === href || (href !== "/admin" && pathname.startsWith(href));
         return (
@@ -106,7 +108,7 @@ export function AdminSidebar({
           open ? "translate-x-0" : "-translate-x-full rtl:translate-x-full",
         )}
       >
-        <div className="border-b border-border px-4 py-5">
+        <div className="shrink-0 border-b border-border px-4 py-5">
           <p className="font-semibold">{tBrand("brand")}</p>
           <p className="text-xs text-muted-foreground">{t("dashboard")}</p>
         </div>

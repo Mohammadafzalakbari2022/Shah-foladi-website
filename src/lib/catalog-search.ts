@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { PackageType } from "@/lib/package-types";
 
 export type CatalogKind = "package" | "upcoming" | "destination";
 
@@ -18,6 +19,8 @@ export type CatalogItem = {
   duration_days?: number | null;
   province_slug?: string | null;
   route_label?: string | null;
+  /** Only set for `kind: "package"`; upcoming departures leave it null. */
+  package_type?: PackageType | null;
 };
 
 export type CatalogFilters = {

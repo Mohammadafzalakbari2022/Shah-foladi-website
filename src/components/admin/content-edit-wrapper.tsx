@@ -6,6 +6,7 @@ import {
   DestinationAttractionsManager,
   type AttractionDraft,
 } from "@/components/admin/destination-attractions-manager";
+import type { PackageType } from "@/lib/package-types";
 
 export async function AdminContentEdit({
   table,
@@ -13,11 +14,13 @@ export async function AdminContentEdit({
   id,
   nameField,
   extraFields,
+  defaultPackageType,
 }: {
   table: ContentTable;
   adminPath: string;
   id?: string;
   nameField?: boolean;
+  defaultPackageType?: PackageType;
   extraFields?: (
     | "price"
     | "location"
@@ -105,6 +108,7 @@ export async function AdminContentEdit({
       item={item}
       nameField={nameField}
       extraFields={extraFields}
+      defaultPackageType={defaultPackageType}
       upsertAction={upsertContent}
       deleteAction={deleteContent}
     >

@@ -357,6 +357,12 @@
     "hideDayDetails": "Hide day details",
     "provincesTitle": "Provinces on this tour"
   },
+  "packageTypes": {
+    "all": "All packages",
+    "private": "Private tours",
+    "group": "Group tours",
+    "tabsLabel": "Filter packages by type"
+  },
   "journey": {
     "mapLabel": "Afghanistan map route",
     "title": "Your journey across Afghanistan",
@@ -452,6 +458,8 @@
       "reviews": "Reviews",
       "agreements": "Agreements",
       "packages": "Packages",
+      "privatePackages": "Private packages",
+      "groupPackages": "Group packages",
       "upcomingTours": "Upcoming tours",
       "destinations": "Destinations",
       "services": "Services",
@@ -646,7 +654,13 @@
       "excerptEn": "Excerpt (EN)",
       "contentEn": "Content (EN)",
       "daysJson": "Days JSON",
-      "image": "Image"
+      "image": "Image",
+      "packageType": "Package type",
+      "packageTypeHint": "Private tours run on request for one party. Group tours run on a shared departure that other travellers join.",
+      "packageTypeOption": {
+        "private": "Private tour",
+        "group": "Group tour"
+      }
     },
     "journey": {
       "activeRoute": "Active journey route",

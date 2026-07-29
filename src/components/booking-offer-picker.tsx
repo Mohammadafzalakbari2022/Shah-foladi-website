@@ -111,9 +111,13 @@ export function BookingOfferPicker({
     if (active instanceof HTMLElement) active.blur();
   }
 
-  useEffect(() => {
+  // Adjust during render instead of in an effect, so a new defaultValue never shows
+  // the stale selection for a frame.
+  const [prevDefaultValue, setPrevDefaultValue] = useState(defaultValue);
+  if (prevDefaultValue !== defaultValue) {
+    setPrevDefaultValue(defaultValue);
     setValue(defaultValue);
-  }, [defaultValue]);
+  }
 
   function select(next: string) {
     setValue(next);

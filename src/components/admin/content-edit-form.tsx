@@ -15,6 +15,7 @@ import { useAdminFeedback } from "@/components/admin/admin-feedback";
 import type { ActionResult } from "@/lib/admin/action-result";
 import { withEnglishDefault } from "@/lib/admin/translation-defaults";
 import { ensureUploadFieldInFormData, requireUsableUploadUrl } from "@/lib/admin/form-upload-url";
+import { DEFAULT_PACKAGE_TYPE, PACKAGE_TYPES, normalizePackageType, type PackageType } from "@/lib/package-types";
 
 const TRANSLATION_HINT =
   "Optional. Pre-filled from English when empty — replace with a real Dari/Pashto translation when ready. If left blank, the public site shows English.";
@@ -25,6 +26,8 @@ type Props = {
   item: Record<string, unknown> | null;
   nameField?: boolean;
   extraFields?: string[];
+  /** Which type a brand-new package starts as, set by the admin section you came from. */
+  defaultPackageType?: PackageType;
   upsertAction: (table: ContentTable, fd: FormData, id?: string) => Promise<ActionResult | void>;
   deleteAction: (table: ContentTable, id: string) => Promise<ActionResult | void>;
   children?: ReactNode;
@@ -36,6 +39,7 @@ export function ContentEditForm({
   item,
   nameField,
   extraFields = [],
+  defaultPackageType = DEFAULT_PACKAGE_TYPE,
   upsertAction,
   deleteAction,
   children,
@@ -207,6 +211,21 @@ export function ContentEditForm({
 
         {extraFields.includes("packageExtra") && (
           <>
+            <label className="grid gap-1 text-sm">
+              <span>{t("packageType")}</span>
+              <select
+                name="package_type"
+                defaultValue={item ? normalizePackageType(item.package_type) : defaultPackageType}
+                className="rounded-lg border border-border bg-background px-3 py-2"
+              >
+                {PACKAGE_TYPES.map((value) => (
+                  <option key={value} value={value}>
+                    {t(`packageTypeOption.${value}`)}
+                  </option>
+                ))}
+              </select>
+              <span className="text-xs text-muted-foreground">{t("packageTypeHint")}</span>
+            </label>
             <Field label="Route label" name="route_label" defaultValue={String(item?.route_label ?? "")} />
             <TextArea label="Audience (EN)" name="audience_en" defaultValue={en("audience_en")} />
             <TextArea label="Audience (Dari)" name="audience_dari" defaultValue={tr("audience_dari", "audience_en")} hint={TRANSLATION_HINT} placeholder={en("audience_en")} />

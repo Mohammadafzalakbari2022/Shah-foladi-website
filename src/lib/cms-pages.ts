@@ -10,6 +10,7 @@ import { devPlaceholdersEnabled } from "@/lib/dev-placeholders";
 import { resolveUpcomingTourPrices } from "@/lib/payments/catalog-price";
 import { decodeSlugParam, findBySlug, slugKey, toUrlSlug } from "@/lib/slug";
 import { isUsableImageUrl } from "@/lib/cms-media";
+import { normalizePackageType } from "@/lib/package-types";
 
 function wrapCached<T>(key: string, tags: CacheTag[], fn: () => Promise<T>) {
   const cached = unstable_cache(fn, [key], {
@@ -36,6 +37,7 @@ function packageRowToCatalogItem(row: Record<string, unknown>): CatalogItem {
     duration_days: (row.duration_days as number | null | undefined) ?? null,
     province_slug: (row.province_slug as string | null | undefined) ?? null,
     route_label: (row.route_label as string | null | undefined) ?? null,
+    package_type: normalizePackageType(row.package_type),
   };
 }
 

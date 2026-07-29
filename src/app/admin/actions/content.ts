@@ -8,6 +8,7 @@ import { CACHE_TAGS } from "@/lib/cache-tags";
 import { revalidateCms, revalidateContentTable, revalidatePublicPaths } from "@/lib/revalidate-cms";
 import { normalizeStoredImageUrl } from "@/lib/cms-media";
 import { normalizeCtaHref } from "@/lib/site-cta-routes";
+import { normalizePackageType } from "@/lib/package-types";
 import {
   cleanupOrphanedCmsImages,
   cleanupReplacedCmsImage,
@@ -32,6 +33,21 @@ const adminPathFor: Record<ContentTable, string> = {
   faqs: "/admin/faqs",
   tour_departures: "/admin/upcoming-tours",
 };
+
+/**
+ * Private and group packages are two admin sections over one table, so a save in
+ * either has to refresh both lists — including when a package switches type.
+ */
+const extraAdminPathsFor: Partial<Record<ContentTable, string[]>> = {
+  packages: ["/admin/group-packages"],
+};
+
+function revalidateAdminPaths(table: ContentTable, id?: string) {
+  for (const base of [adminPathFor[table], ...(extraAdminPathsFor[table] ?? [])]) {
+    revalidatePath(base);
+    if (id) revalidatePath(`${base}/${id}`);
+  }
+}
 
 function pick(obj: Record<string, unknown>, keys: string[]) {
   const out: Record<string, unknown> = {};
@@ -225,6 +241,7 @@ export async function upsertContent(
     latitude: formData.get("latitude") ? Number(formData.get("latitude")) : null,
     longitude: formData.get("longitude") ? Number(formData.get("longitude")) : null,
     province_slug: String(formData.get("province_slug") ?? "") || null,
+    package_type: normalizePackageType(formData.get("package_type")),
     start_date: String(formData.get("start_date") ?? "") || null,
     end_date: String(formData.get("end_date") ?? "") || null,
     is_published: formData.get("is_published") === "on",
@@ -250,7 +267,7 @@ export async function upsertContent(
       "description_en", "description_dari", "description_pashto", "image_url", "price_from", "price_currency", "duration_days",
       "province_slug", "route_label", "audience_en", "audience_dari", "audience_pashto",
       "important_notes_en", "important_notes_dari", "important_notes_pashto", "includes", "standard_includes", "vip_includes",
-      "excludes", "vip_price",
+      "excludes", "vip_price", "package_type",
       "travel_style", "reference_code", "is_published", "updated_at",
     ],
     destinations: [
@@ -385,7 +402,7 @@ export async function upsertContent(
     }
   }
 
-  revalidatePath(adminPathFor[table]);
+  revalidateAdminPaths(table);
   revalidateContentTable(table);
   return actionOk(id ? "Text saved" : "Created successfully");
 }
@@ -417,7 +434,7 @@ export async function deleteContent(table: ContentTable, id: string): Promise<Ac
 
   await cleanupOrphanedCmsImages(supabase, orphanUrls);
 
-  revalidatePath(adminPathFor[table]);
+  revalidateAdminPaths(table);
   revalidateContentTable(table);
   return actionOk("Deleted");
 }
@@ -460,8 +477,7 @@ export async function updateContentImage(
 
   await cleanupReplacedCmsImage(supabase, previousUrl, saved);
 
-  revalidatePath(adminPathFor[table]);
-  revalidatePath(`${adminPathFor[table]}/${id}`);
+  revalidateAdminPaths(table, id);
   revalidateContentTable(table);
   return actionOk(imageUrl ? "Image saved" : "Image removed");
 }

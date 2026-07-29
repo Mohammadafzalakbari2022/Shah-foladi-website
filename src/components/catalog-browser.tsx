@@ -15,6 +15,10 @@ import { formatPackageCardMeta } from "@/lib/catalog-price-display";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import { interpolate } from "@/lib/i18n-format";
+import { PACKAGE_TYPES, normalizePackageType, type PackageType } from "@/lib/package-types";
+
+/** The "all" pseudo-tab sits alongside the real package types. */
+type PackageTypeTab = "all" | PackageType;
 
 function titleFor(item: CatalogItem, locale: Locale) {
   if (locale === "dari" && item.title_dari) return item.title_dari;
@@ -31,17 +35,21 @@ function summaryFor(item: CatalogItem, locale: Locale) {
 export function CatalogBrowser({
   items,
   initialQuery = "",
+  initialPackageType = "all",
   showDuration = true,
   showPrice = true,
   showProvince = true,
+  showPackageTypeTabs = false,
   emptyKey = "search.noResults",
   pageSize = 20,
 }: {
   items: CatalogItem[];
   initialQuery?: string;
+  initialPackageType?: PackageTypeTab;
   showDuration?: boolean;
   showPrice?: boolean;
   showProvince?: boolean;
+  showPackageTypeTabs?: boolean;
   emptyKey?: string;
   pageSize?: number;
 }) {
@@ -49,6 +57,7 @@ export function CatalogBrowser({
   const [duration, setDuration] = useState<CatalogFilters["duration"]>("any");
   const [price, setPrice] = useState<CatalogFilters["price"]>("any");
   const [province, setProvince] = useState("all");
+  const [packageType, setPackageType] = useState<PackageTypeTab>(initialPackageType);
 
   const filterKey = useMemo(
     () =>
@@ -57,9 +66,10 @@ export function CatalogBrowser({
         duration,
         price,
         province,
+        packageType,
         items: items.map((item) => `${item.kind}:${item.slug}`).join("|"),
       }),
-    [items, query, duration, price, province],
+    [items, query, duration, price, province, packageType],
   );
 
   return (
@@ -74,9 +84,12 @@ export function CatalogBrowser({
       setPrice={setPrice}
       province={province}
       setProvince={setProvince}
+      packageType={packageType}
+      setPackageType={setPackageType}
       showDuration={showDuration}
       showPrice={showPrice}
       showProvince={showProvince}
+      showPackageTypeTabs={showPackageTypeTabs}
       emptyKey={emptyKey}
       pageSize={pageSize}
     />
@@ -93,9 +106,12 @@ function CatalogBrowserResults({
   setPrice,
   province,
   setProvince,
+  packageType,
+  setPackageType,
   showDuration,
   showPrice,
   showProvince,
+  showPackageTypeTabs,
   emptyKey,
   pageSize,
 }: {
@@ -108,9 +124,12 @@ function CatalogBrowserResults({
   setPrice: (value: CatalogFilters["price"]) => void;
   province: string;
   setProvince: (value: string) => void;
+  packageType: PackageTypeTab;
+  setPackageType: (value: PackageTypeTab) => void;
   showDuration: boolean;
   showPrice: boolean;
   showProvince: boolean;
+  showPackageTypeTabs: boolean;
   emptyKey: string;
   pageSize: number;
 }) {
@@ -126,10 +145,27 @@ function CatalogBrowserResults({
     }));
   }, [items]);
 
+  /** Tab counts stay against the whole set, so an empty tab still shows its zero. */
+  const typeCounts = useMemo(() => {
+    const counts: Record<PackageTypeTab, number> = { all: items.length, private: 0, group: 0 };
+    for (const item of items) {
+      if (item.kind !== "package") continue;
+      counts[normalizePackageType(item.package_type)] += 1;
+    }
+    return counts;
+  }, [items]);
+
+  const typeScoped = useMemo(() => {
+    if (!showPackageTypeTabs || packageType === "all") return items;
+    return items.filter(
+      (item) => item.kind !== "package" || normalizePackageType(item.package_type) === packageType,
+    );
+  }, [items, packageType, showPackageTypeTabs]);
+
   const filtered = useMemo(
     () =>
       filterCatalog(
-        items,
+        typeScoped,
         {
           query,
           duration: showDuration ? duration : "any",
@@ -138,7 +174,7 @@ function CatalogBrowserResults({
         },
         locale,
       ),
-    [items, query, duration, price, province, locale, showDuration, showPrice, showProvince],
+    [typeScoped, query, duration, price, province, locale, showDuration, showPrice, showProvince],
   );
 
   const visible = filtered.slice(0, visibleCount);
@@ -146,6 +182,38 @@ function CatalogBrowserResults({
 
   return (
     <div>
+      {showPackageTypeTabs && (
+        <div
+          role="tablist"
+          aria-label={t("packageTypes.tabsLabel")}
+          className="mb-6 flex flex-wrap gap-2"
+        >
+          {(["all", ...PACKAGE_TYPES] as PackageTypeTab[]).map((value) => {
+            const selected = packageType === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setPackageType(value)}
+                className={cn(
+                  "pressable rounded-full border px-5 py-2 text-sm font-medium transition",
+                  selected
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                )}
+              >
+                {t(`packageTypes.${value}`)}
+                <span className={cn("ms-2 text-xs", selected ? "opacity-80" : "opacity-60")}>
+                  {typeCounts[value]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       <div className="mb-8 space-y-4 rounded-3xl border border-border bg-card p-4 md:p-5">
         <label className="block">
           <span className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted-foreground">

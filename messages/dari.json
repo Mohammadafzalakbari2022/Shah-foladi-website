@@ -432,6 +432,8 @@
       "reviews": "نظرات",
       "agreements": "توافقنامه‌ها",
       "packages": "بسته‌ها",
+      "privatePackages": "بسته‌های خصوصی",
+      "groupPackages": "بسته‌های گروهی",
       "destinations": "مقاصد",
       "hotels": "هتل‌ها",
       "guides": "راهنماها",
@@ -608,7 +610,13 @@
       "excerptEn": "گزیده (انگلیسی)",
       "contentEn": "محتوا (انگلیسی)",
       "daysJson": "JSON روزها",
-      "image": "تصویر"
+      "image": "تصویر",
+      "packageType": "نوع بسته",
+      "packageTypeHint": "تورهای خصوصی به درخواست یک گروه مشخص برگزار می‌شوند. تورهای گروهی با حرکت مشترک برگزار می‌شوند که مسافران دیگر نیز به آن می‌پیوندند.",
+      "packageTypeOption": {
+        "private": "تور خصوصی",
+        "group": "تور گروهی"
+      }
     },
     "journey": {
       "activeRoute": "مسیر سفر فعال",
@@ -677,5 +685,11 @@
     "showDayDetails": "نمایش جزئیات روز",
     "hideDayDetails": "پنهان کردن جزئیات روز",
     "provincesTitle": "ولایات این تور"
+  },
+  "packageTypes": {
+    "all": "همه بسته‌ها",
+    "private": "تورهای خصوصی",
+    "group": "تورهای گروهی",
+    "tabsLabel": "فیلتر بسته‌ها بر اساس نوع"
   }
 }

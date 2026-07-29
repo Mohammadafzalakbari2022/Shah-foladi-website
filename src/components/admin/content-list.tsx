@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import type { ContentTable } from "@/app/admin/actions/content";
 import { getTranslations } from "next-intl/server";
+import { normalizePackageType, type PackageType } from "@/lib/package-types";
 
 const titleKeys: Partial<Record<ContentTable, string>> = {
   packages: "packages",
@@ -17,13 +18,32 @@ type Props = {
   table: ContentTable;
   adminPath: string;
   nameField?: boolean;
+  /** Narrows the `packages` table to one type so private and group get their own list. */
+  packageType?: PackageType;
+  /** Overrides the heading key under `admin.nav`. */
+  titleKeyOverride?: string;
 };
 
-export async function AdminContentList({ table, adminPath, nameField }: Props) {
+export async function AdminContentList({
+  table,
+  adminPath,
+  nameField,
+  packageType,
+  titleKeyOverride,
+}: Props) {
   const { supabase } = await requireAdmin();
   const t = await getTranslations("admin");
+
   const { data } = await supabase.from(table).select("*").order("created_at", { ascending: false });
-  const titleKey = titleKeys[table] ?? "packages";
+
+  // Filtered in memory rather than SQL: the list is already unbounded, and this keeps
+  // the page working before the package_type migration has been applied (untyped rows
+  // normalize to private).
+  const rows = packageType
+    ? (data ?? []).filter((item) => normalizePackageType(item.package_type) === packageType)
+    : (data ?? []);
+
+  const titleKey = titleKeyOverride ?? titleKeys[table] ?? "packages";
 
   return (
     <div className="space-y-6">
@@ -37,7 +57,7 @@ export async function AdminContentList({ table, adminPath, nameField }: Props) {
         </Link>
       </div>
       <div className="grid gap-3">
-        {(data ?? []).map((item) => (
+        {rows.map((item) => (
           <Link
             key={item.id}
             href={`${adminPath}/${item.id}`}

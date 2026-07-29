@@ -6,6 +6,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { getCachedPackageCatalog } from "@/lib/cms-pages";
 import type { Locale } from "@/i18n/config";
 import { staticPageMetadata } from "@/lib/seo";
+import { isPackageType } from "@/lib/package-types";
 
 export async function generateMetadata({
   params,
@@ -20,13 +21,14 @@ export default async function PackagesPage({
   searchParams,
 }: {
   params: Promise<{ locale: Locale }>;
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; type?: string }>;
 }) {
   const { locale } = await params;
-  const { q = "" } = await searchParams;
+  const { q = "", type } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations();
   const items = await getCachedPackageCatalog();
+  const initialPackageType = isPackageType(type) ? type : "all";
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 md:px-6">
@@ -37,7 +39,12 @@ export default async function PackagesPage({
           <p className="mt-3 text-muted-foreground">{t("search.packagesHint")}</p>
         </div>
       </ScrollReveal>
-      <CatalogBrowser items={items} initialQuery={q} />
+      <CatalogBrowser
+        items={items}
+        initialQuery={q}
+        initialPackageType={initialPackageType}
+        showPackageTypeTabs
+      />
     </div>
   );
 }
