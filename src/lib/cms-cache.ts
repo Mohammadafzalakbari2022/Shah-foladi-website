@@ -281,6 +281,7 @@ const getCachedHomepageInner = unstable_cache(fetchHomepageContent, ["cms-homepa
     CACHE_TAGS.services,
     CACHE_TAGS.faqs,
     CACHE_TAGS.reviews,
+    CACHE_TAGS.about,
     CACHE_TAGS.all,
   ],
 });

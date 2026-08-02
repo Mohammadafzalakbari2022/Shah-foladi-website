@@ -314,11 +314,8 @@ async function main() {
   lines.push("-- Guides are admin-managed only; never wipe or re-seed default rows in migrations.");
   lines.push("");
 
-  // Site settings about teaser + homepage-facing text
-  const about =
-    "Shah Foladi Travel Agency offers travelers the opportunity to visit Afghanistan with clear planning and local expertise. We are a local travel team based in Afghanistan. We work with travelers who want to explore the country in a safe, organized, and meaningful way. Our focus is simple: to make travel in Afghanistan clear, comfortable, and well planned without losing the real experience of being here.";
+  // Site settings homepage-facing text (About Us content is managed separately later)
   lines.push(`update public.site_settings set
-    about_teaser_en = ${sqlStr(about)},
     why_us = ${sqlJson([
       { title: "Expert Local Guides", body: "Knowledgeable guides who bring culture, history, and place to life." },
       { title: "Safety and Comfort", body: "Carefully planned routes, vetted stays, and attentive on-ground support." },

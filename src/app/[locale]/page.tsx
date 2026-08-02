@@ -1,4 +1,3 @@
-import Image from "next/image";
 import dynamic from "next/dynamic";
 import { HeroCarousel, type HeroSlide } from "@/components/hero-carousel";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -9,8 +8,8 @@ import { offerSelectValue } from "@/lib/booking-offers";
 import { formatPackageCardMeta } from "@/lib/catalog-price-display";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getCachedHomepageContent } from "@/lib/cms-cache";
-import { isUsableImageUrl } from "@/lib/cms-media";
-import { resolveHeaderLogo } from "@/lib/logo";
+import { getCachedAboutPage } from "@/lib/cms-pages";
+import { localizedAboutText } from "@/lib/about-page";
 import { toUrlSlug } from "@/lib/slug";
 import type { Locale } from "@/i18n/config";
 import type { LucideIcon } from "lucide-react";
@@ -78,7 +77,11 @@ export default async function HomePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const [settings, home] = await Promise.all([getSiteSettings(), getCachedHomepageContent()]);
+  const [settings, home, about] = await Promise.all([
+    getSiteSettings(),
+    getCachedHomepageContent(),
+    getCachedAboutPage(),
+  ]);
 
   let packages: typeof placeholderPackages = [];
   let heroSlides: HeroSlide[] = [];
@@ -94,11 +97,8 @@ export default async function HomePage({
   faqPreview = home.faqs as FaqPreview[];
   visitorReviews = home.reviews as VisitorReview[];
 
-  const aboutTeaser =
-    (locale === "dari" && settings.about_teaser_dari) ||
-    (locale === "ps" && settings.about_teaser_pashto) ||
-    settings.about_teaser_en ||
-    t("about.body");
+  const aboutIntro = about ? localizedAboutText(about, locale, "intro") : "";
+  const aboutTitle = about ? localizedAboutText(about, locale, "title") : "";
 
   const whyUs = Array.isArray(settings.why_us) && settings.why_us.length
     ? settings.why_us
@@ -242,30 +242,23 @@ export default async function HomePage({
         </section>
       )}
 
-      <section className="py-14 md:py-16">
-        <div className="mx-auto max-w-7xl px-4 md:px-6">
-          <ScrollReveal>
-            <div className="flex max-w-3xl items-start gap-5">
-              {isUsableImageUrl(settings.logo_url) ? (
-                <Image
-                  src={resolveHeaderLogo(settings.logo_url, settings.updated_at)!}
-                  alt={t("brand")}
-                  width={128}
-                  height={128}
-                  className="h-24 w-24 shrink-0 object-contain sm:h-28 sm:w-28"
-                />
-              ) : null}
-              <div className="min-w-0">
-                <h2 className="text-3xl font-semibold tracking-tight">{t("sections.aboutTeaser")}</h2>
-                <p className="mt-4 text-muted-foreground leading-relaxed">{aboutTeaser}</p>
+      {aboutIntro ? (
+        <section className="py-14 md:py-16">
+          <div className="mx-auto max-w-7xl px-4 md:px-6">
+            <ScrollReveal>
+              <div className="max-w-3xl">
+                <h2 className="text-3xl font-semibold tracking-tight">
+                  {aboutTitle || t("sections.aboutTeaser")}
+                </h2>
+                <p className="mt-4 text-muted-foreground leading-relaxed">{aboutIntro}</p>
                 <Link href="/about" className="pressable mt-6 inline-flex text-sm font-medium text-primary hover:underline">
                   {t("sections.readMore")}
                 </Link>
               </div>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
+            </ScrollReveal>
+          </div>
+        </section>
+      ) : null}
 
       {(visitorReviews.length > 0 || testimonials.length > 0) && (
         <section className="mx-auto max-w-7xl px-4 py-14 md:px-6 md:py-16 deferred-section">

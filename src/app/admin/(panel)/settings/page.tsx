@@ -59,10 +59,7 @@ export default async function AdminSettingsPage() {
         <Input label="Address (Dari)" name="address_dari" defaultValue={s.address_dari ?? ""} />
         <Input label="Address (Pashto)" name="address_pashto" defaultValue={s.address_pashto ?? ""} />
 
-        <h2 className="pt-4 font-medium">Homepage / About content</h2>
-        <TextArea label="About teaser (EN)" name="about_teaser_en" defaultValue={s.about_teaser_en ?? ""} />
-        <TextArea label="About teaser (Dari)" name="about_teaser_dari" defaultValue={s.about_teaser_dari ?? ""} />
-        <TextArea label="About teaser (Pashto)" name="about_teaser_pashto" defaultValue={s.about_teaser_pashto ?? ""} />
+        <h2 className="pt-4 font-medium">Homepage content</h2>
         <TextArea
           label="Why choose us (one per line: Title | Body)"
           name="why_us_text"

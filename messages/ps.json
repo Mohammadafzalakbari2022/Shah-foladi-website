@@ -310,8 +310,13 @@
     "formTitle": "پیغام ولېږئ"
   },
   "about": {
-    "title": "د شاه فولادی په اړه",
-    "body": "شاه فولادی د سفر ادارې او لارښود خدماتو شرکت دی چې افغانستان په مسلکي ډول، په درنښت او په احترام سره وړاندې کوي. موږ غوره سفر پلانونه، باوري شریکان او تجربه لرونکي لارښودان وړاندې کوو."
+    "sections": {
+      "whoWeAre": "موږ څوک یو",
+      "approach": "زموږ چلند",
+      "purpose": "زموږ موخه",
+      "whereWeOperate": "چېرته کار کوو",
+      "workingWithUs": "له موږ سره کار"
+    }
   },
   "pages": {
     "packages": "سفر بستې",
@@ -446,6 +451,7 @@
       "settings": "تنظیمات",
       "upcomingTours": "Upcoming tours",
       "services": "Services",
+      "about": "زموږ په اړه",
       "team": "Team",
       "faqs": "FAQs"
     },
@@ -664,6 +670,46 @@
       "unpublish": "ناکړل خپرول",
       "delete": "ړنګول",
       "newBadge": "نوی"
+    },
+    "about": {
+      "title": "زموږ په اړه",
+      "description": "دا د About Us یوازېنی محتوا سرچینه ده. هغه څه چې دلته خوندي کوئ په عامه ویبپاڼه کې ښکاري — په شمول د کور پاڼې لنډیز.",
+      "published": "په ویبپاڼه خپور شوی",
+      "publishedHint": "ناکړل خپرول /about او د کور پاڼې About لنډیز پټوي.",
+      "heroImage": "اصلي انځور",
+      "heroImageHint": "اختیاري. په عامه About پاڼه کې ښودل کیږي.",
+      "pageContent": "د پاڼې سرلیک او پېژندنه",
+      "titleEn": "سرلیک (انګلیسي)",
+      "titleDari": "سرلیک (دري)",
+      "titlePashto": "سرلیک (پښتو)",
+      "introEn": "پېژندنه / د کور پاڼې لنډیز (انګلیسي)",
+      "introDari": "پېژندنه (دري)",
+      "introPashto": "پېژندنه (پښتو)",
+      "introHint": "لنډ متن د کور پاڼې About لنډیز او د /about سر ته.",
+      "storySections": "د کیسې برخې",
+      "whoWeAreEn": "موږ څوک یو (انګلیسي)",
+      "whoWeAreDari": "موږ څوک یو (دري)",
+      "whoWeArePashto": "موږ څوک یو (پښتو)",
+      "approachEn": "زموږ چلند (انګلیسي)",
+      "approachDari": "زموږ چلند (دري)",
+      "approachPashto": "زموږ چلند (پښتو)",
+      "purposeEn": "زموږ موخه (انګلیسي)",
+      "purposeDari": "زموږ موخه (دري)",
+      "purposePashto": "زموږ موخه (پښتو)",
+      "whereEn": "چېرته کار کوو (انګلیسي)",
+      "whereDari": "چېرته کار کوو (دري)",
+      "wherePashto": "چېرته کار کوو (پښتو)",
+      "workingEn": "له موږ سره کار (انګلیسي)",
+      "workingDari": "له موږ سره کار (دري)",
+      "workingPashto": "له موږ سره کار (پښتو)",
+      "seo": "SEO",
+      "seoHint": "اختیاري. د لټون او ټولنیزو مخکتنو لپاره. که خالي وي د پاڼې سرلیک او پېژندنه کارول کیږي.",
+      "metaTitleEn": "میټا سرلیک (انګلیسي)",
+      "metaTitleDari": "میټا سرلیک (دري)",
+      "metaTitlePashto": "میټا سرلیک (پښتو)",
+      "metaDescEn": "میټا تشریح (انګلیسي)",
+      "metaDescDari": "میټا تشریح (دري)",
+      "metaDescPashto": "میټا تشریح (پښتو)"
     }
   },
   "packageDetail": {

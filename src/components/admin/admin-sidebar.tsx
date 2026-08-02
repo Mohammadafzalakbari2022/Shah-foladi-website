@@ -37,6 +37,7 @@ const links = [
   { href: "/admin/upcoming-tours", key: "upcomingTours", icon: CalendarCheck },
   { href: "/admin/destinations", key: "destinations", icon: MapPin },
   { href: "/admin/services", key: "services", icon: Route },
+  { href: "/admin/about", key: "about", icon: BookOpen },
   { href: "/admin/team", key: "team", icon: Users },
   { href: "/admin/faqs", key: "faqs", icon: FileText },
   { href: "/admin/blog", key: "blog", icon: BookOpen },

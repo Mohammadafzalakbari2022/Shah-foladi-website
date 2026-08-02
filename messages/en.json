@@ -310,8 +310,13 @@
     "formTitle": "Send a message"
   },
   "about": {
-    "title": "About Shah Foladi",
-    "body": "Shah Foladi is a travel agency and tour guide service dedicated to presenting Afghanistan with professionalism, warmth, and respect. We combine curated itineraries, trusted partners, and experienced guides to help visitors travel with confidence."
+    "sections": {
+      "whoWeAre": "Who we are",
+      "approach": "Our approach",
+      "purpose": "Our purpose",
+      "whereWeOperate": "Where we operate",
+      "workingWithUs": "Working with us"
+    }
   },
   "pages": {
     "packages": "Travel packages",
@@ -463,6 +468,7 @@
       "upcomingTours": "Upcoming tours",
       "destinations": "Destinations",
       "services": "Services",
+      "about": "About Us",
       "team": "Team",
       "faqs": "FAQs",
       "hotels": "Hotels",
@@ -692,6 +698,46 @@
       "contentEn": "Content EN",
       "contentDari": "Content Dari",
       "contentPashto": "Content Pashto"
+    },
+    "about": {
+      "title": "About Us",
+      "description": "This is the only About Us content source. What you save here is what the public website shows — including the homepage teaser.",
+      "published": "Published on the website",
+      "publishedHint": "Unpublish to hide /about and the homepage About teaser.",
+      "heroImage": "Hero image",
+      "heroImageHint": "Optional. Shown on the public About page.",
+      "pageContent": "Page title and intro",
+      "titleEn": "Title (EN)",
+      "titleDari": "Title (Dari)",
+      "titlePashto": "Title (Pashto)",
+      "introEn": "Intro / homepage teaser (EN)",
+      "introDari": "Intro (Dari)",
+      "introPashto": "Intro (Pashto)",
+      "introHint": "Short pitch used on the homepage About teaser and at the top of /about.",
+      "storySections": "Story sections",
+      "whoWeAreEn": "Who we are (EN)",
+      "whoWeAreDari": "Who we are (Dari)",
+      "whoWeArePashto": "Who we are (Pashto)",
+      "approachEn": "Our approach (EN)",
+      "approachDari": "Our approach (Dari)",
+      "approachPashto": "Our approach (Pashto)",
+      "purposeEn": "Our purpose (EN)",
+      "purposeDari": "Our purpose (Dari)",
+      "purposePashto": "Our purpose (Pashto)",
+      "whereEn": "Where we operate (EN)",
+      "whereDari": "Where we operate (Dari)",
+      "wherePashto": "Where we operate (Pashto)",
+      "workingEn": "Working with us (EN)",
+      "workingDari": "Working with us (Dari)",
+      "workingPashto": "Working with us (Pashto)",
+      "seo": "SEO",
+      "seoHint": "Optional. Used for search and social previews. Falls back to the page title and intro when empty.",
+      "metaTitleEn": "Meta title (EN)",
+      "metaTitleDari": "Meta title (Dari)",
+      "metaTitlePashto": "Meta title (Pashto)",
+      "metaDescEn": "Meta description (EN)",
+      "metaDescDari": "Meta description (Dari)",
+      "metaDescPashto": "Meta description (Pashto)"
     }
   }
 }

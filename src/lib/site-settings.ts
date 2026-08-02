@@ -45,9 +45,6 @@ export type SiteSettings = {
   social_linkedin: string | null;
   tripadvisor_url: string | null;
   google_reviews_url: string | null;
-  about_teaser_en: string | null;
-  about_teaser_dari: string | null;
-  about_teaser_pashto: string | null;
   why_us: Array<{ title: string; body: string }> | null;
   testimonials: Array<{ quote: string; name: string; country?: string; avatar_url?: string }> | null;
   glass_look_enabled: boolean;
@@ -76,9 +73,6 @@ const defaults: SiteSettings = {
   social_linkedin: null,
   tripadvisor_url: null,
   google_reviews_url: null,
-  about_teaser_en: null,
-  about_teaser_dari: null,
-  about_teaser_pashto: null,
   why_us: null,
   testimonials: null,
   glass_look_enabled: false,
@@ -99,7 +93,7 @@ const defaults: SiteSettings = {
 
 /** Columns safe for anon/public reads — excludes notification_email. */
 const PUBLIC_SETTINGS_SELECT =
-  "id,whatsapp,phone,email,address_en,address_dari,address_pashto,logo_url,updated_at,primary_color,secondary_color,accent_color,telegram_url,social_tiktok,social_instagram,social_facebook,social_x,social_youtube,social_linkedin,tripadvisor_url,google_reviews_url,about_teaser_en,about_teaser_dari,about_teaser_pashto,why_us,testimonials,glass_look_enabled,payment_bank_name,payment_account_name,payment_account_number,payment_iban,payment_swift,payment_currency,payment_instructions_en,payment_instructions_dari,payment_instructions_pashto,payment_whatsapp_note_en,hesabpay_enabled,offline_payment_enabled";
+  "id,whatsapp,phone,email,address_en,address_dari,address_pashto,logo_url,updated_at,primary_color,secondary_color,accent_color,telegram_url,social_tiktok,social_instagram,social_facebook,social_x,social_youtube,social_linkedin,tripadvisor_url,google_reviews_url,why_us,testimonials,glass_look_enabled,payment_bank_name,payment_account_name,payment_account_number,payment_iban,payment_swift,payment_currency,payment_instructions_en,payment_instructions_dari,payment_instructions_pashto,payment_whatsapp_note_en,hesabpay_enabled,offline_payment_enabled";
 
 async function fetchSiteSettings(): Promise<SiteSettings> {
   try {

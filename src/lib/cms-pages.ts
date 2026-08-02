@@ -11,6 +11,8 @@ import { resolveUpcomingTourPrices } from "@/lib/payments/catalog-price";
 import { decodeSlugParam, findBySlug, slugKey, toUrlSlug } from "@/lib/slug";
 import { isUsableImageUrl } from "@/lib/cms-media";
 import { normalizePackageType } from "@/lib/package-types";
+import type { AboutPage } from "@/lib/about-page";
+import { aboutHasPublicContent } from "@/lib/about-page";
 
 function wrapCached<T>(key: string, tags: CacheTag[], fn: () => Promise<T>) {
   const cached = unstable_cache(fn, [key], {
@@ -169,6 +171,18 @@ async function fetchLegalDocuments() {
     return (data ?? []) as Array<Record<string, string>>;
   } catch {
     return [];
+  }
+}
+
+async function fetchAboutPage(): Promise<AboutPage | null> {
+  try {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase.from("about_page").select("*").eq("id", 1).maybeSingle();
+    if (error || !data) return null;
+    const row = data as AboutPage;
+    return aboutHasPublicContent(row) ? row : null;
+  } catch {
+    return null;
   }
 }
 
@@ -390,6 +404,7 @@ export const getCachedServices = wrapCached("cms-services", [CACHE_TAGS.services
 export const getCachedTeamMembers = wrapCached("cms-team", [CACHE_TAGS.team], () => fetchPublishedRows("team_members"));
 export const getCachedFaqs = wrapCached("cms-faqs", [CACHE_TAGS.faqs], () => fetchPublishedRows("faqs"));
 export const getCachedLegalDocuments = wrapCached("cms-agreements", [CACHE_TAGS.agreements], fetchLegalDocuments);
+export const getCachedAboutPage = wrapCached("cms-about-page", [CACHE_TAGS.about, CACHE_TAGS.homepage], fetchAboutPage);
 export const getCachedPublishedReviews = wrapCached("cms-reviews-list", [CACHE_TAGS.reviews], fetchPublishedReviews);
 export const getCachedGalleryImages = wrapCached("cms-gallery-list", [CACHE_TAGS.gallery], fetchGalleryImages);
 

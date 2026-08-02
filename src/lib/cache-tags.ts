@@ -15,6 +15,7 @@ export const CACHE_TAGS = {
   upcoming: "cms:upcoming",
   bookingOffers: "cms:booking-offers",
   agreements: "cms:agreements",
+  about: "cms:about",
   /** Broad tag: invalidate all public CMS caches */
   all: "cms:all",
 } as const;
