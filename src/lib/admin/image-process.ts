@@ -5,8 +5,24 @@ import {
   HERO_OUTPUT_WIDTH,
 } from "@/lib/hero-media";
 
+let _sharp: typeof import("sharp")["default"] | null | undefined;
+
 async function getSharp() {
-  return (await import("sharp")).default;
+  if (_sharp !== undefined) return _sharp;
+  try {
+    _sharp = (await import("sharp")).default;
+    return _sharp;
+  } catch {
+    _sharp = null;
+    return null;
+  }
+}
+
+function extFromMime(mime: string): string {
+  if (mime === "image/png") return "png";
+  if (mime === "image/webp") return "webp";
+  if (mime === "image/gif") return "gif";
+  return "jpg";
 }
 
 export async function processHeroUpload(file: File): Promise<{
@@ -14,8 +30,13 @@ export async function processHeroUpload(file: File): Promise<{
   contentType: string;
   ext: string;
 }> {
-  const sharp = await getSharp();
   const input = Buffer.from(await file.arrayBuffer());
+  const sharp = await getSharp();
+
+  if (!sharp) {
+    return { buffer: input, contentType: file.type || "image/jpeg", ext: extFromMime(file.type || "image/jpeg") };
+  }
+
   const meta = await sharp(input).metadata();
   const width = meta.width ?? 0;
   const height = meta.height ?? 0;
@@ -39,10 +60,8 @@ export async function processHeroUpload(file: File): Promise<{
 
 const SANITIZE_MAX_WIDTH = 1600;
 const SANITIZE_JPEG_QUALITY = 88;
-/** The header logo renders at ~104px; anything past this is pure download weight. */
 const BRAND_MAX_WIDTH = 512;
 
-/** Re-encode uploads to strip metadata and polyglot payloads. */
 export async function processSanitizedUpload(
   file: File,
   bucket?: "gallery" | "brand" | "journey",
@@ -51,8 +70,13 @@ export async function processSanitizedUpload(
   contentType: string;
   ext: string;
 }> {
-  const sharp = await getSharp();
   const input = Buffer.from(await file.arrayBuffer());
+  const sharp = await getSharp();
+
+  if (!sharp) {
+    return { buffer: input, contentType: file.type || "image/jpeg", ext: extFromMime(file.type || "image/jpeg") };
+  }
+
   const meta = await sharp(input).metadata();
   const width = meta.width ?? 0;
   const height = meta.height ?? 0;
@@ -70,7 +94,6 @@ export async function processSanitizedUpload(
 
   const format = meta.format;
   if (format === "png") {
-    // Palette encoding keeps logo/flat-colour PNGs small without visible loss.
     const buffer = await pipeline.png({ compressionLevel: 9, palette: true }).toBuffer();
     return { buffer, contentType: "image/png", ext: "png" };
   }

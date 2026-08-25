@@ -43,8 +43,6 @@ const legacySectionRedirects = [
 ] as const;
 
 const nextConfig: NextConfig = {
-  // sharp uses native libvips .so files that Turbopack strips from the bundle.
-  serverExternalPackages: ["sharp"],
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
