@@ -15,6 +15,7 @@ const PUBLIC_MARKER = "/storage/v1/object/public/";
 export const CMS_IMAGE_URL_TABLES = [
   "packages",
   "destinations",
+  "package_destinations",
   "blog_posts",
   "services",
   "team_members",
