@@ -5,12 +5,14 @@ import {
   HERO_OUTPUT_WIDTH,
 } from "@/lib/hero-media";
 
-let _sharp: typeof import("sharp")["default"] | null | undefined;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let _sharp: any = undefined;
 
 async function getSharp() {
   if (_sharp !== undefined) return _sharp;
   try {
-    _sharp = (await import("sharp")).default;
+    const mod = await import("sharp");
+    _sharp = mod.default ?? mod;
     return _sharp;
   } catch {
     _sharp = null;
