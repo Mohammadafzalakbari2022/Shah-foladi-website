@@ -1,4 +1,3 @@
-import sharp from "sharp";
 import { friendlyImageProcessError } from "@/lib/admin/image-upload-validation";
 import {
   HERO_JPEG_QUALITY,
@@ -6,11 +5,16 @@ import {
   HERO_OUTPUT_WIDTH,
 } from "@/lib/hero-media";
 
+async function getSharp() {
+  return (await import("sharp")).default;
+}
+
 export async function processHeroUpload(file: File): Promise<{
   buffer: Buffer;
   contentType: string;
   ext: string;
 }> {
+  const sharp = await getSharp();
   const input = Buffer.from(await file.arrayBuffer());
   const meta = await sharp(input).metadata();
   const width = meta.width ?? 0;
@@ -47,6 +51,7 @@ export async function processSanitizedUpload(
   contentType: string;
   ext: string;
 }> {
+  const sharp = await getSharp();
   const input = Buffer.from(await file.arrayBuffer());
   const meta = await sharp(input).metadata();
   const width = meta.width ?? 0;
