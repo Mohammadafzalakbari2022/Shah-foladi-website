@@ -22,3 +22,6 @@ export const HERO_IMAGE_SIZES = "(max-width: 768px) 100vw, 1350px";
 
 /** Detail page cover banners (max-w-5xl container) */
 export const DETAIL_COVER_SIZES = "(max-width: 768px) 100vw, 1024px";
+
+/** Detail page highlight cards — two-col grid inside a max-w-5xl container */
+export const HIGHLIGHT_CARD_SIZES = "(max-width: 767px) 100vw, 640px";

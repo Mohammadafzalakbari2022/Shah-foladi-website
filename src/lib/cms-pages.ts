@@ -440,7 +440,8 @@ async function fetchDestinationDetailWithAttractions(slug: string) {
       .from("destination_attractions")
       .select("*")
       .eq("destination_id", destinationId)
-      .order("sort_order");
+      .order("sort_order")
+      .order("created_at");
 
     return { item, attractions: (rows ?? []) as Array<Record<string, unknown>> };
   } catch {

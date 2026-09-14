@@ -4,7 +4,7 @@ import { processHeroUpload } from "./image-process";
 import { HERO_OUTPUT_HEIGHT, HERO_OUTPUT_WIDTH } from "@/lib/hero-media";
 
 async function makeTestFile(width: number, height: number, name: string): Promise<File> {
-  const buffer = await sharp({
+  const buffer = (await sharp({
     create: {
       width,
       height,
@@ -13,7 +13,7 @@ async function makeTestFile(width: number, height: number, name: string): Promis
     },
   })
     .jpeg()
-    .toBuffer();
+    .toBuffer()) as unknown as BlobPart;
 
   return new File([buffer], name, { type: "image/jpeg" });
 }

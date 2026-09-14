@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:system": "node scripts/system-check.mjs",
+    "content:check": "node scripts/cms-content-check.mjs",
     "storage:orphans": "node scripts/purge-storage-orphans.mjs",
     "storage:purge-orphans": "node scripts/purge-storage-orphans.mjs --purge",
     "icons": "node scripts/generate-icons.mjs"

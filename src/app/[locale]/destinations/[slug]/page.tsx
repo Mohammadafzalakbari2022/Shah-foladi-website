@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CmsMediaImage } from "@/components/cms-media-image";
-import { DETAIL_COVER_SIZES } from "@/lib/hero-media";
+import { DETAIL_COVER_SIZES, HIGHLIGHT_CARD_SIZES } from "@/lib/hero-media";
 import { isUsableImageUrl } from "@/lib/cms-media";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -92,9 +92,22 @@ export default async function DestinationDetailPage({
           <h2 className="text-2xl font-semibold tracking-tight">{t("pages.highlights")}</h2>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {attractions.map((a) => (
-              <article key={String(a.id)} className="rounded-2xl border border-border bg-card p-5">
-                <h3 className="font-semibold">{localizedField(a as never, locale, "title")}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{localizedField(a as never, locale, "summary")}</p>
+              <article key={String(a.id)} className="overflow-hidden rounded-2xl border border-border bg-card">
+                {isUsableImageUrl(typeof a.image_url === "string" ? a.image_url : null) && (
+                  <div className="media-zoom relative aspect-[16/10] bg-muted">
+                    <CmsMediaImage
+                      src={String(a.image_url)}
+                      alt={localizedField(a as never, locale, "title")}
+                      fill
+                      className="object-cover"
+                      sizes={HIGHLIGHT_CARD_SIZES}
+                    />
+                  </div>
+                )}
+                <div className="p-5">
+                  <h3 className="font-semibold">{localizedField(a as never, locale, "title")}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{localizedField(a as never, locale, "summary")}</p>
+                </div>
               </article>
             ))}
           </div>

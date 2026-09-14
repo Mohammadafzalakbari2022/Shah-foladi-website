@@ -87,7 +87,8 @@ export async function AdminContentEdit({
       .from("destination_attractions")
       .select("*")
       .eq("destination_id", id)
-      .order("sort_order", { ascending: true });
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
     attractions = (rows ?? []).map((row, i) => ({
       id: String(row.id),
       title_en: String(row.title_en ?? ""),
